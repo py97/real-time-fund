@@ -3,23 +3,27 @@ on:
   push:
     branches: [ main ]
 
+# 关键：给actions写入分支权限，否则无法新建gh-pages
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      # 安装Flutter环境
+      # 安装Flutter
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.22.0'
 
       - run: flutter pub get
-      # 关键：base-href 和仓库名保持一致
-      - run: flutter build web --base-href "/real-time-fund/"
+      # 仓库名 real-time-fund，base-href必须匹配
+      - run: flutter build web --release --base-href "/real-time-fund/"
 
-      # 自动推送静态文件到gh-pages分支
-      - name: Deploy to GitHub Pages
+      # 自动推送静态文件，不存在gh-pages会自动创建
+      - name: Deploy
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
