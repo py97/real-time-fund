@@ -2,29 +2,33 @@ name: Build & Deploy Pages
 on:
   push:
     branches: [ main ]
-
-# 关键：给actions写入分支权限，否则无法新建gh-pages
+# 授予读写仓库权限，关键配置
 permissions:
   contents: write
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout source code
+        uses: actions/checkout@v4
 
-      # 安装Flutter
-      - uses: subosito/flutter-action@v2
+      - name: Setup Flutter SDK
+        uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.22.0'
 
-      - run: flutter pub get
-      # 仓库名 real-time-fund，base-href必须匹配
-      - run: flutter build web --release --base-href "/real-time-fund/"
+      - name: Build Flutter Web（国内镜像加速）
+        run: |
+          # 配置国内pub镜像，解决下载超时失败
+          export PUB_HOSTED_URL=https://pub.flutter-io.cn
+          export FLUTTER_STORAGE_BASE_URL=https://storage.flutter-io.cn
+          flutter pub get
+          flutter build web --release --base-href "/real-time-fund/"
 
-      # 自动推送静态文件，不存在gh-pages会自动创建
-      - name: Deploy
+      - name: Deploy to gh-pages
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_dir: ./build/web
+          # 强制新建纯净gh-pages分支，避免历史冲突
+          force_orphan: true
