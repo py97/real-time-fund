@@ -2,9 +2,9 @@
 
 一个基于 Next.js 开发的基金估值与重仓股实时追踪工具。采用玻璃拟态设计（Glassmorphism），支持移动端适配。
 
-- **项目介绍官网**：[https://fund.cc.cd/home/](https://fund.cc.cd/home/)
+- **项目介绍官网**：[https://jigubao.app/home/](https://jigubao.app/home/)
 - **应用预览地址**：
-  1. [https://fund.cc.cd/](https://fund.cc.cd/) （推荐，加速国内访问）
+  1. [https://jigubao.app/](https://jigubao.app/) （推荐，加速国内访问）
   2. [https://hzm0321.github.io/real-time-fund/](https://hzm0321.github.io/real-time-fund/)
 
 ## 📸 界面预览
@@ -27,9 +27,9 @@
 
 <a href="https://www.star-history.com/?repos=hzm0321%2Freal-time-fund&type=date&legend=top-left">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/image?repos=hzm0321/real-time-fund&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/image?repos=hzm0321/real-time-fund&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/image?repos=hzm0321/real-time-fund&type=date&legend=top-left" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=hzm0321/real-time-fund&type=date&theme=dark&legend=top-left&sealed_token=uqcuaLvgb3Aq07R3KcrXIc_PUJ4IWyDLbNFrAREdVyaDQbln1bhfGGTJKYc8MAZBTS-c1BsyGO8Vyl9FduEa32KDI_dmFw8j4UaArC7ROA4g5MMR087plPKENee8zZQDDQ_YFnFGbairNxciy_MdnPK3mxtO5OIQ6TTzBmTawwiMDx7Kyt_cgCc6xvUH" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=hzm0321/real-time-fund&type=date&legend=top-left&sealed_token=uqcuaLvgb3Aq07R3KcrXIc_PUJ4IWyDLbNFrAREdVyaDQbln1bhfGGTJKYc8MAZBTS-c1BsyGO8Vyl9FduEa32KDI_dmFw8j4UaArC7ROA4g5MMR087plPKENee8zZQDDQ_YFnFGbairNxciy_MdnPK3mxtO5OIQ6TTzBmTawwiMDx7Kyt_cgCc6xvUH" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=hzm0321/real-time-fund&type=date&legend=top-left&sealed_token=uqcuaLvgb3Aq07R3KcrXIc_PUJ4IWyDLbNFrAREdVyaDQbln1bhfGGTJKYc8MAZBTS-c1BsyGO8Vyl9FduEa32KDI_dmFw8j4UaArC7ROA4g5MMR087plPKENee8zZQDDQ_YFnFGbairNxciy_MdnPK3mxtO5OIQ6TTzBmTawwiMDx7Kyt_cgCc6xvUH" />
  </picture>
 </a>
 
@@ -84,7 +84,7 @@ npm install -g @jigubao/cli
 - **脚本友好** (支持 `--json`)：除登录/登出外，所有指令均支持 `--json` 输出，便于与 `jq` 或其他脚本工具结合。
 - **安全退出** (`jgb logout`)：注销并清理本地及云端的登录会话。
 
-更多关于 CLI 的开发与高级用法，请参阅 [基估宝命令行工具说明文档 (jgb-cli/README.md)](https://fund.cc.cd/home/docs/cli/intro)。
+更多关于 CLI 的开发与高级用法，请参阅 [基估宝命令行工具说明文档 (jgb-cli/README.md)](https://jigubao.app/home/docs/cli/intro)。
 
 ## 🚀 快速开始
 
