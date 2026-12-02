@@ -17,9 +17,18 @@ function PaletteIcon(props) {
   );
 }
 
-/** 主题选择器：6 套主题，带色卡预览 */
+function CheckIcon() {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+  );
+}
+
+/** 主题选择器：竖排列出全部主题，带色卡与说明 */
 function ThemePicker({ theme, onChange }) {
   const current = THEMES.find((t) => t.id === theme) || THEMES[0];
+
   return (
     <Popover>
       <Tooltip>
@@ -34,11 +43,22 @@ function ThemePicker({ theme, onChange }) {
           <p>主题</p>
         </TooltipContent>
       </Tooltip>
-      <PopoverContent align="end" className="w-[268px] p-2">
-        <div className="mb-2 px-2 pt-1 text-xs font-medium" style={{ color: 'var(--muted)' }}>
+
+      <PopoverContent align="end" sideOffset={8} style={{ width: 260, padding: 8 }}>
+        <div
+          style={{
+            fontSize: 12,
+            fontWeight: 600,
+            color: 'var(--muted)',
+            padding: '4px 8px 8px',
+            letterSpacing: '.02em',
+          }}
+        >
           选择主题
         </div>
-        <div className="grid grid-cols-2 gap-1">
+
+        {/* 竖排：每套主题一行，用内联样式避免被全局 button 规则覆盖 */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           {THEMES.map((t) => {
             const active = t.id === theme;
             return (
@@ -46,19 +66,47 @@ function ThemePicker({ theme, onChange }) {
                 key={t.id}
                 type="button"
                 onClick={() => onChange(t.id)}
-                title={t.desc}
-                className="flex items-center gap-2 rounded-md px-2 py-2 text-left text-sm transition-colors"
+                aria-pressed={active}
                 style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  width: '100%',
+                  padding: '8px 10px',
+                  textAlign: 'left',
                   background: active ? 'var(--table-row-hover-bg)' : 'transparent',
-                  color: active ? 'var(--text)' : 'var(--muted)',
                   border: active ? '1px solid var(--primary)' : '1px solid transparent',
+                  borderRadius: 8,
+                  cursor: 'pointer',
+                  color: active ? 'var(--text)' : 'var(--muted)',
+                  font: 'inherit',
                 }}
               >
-                <span className="flex shrink-0 gap-[2px]">
-                  <span className="block h-4 w-[7px] rounded-sm" style={{ background: t.swatch[0], border: '1px solid var(--border)' }} />
-                  <span className="block h-4 w-[7px] rounded-sm" style={{ background: t.swatch[1] }} />
+                {/* 双色块预览 */}
+                <span style={{ display: 'flex', gap: 2, flexShrink: 0 }}>
+                  <span
+                    style={{
+                      display: 'block',
+                      width: 12,
+                      height: 20,
+                      borderRadius: 3,
+                      background: t.swatch[0],
+                      border: '1px solid var(--border)',
+                    }}
+                  />
+                  <span style={{ display: 'block', width: 12, height: 20, borderRadius: 3, background: t.swatch[1] }} />
                 </span>
-                <span className="truncate font-medium">{t.label}</span>
+
+                <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
+                  <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.3, color: active ? 'var(--text)' : 'inherit' }}>
+                    {t.label}
+                  </span>
+                  <span style={{ fontSize: 11, lineHeight: 1.35, opacity: 0.72 }}>{t.desc}</span>
+                </span>
+
+                <span style={{ flexShrink: 0, width: 16, color: 'var(--primary)', opacity: active ? 1 : 0 }}>
+                  <CheckIcon />
+                </span>
               </button>
             );
           })}
