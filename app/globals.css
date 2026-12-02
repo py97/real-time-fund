@@ -3,7 +3,7 @@
 @import 'shadcn/tailwind.css';
 
 /* 项目主题切换使用 data-theme="dark"，同时兼容 .dark（shadcn 默认） */
-@custom-variant dark (&:is(.dark *, [data-theme="dark"] *));
+@custom-variant dark (&:is(.dark *, [data-theme="dark"] *, [data-theme="amber"] *, [data-theme="forest"] *, [data-theme="contrast"] *, [data-theme="cyber"] *));
 
 /* =====================================================================
  * 根字体大小（rem 基准）
@@ -5304,4 +5304,101 @@ html::-webkit-scrollbar-thumb:active,
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.2)) !important;
     backdrop-filter: blur(2px) !important;
   }
+}
+
+/* ===== MULTI-THEME BLOCKS ===== */
+
+/* =====================================================================
+ * 多主题令牌（6 套）
+ * 约定：新增主题只需在此追加 [data-theme='xxx'] 块，
+ *       并把 id 加进 app/lib/themes.js 与下方 @custom-variant dark。
+ * 用 var() 间接引用基础色，保证每套主题内部自洽。
+ * ===================================================================== */
+
+/* 暖阳琥珀 —— 暖棕底 + 琥珀金 */
+[data-theme='amber'] {
+  --bg: #17110b; --card: #201811; --text: #f5ede1; --muted: #b8a894;
+  --primary: #f59e0b; --accent: #fb923c; --success: #4ade80; --danger: #f87171;
+  --border: #3a2e21; --table-pinned-header-bg: #2b2118;
+  --table-row-hover-bg: #2b2118; --table-row-alt-bg: #1d1610;
+  --background: #12100d; --foreground: var(--text); --card-foreground: var(--text);
+  --popover: #241b13; --popover-foreground: var(--text);
+  --primary-foreground: #17110b; --secondary: #2a2016; --secondary-foreground: var(--text);
+  --muted-foreground: var(--muted); --accent-foreground: #17110b;
+  --destructive: var(--danger); --input: #2a2016; --ring: var(--primary);
+  --chart-1: #f59e0b; --chart-2: #fb923c; --chart-3: #4ade80; --chart-4: #f472b6; --chart-5: #38bdf8;
+  --sidebar: #1a130d; --sidebar-foreground: var(--text);
+  --sidebar-primary: var(--primary); --sidebar-primary-foreground: #17110b;
+  --sidebar-accent: #2a2016; --sidebar-accent-foreground: var(--text);
+  --sidebar-border: var(--border); --sidebar-ring: var(--primary);
+  --drawer-overlay: rgba(10,7,4,.74); --dialog-overlay: rgba(10,7,4,.74);
+  --tabs-list-bg: #1f1811; --tabs-list-border: var(--border);
+  --tabs-trigger-active-bg: #2e231a; --tabs-trigger-active-text: var(--text);
+  --switch-thumb: #f5ede1;
+}
+
+/* 森林墨绿 —— 墨绿底 + 翠绿 */
+[data-theme='forest'] {
+  --bg: #0b1712; --card: #10201a; --text: #e3efe8; --muted: #94b3a5;
+  --primary: #34d399; --accent: #22d3ee; --success: #34d399; --danger: #fb7185;
+  --border: #1e3329; --table-pinned-header-bg: #16281f;
+  --table-row-hover-bg: #16281f; --table-row-alt-bg: #0e1c16;
+  --background: #091310; --foreground: var(--text); --card-foreground: var(--text);
+  --popover: #12241c; --popover-foreground: var(--text);
+  --primary-foreground: #06110c; --secondary: #16281f; --secondary-foreground: var(--text);
+  --muted-foreground: var(--muted); --accent-foreground: #06110c;
+  --destructive: var(--danger); --input: #16281f; --ring: var(--primary);
+  --chart-1: #34d399; --chart-2: #22d3ee; --chart-3: #a3e635; --chart-4: #f472b6; --chart-5: #fbbf24;
+  --sidebar: #0d1b15; --sidebar-foreground: var(--text);
+  --sidebar-primary: var(--primary); --sidebar-primary-foreground: #06110c;
+  --sidebar-accent: #16281f; --sidebar-accent-foreground: var(--text);
+  --sidebar-border: var(--border); --sidebar-ring: var(--primary);
+  --drawer-overlay: rgba(3,10,7,.76); --dialog-overlay: rgba(3,10,7,.76);
+  --tabs-list-bg: #12241c; --tabs-list-border: var(--border);
+  --tabs-trigger-active-bg: #1b3126; --tabs-trigger-active-text: var(--text);
+  --switch-thumb: #e3efe8;
+}
+
+/* 高对比 —— 纯黑底 + 高亮青黄（弱光/无障碍） */
+[data-theme='contrast'] {
+  --bg: #000000; --card: #0a0a0a; --text: #ffffff; --muted: #c8c8c8;
+  --primary: #00e5ff; --accent: #ffd400; --success: #00e676; --danger: #ff5252;
+  --border: #4a4a4a; --table-pinned-header-bg: #141414;
+  --table-row-hover-bg: #1c1c1c; --table-row-alt-bg: #060606;
+  --background: #000000; --foreground: var(--text); --card-foreground: var(--text);
+  --popover: #0a0a0a; --popover-foreground: var(--text);
+  --primary-foreground: #000000; --secondary: #1a1a1a; --secondary-foreground: var(--text);
+  --muted-foreground: var(--muted); --accent-foreground: #000000;
+  --destructive: var(--danger); --input: #1a1a1a; --ring: var(--primary);
+  --chart-1: #00e5ff; --chart-2: #ffd400; --chart-3: #00e676; --chart-4: #ff7bd5; --chart-5: #7c9cff;
+  --sidebar: #050505; --sidebar-foreground: var(--text);
+  --sidebar-primary: var(--primary); --sidebar-primary-foreground: #000000;
+  --sidebar-accent: #1a1a1a; --sidebar-accent-foreground: var(--text);
+  --sidebar-border: var(--border); --sidebar-ring: var(--primary);
+  --drawer-overlay: rgba(0,0,0,.86); --dialog-overlay: rgba(0,0,0,.86);
+  --tabs-list-bg: #0f0f0f; --tabs-list-border: var(--border);
+  --tabs-trigger-active-bg: #262626; --tabs-trigger-active-text: var(--text);
+  --switch-thumb: #ffffff;
+}
+
+/* 赛博紫 —— 紫底霓虹 */
+[data-theme='cyber'] {
+  --bg: #0f0718; --card: #170d24; --text: #ece7f7; --muted: #a99bc4;
+  --primary: #a855f7; --accent: #f472b6; --success: #34d399; --danger: #fb7185;
+  --border: #2e1c42; --table-pinned-header-bg: #211334;
+  --table-row-hover-bg: #211334; --table-row-alt-bg: #130a1e;
+  --background: #0b0513; --foreground: var(--text); --card-foreground: var(--text);
+  --popover: #1d1030; --popover-foreground: var(--text);
+  --primary-foreground: #0f0718; --secondary: #211334; --secondary-foreground: var(--text);
+  --muted-foreground: var(--muted); --accent-foreground: #0f0718;
+  --destructive: var(--danger); --input: #211334; --ring: var(--primary);
+  --chart-1: #a855f7; --chart-2: #f472b6; --chart-3: #22d3ee; --chart-4: #34d399; --chart-5: #fbbf24;
+  --sidebar: #120a1c; --sidebar-foreground: var(--text);
+  --sidebar-primary: var(--primary); --sidebar-primary-foreground: #0f0718;
+  --sidebar-accent: #211334; --sidebar-accent-foreground: var(--text);
+  --sidebar-border: var(--border); --sidebar-ring: var(--primary);
+  --drawer-overlay: rgba(6,3,10,.78); --dialog-overlay: rgba(6,3,10,.78);
+  --tabs-list-bg: #1d1030; --tabs-list-border: var(--border);
+  --tabs-trigger-active-bg: #2a1840; --tabs-trigger-active-text: var(--text);
+  --switch-thumb: #ece7f7;
 }

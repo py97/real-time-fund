@@ -31,6 +31,7 @@ import GroupAccountSummaryCard from './components/GroupAccountSummaryCard';
 import { CloseIcon, GridIcon, ListIcon, MoonIcon, PlusIcon, SettingsIcon, SortIcon, SunIcon } from './components/Icons';
 import UserMenu from './components/UserMenu';
 import RefreshButton from './components/RefreshButton';
+import ThemePicker from './components/ThemePicker';
 const UpdateChecker = dynamic(() => import('./components/UpdateChecker'), { ssr: false });
 import MarketIndexAccordion from './components/MarketIndexAccordion';
 import githubImg from './assets/github.svg';
@@ -289,7 +290,7 @@ export default function HomePage() {
   const deferredGroupFundSearchTerm = useDeferredValue(groupFundSearchTerm);
 
   // --- 主题管理（抽离到 useTheme）---
-  const { theme, showThemeTransition, setShowThemeTransition, handleThemeToggle } = useTheme();
+  const { theme, showThemeTransition, setShowThemeTransition, handleThemeToggle, setTheme } = useTheme();
 
   // 动态计算 Navbar 和 FilterBar 高度（抽离到 useNavHeights）
   // 注意：isMobile 在此处尚未声明，shouldShowMarketIndex 由 page.jsx 内独立 useEffect 处理
@@ -4660,20 +4661,7 @@ export default function HomePage() {
                 fundsLength={funds.length}
                 refreshCycleStartRef={refreshCycleStartRef}
               />
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    className="icon-button"
-                    aria-label={theme === 'dark' ? '切换到亮色主题' : '切换到暗色主题'}
-                    onClick={handleThemeToggle}
-                  >
-                    {theme === 'dark' ? <SunIcon width="18" height="18" /> : <MoonIcon width="18" height="18" />}
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>{theme === 'dark' ? '亮色' : '暗色'}</p>
-                </TooltipContent>
-              </Tooltip>
+              <ThemePicker theme={theme} onChange={setTheme} />
               <UserMenu
                 user={user}
                 userAvatar={userAvatar}
