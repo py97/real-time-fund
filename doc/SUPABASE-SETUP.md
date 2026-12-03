@@ -61,3 +61,42 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=你的_anon_public_key
 | 收到邮件但填码失败 | Supabase 默认限制每小时发送次数，等一会再试 |
 | 登录后数据没同步 | 没执行 `doc/supabase.sql`，缺表或缺 RLS 策略 |
 | Vercel 上登录报错但本地正常 | 线上没加环境变量，或加了没重新部署 |
+
+## 七、数据库连接方式（重要：IPv4 vs IPv6）
+
+Supabase 提供两种连库方式，**本项目所在环境只有 IPv4 可用**：
+
+| 方式 | 地址 | 可用性 |
+|---|---|---|
+| 直连 | `db.iaewsmfooqosdjbzhvrr.supabase.co:5432` | ❌ **仅解析 IPv6**，多数国内网络不可达 |
+| 连接池（Session） | `aws-1-ap-northeast-1.pooler.supabase.com:5432` | ✅ **IPv4，实测可用** |
+
+### 已实测可用的连接串
+
+```
+host=aws-1-ap-northeast-1.pooler.supabase.com
+port=5432
+user=postgres.iaewsmfooqosdjbzhvrr
+database=postgres
+```
+
+> 用户名格式是 `postgres.<项目ref>`，不是 `postgres`。区域是东京（ap-northeast-1），
+> 前缀必须是 `aws-1-`（`aws-0-` 会报 tenant not found）。
+
+### 密钥使用边界
+
+| 密钥 | 前缀 | 用途 | 能否进前端 |
+|---|---|---|---|
+| Publishable / anon | `sb_publishable_` | 浏览器端读写（受 RLS 约束） | ✅ 可以 |
+| Secret / service_role | `sb_secret_` | 服务端全权限，绕过 RLS | ❌ **绝对不能** |
+
+`SUPABASE_SECRET_KEY` 只能出现在服务端环境（Vercel 的 Serverless Function、脚本），
+永远不要写成 `NEXT_PUBLIC_` 前缀，否则会打包进浏览器 JS。
+
+### 本机验证建表结果的命令
+
+```bash
+# 匿名读取（应返回 200，而不是 404）
+curl -H "apikey: <publishable_key>" \
+  "https://iaewsmfooqosdjbzhvrr.supabase.co/rest/v1/fund_related?select=*&limit=1"
+```
