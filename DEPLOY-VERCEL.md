@@ -69,3 +69,37 @@ npm install
 npm run build          # 产物在 out/
 npx serve out -l 4173  # 本地静态预览
 ```
+
+## 七、开盘啦板块数据（需要 Serverless 代理）
+
+板块榜走开盘啦接口，但它**按 User-Agent 过滤**：浏览器 UA 只返回空列表
+（`{"list":[],"errcode":"0"}`），必须由服务端带 Android UA 转发。
+
+因此本项目采用「静态导出 + 一个 Serverless Function」的混合结构：
+
+| 部分 | 位置 | 说明 |
+|---|---|---|
+| 静态前端 | `out/` | `next build` 产物 |
+| 板块代理 | `api/kaipanla.js` | Vercel Function，带 Android UA 转发 |
+
+`vercel.json` 里已设 `"framework": null`，让 Vercel 把项目当作
+「静态目录 + api 函数」来部署（Next.js 预设与 `output:'export'` 混合时不会启用根级 `api/`）。
+
+### 安全边界
+
+`api/kaipanla.js` 有 action 白名单，只放行板块相关接口，避免被当成开放代理：
+
+```
+GetPlateInfo_w38 / GetPlate_Info_QJ / GetZsReal / GetZstrend / GetMainMonitor_Trend_w30
+```
+
+### 本地开发
+
+`npm run dev` 时浏览器无法直连开盘啦，需另开一个终端启动开发代理：
+
+```bash
+node scripts/dev-proxy.mjs     # 监听 127.0.0.1:3002
+```
+
+`app/lib/kaipanla.js` 会自动判断环境：开发态走 `127.0.0.1:3002`，
+生产态走同源 `/api/kaipanla`。

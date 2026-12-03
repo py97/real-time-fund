@@ -34,6 +34,7 @@ import RefreshButton from './components/RefreshButton';
 import ThemePicker from './components/ThemePicker';
 const UpdateChecker = dynamic(() => import('./components/UpdateChecker'), { ssr: false });
 import MarketIndexAccordion from './components/MarketIndexAccordion';
+import SectorPanel from './components/SectorPanel';
 import githubImg from './assets/github.svg';
 import { supabase, isSupabaseConfigured } from './lib/supabase';
 import { getAllValuationSeries, clearFund } from './lib/valuationTimeseries';
@@ -4692,6 +4693,7 @@ export default function HomePage() {
               refreshing={refreshing}
             />
           )}
+          <SectorPanel />
           <div style={{ display: mainTab === 'home' ? 'contents' : 'none' }}>
             <div className="grid">
               <div className="col-12">
