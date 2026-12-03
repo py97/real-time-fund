@@ -2106,7 +2106,10 @@ export default function HomePage() {
         return;
       }
       const detail = badList.map((r) => r.label).join('、');
-      showToast(`可用 ${okList.length}/${results.length}；不可用：${detail}`.slice(0, 110), okList.length ? 'info' : 'error');
+      showToast(
+        `可用 ${okList.length}/${results.length}；不可用：${detail}`.slice(0, 110),
+        okList.length ? 'info' : 'error'
+      );
     } catch (e) {
       showToast('检测失败：' + String(e?.message || e).slice(0, 60), 'error');
     }
