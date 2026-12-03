@@ -2,6 +2,10 @@
   "name": "real-time-fund",
   "compatibility_date": "2026-02-21",
   "assets": {
-    "directory": "./out"
+    "directory": "./out",
+    // 静态导出产物形如 out/docs.html，auto-trailing-slash 让 /docs 正确命中它
+    "html_handling": "auto-trailing-slash",
+    // 未匹配路径回落到 out/404.html
+    "not_found_handling": "404-page"
   }
 }

@@ -1,0 +1,9 @@
+# Cloudflare Pages 响应头配置
+# 目的：让 Service Worker 与 manifest 不被长期缓存，避免 PWA 卡在旧版本。
+# 说明：HTML 由 Pages 默认以 max-age=0 返回，无需在此重复声明。
+
+/sw.js
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Cache-Control: no-cache
