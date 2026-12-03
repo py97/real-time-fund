@@ -1207,7 +1207,7 @@ export default function HomePage() {
       const estimateChangePercent = f.noValuation
         ? '—'
         : isNumber(f.gszzl)
-          ? `${f.gszzl > 0 ? '+' : ''}${Number(f.gszzl).toFixed(2)}%`
+          ? `${f.valuationEstimated ? '≈' : ''}${f.gszzl > 0 ? '+' : ''}${Number(f.gszzl).toFixed(2)}%`
           : (f.gszzl ?? '—');
       const estimateChangeValue = f.noValuation ? null : isNumber(f.gszzl) ? Number(f.gszzl) : null;
       const estimateTime = f.noValuation ? f.jzrq || '-' : f.gztime || f.time || '-';

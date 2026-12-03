@@ -928,6 +928,187 @@ const FUND_VALUATION_LAST_FIELDS = 'FCODE,SHORTNAME,GSZZL,GZTIME,GSZ,NAV,PDATE';
 const FUND_VALUATION_LAST_BATCH_SIZE = 50;
 const FUND_VALUATION_LAST_STALE_TIME = 10 * 1000; // 10s
 const FUND_VALUATION_LAST_TIMEOUT_MS = 8000;
+// ============================================================================
+// 自建估值兜底（holdings-based estimate）
+//
+// 背景：天天基金 FundValuationLast 只覆盖指数型 / ETF 联接类基金；
+//       主动管理型混合基金与 QDII 返回 GSZZL=null，界面只能显示 "—"。
+//       这里用「前十大持仓股实时涨跌 × 占净值比」加权近似，
+//       并明确标注来源与覆盖率，绝不与官方估值混为一谈。
+//
+// 数据源（均 CORS *，浏览器可直连）：
+//   持仓 https://fundmobapi.eastmoney.com/FundMNewApi/FundMNInverstPosition
+//   行情 https://qt.gtimg.cn/q=<codes>
+// ============================================================================
+
+// 持仓接口按 User-Agent 过滤（浏览器 UA 返回空列表），必须走代理。
+// 生产：同源 /api/em-holdings（Vercel Function）
+// 开发：http://127.0.0.1:3002/em-holdings（scripts/dev-proxy.mjs）
+const EM_HOLDINGS_PROXY =
+  typeof process !== 'undefined' && process.env.NODE_ENV === 'development'
+    ? 'http://127.0.0.1:3002/em-holdings'
+    : '/api/em-holdings';
+
+/** 经代理拉取持仓原始 JSON */
+async function fetchEmHoldingsRaw(fundCode) {
+  const url = `${EM_HOLDINGS_PROXY}?code=${encodeURIComponent(String(fundCode).trim())}`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`持仓代理返回 ${res.status}`);
+  return res.json();
+}
+
+const ESTIMATE_MAX_HOLDINGS = 10;
+const ESTIMATE_TTL = 60 * 1000;
+const ESTIMATE_CACHE_MAX = 500;
+const estimateValuationCache = new Map(); // code -> { at, value }
+
+function estimateCacheGet(code) {
+  const hit = estimateValuationCache.get(code);
+  if (!hit) return null;
+  if (Date.now() - hit.at > ESTIMATE_TTL) {
+    estimateValuationCache.delete(code);
+    return null;
+  }
+  return hit.value;
+}
+
+function estimateCacheSet(code, value) {
+  if (estimateValuationCache.size >= ESTIMATE_CACHE_MAX) {
+    const oldest = estimateValuationCache.keys().next().value;
+    if (oldest !== undefined) estimateValuationCache.delete(oldest);
+  }
+  estimateValuationCache.set(code, { at: Date.now(), value });
+  return value;
+}
+
+/** 拉取前十大持仓，转成 {code,name,weight,tencent} */
+async function fetchHoldingRowsForEstimate(fundCode) {
+  let json;
+  try {
+    json = await fetchEmHoldingsRaw(fundCode);
+  } catch {
+    return { rows: [], reportDate: null };
+  }
+  const list = isArray(json?.Datas?.fundStocks) ? json.Datas.fundStocks : [];
+  const rows = [];
+  for (const s of list) {
+    const c = String(s.GPDM || '').trim();
+    const w = Number(s.JZBL);
+    if (!c || !Number.isFinite(w) || w <= 0) continue;
+    const tex = String(s.TEXCH || '').trim();
+    // TEXCH: 1=沪 2=深，其余按北交所处理
+    const prefix = tex === '1' ? 'sh' : tex === '2' ? 'sz' : 'bj';
+    rows.push({ code: c, name: String(s.GPJC || ''), weight: w, tencent: prefix + c });
+  }
+  rows.sort((a, b) => b.weight - a.weight);
+  return { rows: rows.slice(0, ESTIMATE_MAX_HOLDINGS), reportDate: json?.Expansion || null };
+}
+
+/** 批量取腾讯实时涨跌幅（GBK 需解码），返回 { sz300308: 1.23 } */
+async function fetchTencentChangePct(tencentCodes) {
+  const uniq = [...new Set(tencentCodes.filter(Boolean))];
+  if (!uniq.length) return {};
+  const res = await fetch(`https://qt.gtimg.cn/q=${uniq.join(',')}`);
+  if (!res.ok) return {};
+  const buf = await res.arrayBuffer();
+  let text = '';
+  try {
+    text = new TextDecoder('gbk').decode(buf);
+  } catch {
+    text = new TextDecoder('utf-8').decode(buf);
+  }
+  const out = {};
+  for (const line of text.split(';')) {
+    const m = line.match(/v_(\w+)="([^"]*)"/);
+    if (!m) continue;
+    const f = m[2].split('~');
+    const p = parseFloat(f[32]); // 第 33 字段 = 涨跌幅 %
+    if (Number.isFinite(p)) out[m[1].toLowerCase()] = p;
+  }
+  return out;
+}
+
+/**
+ * 批量自建估值。只为上游无估值（GSZZL 为 null）的基金计算。
+ * @param {string[]} codes
+ * @returns {Promise<Map<string, object>>}
+ */
+export async function estimateValuationsBatch(codes) {
+  const result = new Map();
+  const list = (isArray(codes) ? codes : []).map((c) => String(c || '').trim()).filter(Boolean);
+  if (!list.length) return result;
+
+  // 1) 缓存命中
+  const miss = [];
+  for (const code of list) {
+    const hit = estimateCacheGet(code);
+    if (hit) result.set(code, hit);
+    else miss.push(code);
+  }
+  if (!miss.length) return result;
+
+  // 2) 并发拉持仓（单只失败不影响其他）
+  const entries = await Promise.all(
+    miss.map(async (code) => {
+      try {
+        return [code, await fetchHoldingRowsForEstimate(code)];
+      } catch {
+        return [code, { rows: [], reportDate: null }];
+      }
+    })
+  );
+
+  // 3) 所有股票代码一次性取行情
+  const allTencent = [];
+  for (const [, h] of entries) for (const r of h.rows) allTencent.push(r.tencent);
+  let pctMap = {};
+  if (allTencent.length) {
+    try {
+      pctMap = await fetchTencentChangePct(allTencent);
+    } catch {
+      pctMap = {};
+    }
+  }
+
+  // 4) 逐基金加权
+  for (const [code, h] of entries) {
+    let coveredWeight = 0;
+    let weightedPct = 0;
+    let coveredCount = 0;
+    for (const r of h.rows) {
+      const p = pctMap[String(r.tencent).toLowerCase()];
+      if (!Number.isFinite(p)) continue;
+      coveredWeight += r.weight;
+      weightedPct += r.weight * p;
+      coveredCount += 1;
+    }
+    if (!(coveredWeight > 0) || coveredCount === 0) continue;
+
+    const value = {
+      code,
+      gsz: null,
+      gztime: null,
+      gszzl: Number((weightedPct / coveredWeight).toFixed(2)),
+      valuationSource: 'holdings-estimate',
+      valuationEstimated: true,
+      // 覆盖率 = 已取到行情的持仓合计占净值比（0~1）
+      estimateCoverage: Number((Math.min(coveredWeight, 100) / 100).toFixed(4)),
+      estimateHoldingCount: coveredCount,
+      estimateReportDate: h.reportDate || null
+    };
+    estimateCacheSet(code, value);
+    result.set(code, value);
+  }
+
+  return result;
+}
+
+/** 单只自建估值，取不到返回 null */
+export async function estimateValuationFromHoldings(code) {
+  const map = await estimateValuationsBatch([code]);
+  return map.get(String(code || '').trim()) || null;
+}
+
 
 const processFundValuationLastQueue = async () => {
   if (fundValuationLastQueue.size === 0) return;
@@ -979,6 +1160,32 @@ const processFundValuationLastQueue = async () => {
 
           foundMap.set(code, valuation);
           qc.setQueryData(qk.fundValuationLast(code), valuation, { staleTime: FUND_VALUATION_LAST_STALE_TIME });
+        }
+
+        // 自建估值兜底
+        // 上游只给指数型/ETF 联接类提供盘中估值，主动型与 QDII 的 GSZZL 为 null。
+        // 这里对这部分基金用「前十大持仓 × 实时涨跌」加权近似，并带 valuationEstimated 标记。
+        const needEstimate = chunk.filter((c) => {
+          const v = foundMap.get(c);
+          return !v || isNil(v.gszzl);
+        });
+        if (needEstimate.length > 0) {
+          try {
+            const estimated = await estimateValuationsBatch(needEstimate);
+            for (const [code, est] of estimated) {
+              const merged = { ...(foundMap.get(code) || {}), ...est };
+              foundMap.set(code, merged);
+              qc.setQueryData(qk.fundValuationLast(code), merged, {
+                staleTime: FUND_VALUATION_LAST_STALE_TIME
+              });
+            }
+            fundDebugLog('estimateValuationsBatch', {
+              asked: needEstimate.length,
+              filled: estimated.size
+            });
+          } catch (e) {
+            fundDebugLog('estimateValuationsBatch error', { error: e?.message });
+          }
         }
 
         // 分发结果
@@ -1513,15 +1720,13 @@ export const fetchFundHoldings = async (code) => {
   if (!code) return { holdings: [], holdingsReportDate: null, holdingsIsLastQuarter: false };
   return new Promise((resolveH) => {
     fundDebugLog('fetchFundHoldings start', { code });
-    // FundArchivesDatas.aspx 已失效，改用移动端 API FundMNInverstPosition
-    const holdingsUrl = `https://fundmobapi.eastmoney.com/FundMNewApi/FundMNInverstPosition?FCODE=${code}&deviceid=Wap&plat=WAP&product=EFund&version=2.0.0`;
+    // FundArchivesDatas.aspx 已失效，改用移动端 API FundMNInverstPosition。
+    // 该接口按 User-Agent 过滤：浏览器直连返回空列表，故统一走代理。
     getQueryClient()
       .fetchQuery({
         queryKey: qk.fundHoldingsArchives(code),
         queryFn: async () => {
-          const resp = await fetch(holdingsUrl);
-          if (!resp.ok) throw new Error('数据加载失败');
-          const json = await resp.json();
+          const json = await fetchEmHoldingsRaw(code);
           if (!json || !json.Success) throw new Error(json?.ErrMsg || '数据加载失败');
           return json;
         },

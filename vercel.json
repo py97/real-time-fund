@@ -4,9 +4,8 @@
   "buildCommand": "next build",
   "outputDirectory": "out",
   "functions": {
-    "api/kaipanla.js": {
-      "maxDuration": 20
-    }
+    "api/kaipanla.js": { "maxDuration": 20 },
+    "api/em-holdings.js": { "maxDuration": 15 }
   },
   "headers": [
     {
