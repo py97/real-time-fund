@@ -222,15 +222,24 @@ export function NumericInput({ value, onChange, step = 1, min = 0, placeholder }
   );
 }
 
-export function Stat({ label, value, delta }) {
+export function Stat({ label, value, delta, labelExtra }) {
   const dir = delta > 0 ? 'up' : delta < 0 ? 'down' : '';
   return (
     <div className="stat" style={{ flexDirection: 'column', gap: 4, minWidth: 0 }}>
       <span
         className="label"
-        style={{ fontSize: '11px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
+        style={{
+          fontSize: '11px',
+          // 带日期后缀时允许换行，避免 ellipsis 把日期截掉
+          whiteSpace: labelExtra ? 'normal' : 'nowrap',
+          overflow: 'hidden',
+          textOverflow: 'ellipsis'
+        }}
       >
         {label}
+        {labelExtra ? (
+          <span style={{ opacity: 0.65, fontWeight: 400 }}>（{labelExtra}）</span>
+        ) : null}
       </span>
       <span className={`value ${dir}`} style={{ fontSize: '15px', lineHeight: 1.2, whiteSpace: 'nowrap' }}>
         {value}

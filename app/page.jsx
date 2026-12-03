@@ -1210,7 +1210,14 @@ export default function HomePage() {
           ? `${f.valuationEstimated ? '≈' : ''}${f.gszzl > 0 ? '+' : ''}${Number(f.gszzl).toFixed(2)}%`
           : (f.gszzl ?? '—');
       const estimateChangeValue = f.noValuation ? null : isNumber(f.gszzl) ? Number(f.gszzl) : null;
-      const estimateTime = f.noValuation ? f.jzrq || '-' : f.gztime || f.time || '-';
+      // 表格「估算涨幅」下方的时间：官方估值取估值日期，自建估值取今天，统一到日期粒度（MM-DD）
+      const estimateTime = f.noValuation
+        ? f.jzrq || '-'
+        : isString(f.gztime)
+          ? String(f.gztime).slice(0, 10)
+          : f.valuationEstimated
+            ? todayStr
+            : f.time || '-';
       const hasTodayEstimate = !f.noValuation && isString(f.gztime) && f.gztime.startsWith(todayStr);
 
       const holding = holdingsForTabWithLinked[f.code];

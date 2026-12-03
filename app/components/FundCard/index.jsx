@@ -54,6 +54,14 @@ const formatDisplayDate = (value) => {
   return showTime ? d.format('MM-DD HH:mm') : d.format('MM-DD');
 };
 
+/** 2026-12-02 / "2026-12-02 10:11" -> "12-02"（字段的日期标注，与表格口径一致） */
+const fmtDateLabel = (value) => {
+  if (!value) return '';
+  const m = String(value).match(/^\d{4}-(\d{1,2})-(\d{1,2})/);
+  if (!m) return '';
+  return `${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+};
+
 /** 格式化阶段涨跌幅 */
 const fmtPeriodReturn = (val) => {
   if (val == null || !Number.isFinite(val)) return '—';
@@ -590,11 +598,13 @@ export default function Index({
       <div className="row" style={{ marginBottom: 12 }}>
         <Stat
           label="最新净值"
+          labelExtra={fmtDateLabel(f.jzrq)}
           value={f.dwjz != null && !isNaN(Number(f.dwjz)) ? Number(f.dwjz).toFixed(4) : (f.dwjz ?? '—')}
         />
         {f.noValuation ? (
           <Stat
             label="涨跌幅"
+            labelExtra={fmtDateLabel(f.jzrq)}
             value={f.zzl !== undefined && f.zzl !== null ? `${f.zzl > 0 ? '+' : ''}${Number(f.zzl).toFixed(2)}%` : '—'}
             delta={f.zzl}
           />
@@ -622,6 +632,7 @@ export default function Index({
               return (
                 <Stat
                   label={changeLabel}
+                  labelExtra={fmtDateLabel(f.jzrq)}
                   value={f.zzl !== undefined ? `${f.zzl > 0 ? '+' : ''}${Number(f.zzl).toFixed(2)}%` : ''}
                   delta={f.zzl}
                 />
@@ -629,10 +640,20 @@ export default function Index({
             })()}
             <Stat
               label="估算净值"
+              labelExtra={
+                f.gsz != null || isNumber(f.gszzl)
+                  ? fmtDateLabel(isString(f.gztime) ? f.gztime : todayStr)
+                  : ''
+              }
               value={f.gsz != null && !isNaN(Number(f.gsz)) ? Number(f.gsz).toFixed(4) : (f.gsz ?? '—')}
             />
             <Stat
               label="估算涨幅"
+              labelExtra={
+                f.gsz != null || isNumber(f.gszzl)
+                  ? fmtDateLabel(isString(f.gztime) ? f.gztime : todayStr)
+                  : ''
+              }
               value={isNumber(f.gszzl) ? `${f.gszzl > 0 ? '+' : ''}${f.gszzl.toFixed(2)}%` : (f.gszzl ?? '—')}
               delta={Number(f.gszzl) || 0}
             />
