@@ -72,6 +72,18 @@ const FundListView = React.memo(function FundListView({
   fundTagListsByCode,
   groupTotalHoldingAmount
 }) {
+  // PC 与移动端表格共用同一套排序切换逻辑，避免两处维护走样
+  const handleSortChange = (id) => {
+    startTransition(() => {
+      if (sortBy === id) {
+        setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+      } else {
+        setSortBy(id);
+        setSortOrder('desc');
+      }
+    });
+  };
+
   return (
     <AnimatePresence mode="wait">
       <motion.div
@@ -99,16 +111,7 @@ const FundListView = React.memo(function FundListView({
               sortBy={sortBy}
               sortOrder={sortOrder}
               sortRules={sortRules}
-              onSortChange={(id) => {
-                startTransition(() => {
-                  if (sortBy === id) {
-                    setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'));
-                  } else {
-                    setSortBy(id);
-                    setSortOrder('desc');
-                  }
-                });
-              }}
+              onSortChange={handleSortChange}
               onReorder={handleReorder}
               onRemoveFund={handleRemoveFundEntry}
               onRemoveFunds={removeFundsFromCurrentTabHandler}
@@ -138,16 +141,7 @@ const FundListView = React.memo(function FundListView({
               sortBy={sortBy}
               sortOrder={sortOrder}
               sortRules={sortRules}
-              onSortChange={(id) => {
-                startTransition(() => {
-                  if (sortBy === id) {
-                    setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'));
-                  } else {
-                    setSortBy(id);
-                    setSortOrder('desc');
-                  }
-                });
-              }}
+              onSortChange={handleSortChange}
               stickyTop={navbarHeight + filterBarHeight}
               closeDrawerRef={fundDetailDrawerCloseRef}
               onReorder={handleReorder}

@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { ChevronRight, QrCode } from 'lucide-react';
 import { LoginIcon } from './Icons';
+import { getPrimaryMenuItems } from '@/app/constants';
 
 export default function MineTab({
   visible = true,
@@ -19,6 +20,17 @@ export default function MineTab({
   onOpenMembership,
   onOpenSettings
 }) {
+  // 主菜单条目统一来自 app/constants，文案与顺序由 PRIMARY_MENU_ITEMS 维护
+  const menuHandlers = {
+    earnings: () => onMyEarnings?.(),
+    tutorial: () => onTutorial?.(),
+    updateLog: () => onUpdateLog?.(),
+    quickValidSource: () => onQuickValidSource?.(),
+    membership: (payload) => onOpenMembership?.(payload),
+    settings: () => onOpenSettings?.(),
+    feedback: () => onFeedback?.()
+  };
+
   return (
     <div className="mine-tab" style={{ display: visible ? undefined : 'none' }} aria-hidden={!visible || undefined}>
       <section className="mine-profile-card glass" aria-label="个人信息" style={{ position: 'relative' }}>
@@ -88,60 +100,18 @@ export default function MineTab({
       </section>
 
       <ul className="mine-menu-list" role="list">
-        <li>
-          <button type="button" className="mine-menu-row glass" onClick={onMyEarnings}>
-            <span className="mine-menu-label">我的收益</span>
-            <ChevronRight className="mine-menu-chevron" aria-hidden strokeWidth={2} />
-          </button>
-        </li>
-        <li>
-          <button type="button" className="mine-menu-row glass" onClick={onTutorial}>
-            <span className="mine-menu-label">使用帮助</span>
-            <ChevronRight className="mine-menu-chevron" aria-hidden strokeWidth={2} />
-          </button>
-        </li>
-        <li>
-          <button type="button" className="mine-menu-row glass" onClick={onUpdateLog}>
-            <span className="mine-menu-label">更新日志</span>
-            <ChevronRight className="mine-menu-chevron" aria-hidden strokeWidth={2} />
-          </button>
-        </li>
-        <li>
-          <button type="button" className="mine-menu-row glass" onClick={onQuickValidSource}>
-            <span className="mine-menu-label">一键有效源</span>
-            <ChevronRight className="mine-menu-chevron" aria-hidden strokeWidth={2} />
-          </button>
-        </li>
-        <li>
-          <button type="button" className="mine-menu-row glass" onClick={() => onOpenMembership?.('status')}>
-            <span className="mine-menu-label">会员中心</span>
-            <ChevronRight className="mine-menu-chevron" aria-hidden strokeWidth={2} />
-          </button>
-        </li>
-        <li>
-          <button type="button" className="mine-menu-row glass" onClick={() => onOpenMembership?.('invite')}>
-            <span className="mine-menu-label">邀请好友</span>
-            <ChevronRight className="mine-menu-chevron" aria-hidden strokeWidth={2} />
-          </button>
-        </li>
-        <li>
-          <button type="button" className="mine-menu-row glass" onClick={() => onOpenMembership?.('records')}>
-            <span className="mine-menu-label">订阅记录</span>
-            <ChevronRight className="mine-menu-chevron" aria-hidden strokeWidth={2} />
-          </button>
-        </li>
-        <li>
-          <button type="button" className="mine-menu-row glass" onClick={onOpenSettings}>
-            <span className="mine-menu-label">设置</span>
-            <ChevronRight className="mine-menu-chevron" aria-hidden strokeWidth={2} />
-          </button>
-        </li>
-        <li>
-          <button type="button" className="mine-menu-row glass" onClick={onFeedback}>
-            <span className="mine-menu-label">问题反馈</span>
-            <ChevronRight className="mine-menu-chevron" aria-hidden strokeWidth={2} />
-          </button>
-        </li>
+        {getPrimaryMenuItems('mine').map((item) => (
+          <li key={item.key}>
+            <button
+              type="button"
+              className="mine-menu-row glass"
+              onClick={() => menuHandlers[item.action]?.(item.payload)}
+            >
+              <span className="mine-menu-label">{item.label}</span>
+              <ChevronRight className="mine-menu-chevron" aria-hidden strokeWidth={2} />
+            </button>
+          </li>
+        ))}
       </ul>
     </div>
   );

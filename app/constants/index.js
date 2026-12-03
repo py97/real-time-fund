@@ -175,3 +175,23 @@ export const SCAN_LOADING_TIPS_PC = [
 
 /** 兼容旧引用：默认导出通用/移动端提示语 */
 export const SCAN_LOADING_TIPS = SCAN_LOADING_TIPS_MOBILE;
+
+/**
+ * 主菜单条目：PC 端用户下拉（UserMenu）与移动端「我的」页（MineTab）共用同一份文案与动作。
+ * 数组顺序即渲染顺序；surfaces 未声明表示两端都展示，声明后仅列出的展示位渲染。
+ */
+export const PRIMARY_MENU_ITEMS = [
+  { key: 'earnings', label: '我的收益', action: 'earnings' },
+  { key: 'tutorial', label: '使用帮助', action: 'tutorial' },
+  { key: 'updateLog', label: '更新日志', action: 'updateLog' },
+  { key: 'quickValidSource', label: '一键有效源', action: 'quickValidSource' },
+  { key: 'membership', label: '会员中心', action: 'membership', payload: 'status' },
+  { key: 'invite', label: '邀请好友', action: 'membership', payload: 'invite' },
+  { key: 'records', label: '订阅记录', action: 'membership', payload: 'records' },
+  { key: 'settings', label: '设置', action: 'settings', surfaces: ['mine'] },
+  { key: 'feedback', label: '问题反馈', action: 'feedback' }
+];
+
+/** 按展示位（pc / mine）取主菜单条目 */
+export const getPrimaryMenuItems = (surface) =>
+  PRIMARY_MENU_ITEMS.filter((item) => !item.surfaces || item.surfaces.includes(surface));

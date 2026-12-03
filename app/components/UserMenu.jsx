@@ -9,6 +9,7 @@ import ConfirmModal from './ConfirmModal';
 import { HelpCircle, Zap, Crown, Gift, ReceiptText, MessageSquare } from 'lucide-react';
 import { CalendarIcon, LoginIcon, LogoutIcon, SettingsIcon, UserIcon, ListIcon } from './Icons';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+import { getPrimaryMenuItems } from '@/app/constants';
 
 export default function UserMenu({
   user,
@@ -52,6 +53,63 @@ export default function UserMenu({
     }
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [userMenuOpen]);
+
+  // 主菜单条目统一来自 app/constants，PC 下拉与移动端「我的」页共用同一份文案与动作
+  const primaryMenuItems = getPrimaryMenuItems('pc');
+
+  // 仅 PC 下拉需要图标，因此图标映射保留在组件内
+  const primaryMenuIcons = {
+    earnings: CalendarIcon,
+    tutorial: HelpCircle,
+    updateLog: ListIcon,
+    quickValidSource: Zap,
+    membership: Crown,
+    invite: Gift,
+    records: ReceiptText,
+    feedback: MessageSquare
+  };
+
+  const primaryMenuHandlers = {
+    earnings: () => onOpenPortfolioEarnings?.(),
+    tutorial: () => onTutorial?.(),
+    updateLog: () => onUpdateLog?.(),
+    quickValidSource: () => onQuickValidSource?.(),
+    membership: (payload) => onOpenMembership?.(payload),
+    settings: () => onOpenSettings?.(),
+    feedback: () => onFeedback?.()
+  };
+
+  const renderPrimaryMenu = () =>
+    primaryMenuItems.map(({ key, label, action, payload }) => {
+      const Icon = primaryMenuIcons[action];
+      return (
+        <button
+          key={key}
+          className="user-menu-item"
+          onClick={() => {
+            setUserMenuOpen(false);
+            primaryMenuHandlers[action]?.(payload);
+          }}
+        >
+          {Icon ? <Icon width="16" height="16" /> : null}
+          <span>{label}</span>
+        </button>
+      );
+    });
+
+  // 「设置」按钮在登录态与未登录态都需要，抽成同一份以免两处维护
+  const settingsMenuItem = (
+    <button
+      className="user-menu-item"
+      onClick={() => {
+        setUserMenuOpen(false);
+        onOpenSettings?.();
+      }}
+    >
+      <SettingsIcon width="16" height="16" />
+      <span>设置</span>
+    </button>
+  );
 
   return (
     <>
@@ -126,90 +184,7 @@ export default function UserMenu({
                     </div>
                   </div>
                   <div className="user-menu-divider" />
-                  {!isMobile && (
-                    <>
-                      <button
-                        className="user-menu-item"
-                        onClick={() => {
-                          setUserMenuOpen(false);
-                          onOpenPortfolioEarnings?.();
-                        }}
-                      >
-                        <CalendarIcon width="16" height="16" />
-                        <span>我的收益</span>
-                      </button>
-                      <button
-                        className="user-menu-item"
-                        onClick={() => {
-                          setUserMenuOpen(false);
-                          onTutorial?.();
-                        }}
-                      >
-                        <HelpCircle width="16" height="16" />
-                        <span>使用帮助</span>
-                      </button>
-                      <button
-                        className="user-menu-item"
-                        onClick={() => {
-                          setUserMenuOpen(false);
-                          onUpdateLog?.();
-                        }}
-                      >
-                        <ListIcon width="16" height="16" />
-                        <span>更新日志</span>
-                      </button>
-                      <button
-                        className="user-menu-item"
-                        onClick={() => {
-                          setUserMenuOpen(false);
-                          onQuickValidSource?.();
-                        }}
-                      >
-                        <Zap width="16" height="16" />
-                        <span>一键有效源</span>
-                      </button>
-                      <button
-                        className="user-menu-item"
-                        onClick={() => {
-                          setUserMenuOpen(false);
-                          onOpenMembership?.('status');
-                        }}
-                      >
-                        <Crown width="16" height="16" />
-                        <span>会员中心</span>
-                      </button>
-                      <button
-                        className="user-menu-item"
-                        onClick={() => {
-                          setUserMenuOpen(false);
-                          onOpenMembership?.('invite');
-                        }}
-                      >
-                        <Gift width="16" height="16" />
-                        <span>邀请好友</span>
-                      </button>
-                      <button
-                        className="user-menu-item"
-                        onClick={() => {
-                          setUserMenuOpen(false);
-                          onOpenMembership?.('records');
-                        }}
-                      >
-                        <ReceiptText width="16" height="16" />
-                        <span>订阅记录</span>
-                      </button>
-                      <button
-                        className="user-menu-item"
-                        onClick={() => {
-                          setUserMenuOpen(false);
-                          onFeedback?.();
-                        }}
-                      >
-                        <MessageSquare width="16" height="16" />
-                        <span>问题反馈</span>
-                      </button>
-                    </>
-                  )}
+                  {!isMobile && renderPrimaryMenu()}
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <button
@@ -260,16 +235,7 @@ export default function UserMenu({
                       <p>手动同步配置到云端</p>
                     </TooltipContent>
                   </Tooltip>
-                  <button
-                    className="user-menu-item"
-                    onClick={() => {
-                      setUserMenuOpen(false);
-                      onOpenSettings?.();
-                    }}
-                  >
-                    <SettingsIcon width="16" height="16" />
-                    <span>设置</span>
-                  </button>
+                  {settingsMenuItem}
                   <button
                     className="user-menu-item danger"
                     onClick={() => {
@@ -293,100 +259,8 @@ export default function UserMenu({
                     <LoginIcon width="16" height="16" />
                     <span>登录</span>
                   </button>
-                  {!isMobile && (
-                    <>
-                      <button
-                        className="user-menu-item"
-                        onClick={() => {
-                          setUserMenuOpen(false);
-                          onOpenPortfolioEarnings?.();
-                        }}
-                      >
-                        <CalendarIcon width="16" height="16" />
-                        <span>我的收益</span>
-                      </button>
-                      <button
-                        className="user-menu-item"
-                        onClick={() => {
-                          setUserMenuOpen(false);
-                          onTutorial?.();
-                        }}
-                      >
-                        <HelpCircle width="16" height="16" />
-                        <span>使用帮助</span>
-                      </button>
-                      <button
-                        className="user-menu-item"
-                        onClick={() => {
-                          setUserMenuOpen(false);
-                          onUpdateLog?.();
-                        }}
-                      >
-                        <ListIcon width="16" height="16" />
-                        <span>更新日志</span>
-                      </button>
-                      <button
-                        className="user-menu-item"
-                        onClick={() => {
-                          setUserMenuOpen(false);
-                          onQuickValidSource?.();
-                        }}
-                      >
-                        <Zap width="16" height="16" />
-                        <span>一键有效源</span>
-                      </button>
-                      <button
-                        className="user-menu-item"
-                        onClick={() => {
-                          setUserMenuOpen(false);
-                          onOpenMembership?.('status');
-                        }}
-                      >
-                        <Crown width="16" height="16" />
-                        <span>会员中心</span>
-                      </button>
-                      <button
-                        className="user-menu-item"
-                        onClick={() => {
-                          setUserMenuOpen(false);
-                          onOpenMembership?.('invite');
-                        }}
-                      >
-                        <Gift width="16" height="16" />
-                        <span>邀请好友</span>
-                      </button>
-                      <button
-                        className="user-menu-item"
-                        onClick={() => {
-                          setUserMenuOpen(false);
-                          onOpenMembership?.('records');
-                        }}
-                      >
-                        <ReceiptText width="16" height="16" />
-                        <span>订阅记录</span>
-                      </button>
-                      <button
-                        className="user-menu-item"
-                        onClick={() => {
-                          setUserMenuOpen(false);
-                          onFeedback?.();
-                        }}
-                      >
-                        <MessageSquare width="16" height="16" />
-                        <span>问题反馈</span>
-                      </button>
-                    </>
-                  )}
-                  <button
-                    className="user-menu-item"
-                    onClick={() => {
-                      setUserMenuOpen(false);
-                      onOpenSettings?.();
-                    }}
-                  >
-                    <SettingsIcon width="16" height="16" />
-                    <span>设置</span>
-                  </button>
+                  {!isMobile && renderPrimaryMenu()}
+                  {settingsMenuItem}
                 </>
               )}
             </motion.div>

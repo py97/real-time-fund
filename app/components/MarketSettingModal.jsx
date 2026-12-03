@@ -305,6 +305,23 @@ export default function MarketSettingModal({
     </div>
   );
 
+  // 恢复默认指数的确认弹框移动端与 PC 分支都要用，抽成同一份避免两处维护
+  const resetConfirmModal = (
+    <ConfirmModal
+      key="index-reset-confirm"
+      title="恢复默认指数"
+      message="是否恢复已添加指数为默认配置？"
+      icon={<ResetIcon width="20" height="20" className="shrink-0 text-[var(--primary)]" />}
+      confirmVariant="primary"
+      confirmText="恢复默认"
+      onConfirm={() => {
+        onResetDefault?.();
+        setResetConfirmOpen(false);
+      }}
+      onCancel={() => setResetConfirmOpen(false)}
+    />
+  );
+
   if (!open) return null;
 
   if (isMobile) {
@@ -335,21 +352,7 @@ export default function MarketSettingModal({
           <div className="flex-1 overflow-y-auto">{body}</div>
         </DrawerContent>
         <AnimatePresence>
-          {resetConfirmOpen && (
-            <ConfirmModal
-              key="mobile-index-reset-confirm"
-              title="恢复默认指数"
-              message="是否恢复已添加指数为默认配置？"
-              icon={<ResetIcon width="20" height="20" className="shrink-0 text-[var(--primary)]" />}
-              confirmVariant="primary"
-              confirmText="恢复默认"
-              onConfirm={() => {
-                onResetDefault?.();
-                setResetConfirmOpen(false);
-              }}
-              onCancel={() => setResetConfirmOpen(false)}
-            />
-          )}
+          {resetConfirmOpen && resetConfirmModal}
         </AnimatePresence>
       </Drawer>
     );
@@ -398,21 +401,7 @@ export default function MarketSettingModal({
           </motion.aside>
         </motion.div>
       )}
-      {resetConfirmOpen && (
-        <ConfirmModal
-          key="pc-index-reset-confirm"
-          title="恢复默认指数"
-          message="是否恢复已添加指数为默认配置？"
-          icon={<ResetIcon width="20" height="20" className="shrink-0 text-[var(--primary)]" />}
-          confirmVariant="primary"
-          confirmText="恢复默认"
-          onConfirm={() => {
-            onResetDefault?.();
-            setResetConfirmOpen(false);
-          }}
-          onCancel={() => setResetConfirmOpen(false)}
-        />
-      )}
+      {resetConfirmOpen && resetConfirmModal}
     </AnimatePresence>
   );
 

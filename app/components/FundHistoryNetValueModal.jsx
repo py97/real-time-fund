@@ -1,5 +1,5 @@
 'use client';
-import { isArray } from 'lodash';
+import { buildRows, historyNetValueColumns as columns } from '../lib/fundHistoryTable';
 import { useIsMobile } from '@/app/hooks/useIsMobile';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -10,75 +10,6 @@ import * as qk from '../lib/query-keys';
 import { CloseIcon } from './Icons';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Drawer, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
-
-function buildRows(history) {
-  if (!isArray(history) || history.length === 0) return [];
-  const reversed = [...history].reverse();
-  return reversed.map((item, i) => {
-    const prev = reversed[i + 1];
-    const unitNetValue = item.unitNetValue ?? item.value;
-    let dailyChange = item.equityReturn ?? null;
-    if (
-      dailyChange == null &&
-      prev &&
-      Number.isFinite(unitNetValue) &&
-      Number.isFinite(prev.unitNetValue) &&
-      prev.unitNetValue !== 0
-    ) {
-      dailyChange = ((unitNetValue - prev.unitNetValue) / prev.unitNetValue) * 100;
-    }
-    return {
-      date: item.date,
-      unitNetValue,
-      accumulatedNetValue: item.accumulatedNetValue,
-      dailyChange
-    };
-  });
-}
-
-const columns = [
-  {
-    accessorKey: 'date',
-    header: '日期',
-    cell: (info) => info.getValue(),
-    meta: { align: 'left' }
-  },
-  {
-    accessorKey: 'unitNetValue',
-    header: '单位净值',
-    cell: (info) => {
-      const v = info.getValue();
-      return v != null && Number.isFinite(v) ? Number(v).toFixed(4) : '—';
-    },
-    meta: { align: 'center' }
-  },
-  {
-    accessorKey: 'accumulatedNetValue',
-    header: '累计净值',
-    cell: (info) => {
-      const v = info.getValue();
-      return v != null && Number.isFinite(v) ? Number(v).toFixed(4) : '—';
-    },
-    meta: { align: 'center' }
-  },
-  {
-    accessorKey: 'dailyChange',
-    header: '日涨幅',
-    cell: (info) => {
-      const v = info.getValue();
-      if (v == null || !Number.isFinite(v)) return '—';
-      const sign = v > 0 ? '+' : '';
-      const cls = v > 0 ? 'up' : v < 0 ? 'down' : '';
-      return (
-        <span className={cls}>
-          {sign}
-          {v.toFixed(2)}%
-        </span>
-      );
-    },
-    meta: { align: 'right' }
-  }
-];
 
 export default function FundHistoryNetValueModal({ open, onOpenChange, code, theme }) {
   const [visibleCount, setVisibleCount] = useState(30);

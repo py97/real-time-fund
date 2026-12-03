@@ -340,6 +340,32 @@ export default function FundTagsEditDialog({
     />
   ) : null;
 
+  // 「同步」按钮在移动端 Drawer 与 PC 弹框头部都要用，抽成同一份避免两处维护
+  const syncTagsButton = (
+    <button
+      type="button"
+      onClick={() => setSyncModalOpen(true)}
+      className="button secondary"
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 4,
+        height: 28,
+        padding: '0 10px',
+        borderRadius: 999,
+        fontSize: 12,
+        background: 'rgba(255,255,255,0.06)',
+        color: 'var(--primary)',
+        flexShrink: 0,
+        whiteSpace: 'nowrap',
+        border: 'none'
+      }}
+    >
+      <RefreshIcon width="14" height="14" />
+      同步
+    </button>
+  );
+
   const body = (
     <div className="flex min-w-0 flex-col gap-4">
       {fundName ? (
@@ -596,30 +622,7 @@ export default function FundTagsEditDialog({
             <DrawerHeader className="flex flex-row items-center justify-between gap-2 border-b border-[var(--border)] py-4 text-left">
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <DrawerTitle className="text-base font-semibold">编辑标签</DrawerTitle>
-                {allFunds.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => setSyncModalOpen(true)}
-                    className="button secondary"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 4,
-                      height: 28,
-                      padding: '0 10px',
-                      borderRadius: 999,
-                      fontSize: 12,
-                      background: 'rgba(255,255,255,0.06)',
-                      color: 'var(--primary)',
-                      flexShrink: 0,
-                      whiteSpace: 'nowrap',
-                      border: 'none'
-                    }}
-                  >
-                    <RefreshIcon width="14" height="14" />
-                    同步
-                  </button>
-                )}
+                {allFunds.length > 1 && syncTagsButton}
               </div>
               <DrawerClose
                 className="icon-button border-none bg-transparent p-1"
@@ -654,30 +657,7 @@ export default function FundTagsEditDialog({
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <Tag width={20} height={20} aria-hidden className="shrink-0 text-[var(--foreground)]" />
                 <span className="text-[var(--foreground)]">编辑标签</span>
-                {allFunds.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => setSyncModalOpen(true)}
-                    className="button secondary"
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 4,
-                      height: 28,
-                      padding: '0 10px',
-                      borderRadius: 999,
-                      fontSize: 12,
-                      background: 'rgba(255,255,255,0.06)',
-                      color: 'var(--primary)',
-                      flexShrink: 0,
-                      whiteSpace: 'nowrap',
-                      border: 'none'
-                    }}
-                  >
-                    <RefreshIcon width="14" height="14" />
-                    同步
-                  </button>
-                )}
+                {allFunds.length > 1 && syncTagsButton}
               </div>
               <button
                 type="button"
