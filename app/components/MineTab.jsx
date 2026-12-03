@@ -14,7 +14,6 @@ export default function MineTab({
   onTutorial,
   onUpdateLog,
   onFeedback,
-  onSponsorSupport,
   onOpenWeChat,
   onQuickValidSource,
   onOpenMembership,
@@ -140,12 +139,6 @@ export default function MineTab({
         <li>
           <button type="button" className="mine-menu-row glass" onClick={onFeedback}>
             <span className="mine-menu-label">问题反馈</span>
-            <ChevronRight className="mine-menu-chevron" aria-hidden strokeWidth={2} />
-          </button>
-        </li>
-        <li>
-          <button type="button" className="mine-menu-row glass" onClick={onSponsorSupport}>
-            <span className="mine-menu-label">赞助支持</span>
             <ChevronRight className="mine-menu-chevron" aria-hidden strokeWidth={2} />
           </button>
         </li>

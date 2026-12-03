@@ -2084,6 +2084,16 @@ export default function HomePage() {
 
   // 定投计划自动生成买入队列的逻辑会在 storageHelper 定义之后实现
 
+  /** 打开问题反馈：未登录时提示先登录 */
+  const handleOpenFeedback = useCallback(() => {
+    if (!user?.id) {
+      sonnerToast.error('请先登录后再提交反馈');
+      return;
+    }
+    setFeedbackNonce((n) => n + 1);
+    setFeedbackOpen(true);
+  }, [user?.id]);
+
   /** 一键有效源：探测各数据链路可用性，告诉用户哪条线真的通 */
   const handleQuickValidSource = useCallback(async () => {
     showToast('正在检测数据源…', 'info');
@@ -4702,6 +4712,7 @@ export default function HomePage() {
                 onUpdateLog={() => setUpdateLogOpen(true)}
                 onQuickValidSource={handleQuickValidSource}
                 onOpenMembership={(tab) => _ms({ membershipOpen: true, membershipInitialTab: tab || 'status' })}
+                onFeedback={handleOpenFeedback}
               />
             </div>
           </div>
@@ -5380,15 +5391,7 @@ export default function HomePage() {
             }
           }}
           onUpdateLog={() => setUpdateLogOpen(true)}
-          onFeedback={() => {
-            if (!user?.id) {
-              sonnerToast.error('请先登录后再提交反馈');
-              return;
-            }
-            setFeedbackNonce((n) => n + 1);
-            setFeedbackOpen(true);
-          }}
-          onSponsorSupport={() => setDonateOpen(true)}
+          onFeedback={handleOpenFeedback}
           onOpenWeChat={() => _ms({ weChatOpen: true })}
         />
       )}

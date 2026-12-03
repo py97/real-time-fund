@@ -6,7 +6,7 @@ import dayjs from 'dayjs';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
 import ConfirmModal from './ConfirmModal';
-import { HelpCircle, Zap, Crown, Gift, ReceiptText } from 'lucide-react';
+import { HelpCircle, Zap, Crown, Gift, ReceiptText, MessageSquare } from 'lucide-react';
 import { CalendarIcon, LoginIcon, LogoutIcon, SettingsIcon, UserIcon, ListIcon } from './Icons';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
@@ -19,6 +19,7 @@ export default function UserMenu({
   onSync,
   onQuickValidSource,
   onOpenMembership,
+  onFeedback,
   onOpenSettings,
   onOpenPortfolioEarnings,
   onOpenLogin,
@@ -197,6 +198,16 @@ export default function UserMenu({
                         <ReceiptText width="16" height="16" />
                         <span>订阅记录</span>
                       </button>
+                      <button
+                        className="user-menu-item"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          onFeedback?.();
+                        }}
+                      >
+                        <MessageSquare width="16" height="16" />
+                        <span>问题反馈</span>
+                      </button>
                     </>
                   )}
                   <Tooltip>
@@ -353,6 +364,16 @@ export default function UserMenu({
                       >
                         <ReceiptText width="16" height="16" />
                         <span>订阅记录</span>
+                      </button>
+                      <button
+                        className="user-menu-item"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          onFeedback?.();
+                        }}
+                      >
+                        <MessageSquare width="16" height="16" />
+                        <span>问题反馈</span>
                       </button>
                     </>
                   )}
