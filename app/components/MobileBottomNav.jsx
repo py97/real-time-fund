@@ -3,11 +3,13 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, LayoutGroup, useReducedMotion, AnimatePresence } from 'framer-motion';
-import { Home, User, TrendingUp } from 'lucide-react';
+import { Home, User, TrendingUp, Globe, Megaphone } from 'lucide-react';
 
 const TABS = [
   { id: 'home', label: '首页', Icon: Home },
   { id: 'market', label: '行情', Icon: TrendingUp },
+  { id: 'us', label: '美股', Icon: Globe },
+  { id: 'notice', label: '公告', Icon: Megaphone },
   { id: 'mine', label: '我的', Icon: User }
 ];
 

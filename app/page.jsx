@@ -34,6 +34,9 @@ import ThemePicker from './components/ThemePicker';
 const UpdateChecker = dynamic(() => import('./components/UpdateChecker'), { ssr: false });
 import MarketIndexAccordion from './components/MarketIndexAccordion';
 import SectorPanel from './components/SectorPanel';
+import UsMarketPage from './components/UsMarketPage';
+import AnnouncementsPage from './components/AnnouncementsPage';
+import { probeDataSources } from './lib/dataSourceHealth';
 import { supabase, isSupabaseConfigured } from './lib/supabase';
 import { getAllValuationSeries, clearFund } from './lib/valuationTimeseries';
 import { aggregatePortfolioDailyEarnings } from './lib/dailyEarnings';
@@ -2080,6 +2083,24 @@ export default function HomePage() {
   };
 
   // 定投计划自动生成买入队列的逻辑会在 storageHelper 定义之后实现
+
+  /** 一键有效源：探测各数据链路可用性，告诉用户哪条线真的通 */
+  const handleQuickValidSource = useCallback(async () => {
+    showToast('正在检测数据源…', 'info');
+    try {
+      const results = await probeDataSources();
+      const okList = results.filter((r) => r.ok);
+      const badList = results.filter((r) => !r.ok);
+      if (badList.length === 0) {
+        showToast(`全部 ${results.length} 条数据链路可用`, 'success');
+        return;
+      }
+      const detail = badList.map((r) => r.label).join('、');
+      showToast(`可用 ${okList.length}/${results.length}；不可用：${detail}`.slice(0, 110), okList.length ? 'info' : 'error');
+    } catch (e) {
+      showToast('检测失败：' + String(e?.message || e).slice(0, 60), 'error');
+    }
+  }, [showToast]);
 
   const handleOpenLogin = () => {
     if (!isSupabaseConfigured) {
@@ -4679,6 +4700,7 @@ export default function HomePage() {
                   }
                 }}
                 onUpdateLog={() => setUpdateLogOpen(true)}
+                onQuickValidSource={handleQuickValidSource}
               />
             </div>
           </div>
@@ -5331,6 +5353,12 @@ export default function HomePage() {
             </div>
           )}
         </>
+      </div>
+      <div style={{ display: mainTab === 'us' ? 'block' : 'none' }}>
+        <UsMarketPage funds={funds} isActive={mainTab === 'us'} />
+      </div>
+      <div style={{ display: mainTab === 'notice' ? 'block' : 'none' }}>
+        <AnnouncementsPage isActive={mainTab === 'notice'} />
       </div>
       {isMobile && (
         <MineTab

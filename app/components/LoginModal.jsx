@@ -15,6 +15,62 @@ export default function LoginModal({ onClose, showToast, isExplicitLoginRef, ini
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState(initialError);
   const [loginSuccess, setLoginSuccess] = useState('');
+  /** 登录方式：otp=邮箱验证码，password=邮箱密码 */
+  const [loginMode, setLoginMode] = useState('otp');
+  const [loginPassword, setLoginPassword] = useState('');
+
+  const switchLoginMode = (mode) => {
+    if (mode === loginMode) return;
+    setLoginMode(mode);
+    setLoginError('');
+    setLoginSuccess('');
+    setLoginOtp('');
+    setLoginPassword('');
+  };
+
+  /** 邮箱 + 密码登录（Supabase signInWithPassword） */
+  const handlePasswordLogin = async (e) => {
+    e.preventDefault();
+    setLoginError('');
+    setLoginSuccess('');
+    if (!isSupabaseConfigured) {
+      showToast('登录尚未启用：请先按 doc/SUPABASE-SETUP.md 配置 Supabase', 'error');
+      return;
+    }
+    const email = loginEmail.trim();
+    if (!email) {
+      setLoginError('请输入邮箱地址');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setLoginError('请输入有效的邮箱地址');
+      return;
+    }
+    if (!loginPassword) {
+      setLoginError('请输入密码');
+      return;
+    }
+    setLoginLoading(true);
+    try {
+      const { error } = await supabase.auth.signInWithPassword({ email, password: loginPassword });
+      if (error) throw error;
+      setLoginSuccess('登录成功');
+      onClose?.();
+    } catch (err) {
+      const msg = String(err?.message || err);
+      if (/invalid login credentials/i.test(msg)) {
+        setLoginError('邮箱或密码错误');
+      } else if (/email not confirmed/i.test(msg)) {
+        setLoginError('邮箱尚未验证，请改用验证码登录');
+      } else if (/rate limit/i.test(msg)) {
+        setLoginError('请求过于频繁，请稍后再试');
+      } else {
+        setLoginError(msg.slice(0, 120));
+      }
+    } finally {
+      setLoginLoading(false);
+    }
+  };
 
   const loginModalCardRef = useRef(null);
   const otpTouchWrapRef = useRef(null);
@@ -178,9 +234,93 @@ export default function LoginModal({ onClose, showToast, isExplicitLoginRef, ini
           <div className="title" style={{ marginBottom: 16 }}>
             <MailIcon width="20" height="20" />
             <span>邮箱登录</span>
-            <span className="muted">使用邮箱验证登录</span>
+            <span className="muted">
+              {loginMode === 'password' ? '使用邮箱与密码登录' : '使用邮箱验证码登录'}
+            </span>
           </div>
 
+          <div
+            style={{
+              display: 'flex',
+              gap: 6,
+              marginBottom: 16,
+              padding: 4,
+              background: 'var(--bg)',
+              border: '1px solid var(--border)',
+              borderRadius: 8
+            }}
+          >
+            {[
+              { key: 'otp', label: '验证码登录' },
+              { key: 'password', label: '密码登录' }
+            ].map((t) => {
+              const active = loginMode === t.key;
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => switchLoginMode(t.key)}
+                  style={{
+                    flex: 1,
+                    padding: '7px 12px',
+                    borderRadius: 6,
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontSize: 13,
+                    fontWeight: active ? 700 : 500,
+                    background: active ? 'var(--primary)' : 'transparent',
+                    color: active ? '#fff' : 'var(--muted)',
+                    transition: 'all 0.2s ease'
+                  }}
+                >
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {loginMode === 'password' ? (
+            <form onSubmit={handlePasswordLogin}>
+              <div className="form-group" style={{ marginBottom: 16 }}>
+                <div className="muted" style={{ marginBottom: 8, fontSize: '0.8rem' }}>
+                  未注册的邮箱请改用「验证码登录」，首次登录会自动创建账号
+                </div>
+                <input
+                  style={{ width: '100%' }}
+                  className="input"
+                  type="email"
+                  placeholder="your@email.com"
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  disabled={loginLoading}
+                  autoComplete="email"
+                />
+                <input
+                  style={{ width: '100%', marginTop: 8 }}
+                  className="input"
+                  type="password"
+                  placeholder="密码"
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  disabled={loginLoading}
+                  autoComplete="current-password"
+                />
+              </div>
+              {loginError && (
+                <div className="login-message error" style={{ marginBottom: 12 }}>
+                  <span>{loginError}</span>
+                </div>
+              )}
+              <div className="row" style={{ justifyContent: 'flex-end', gap: 12 }}>
+                <button type="button" className="button secondary" onClick={onClose}>
+                  取消
+                </button>
+                <button className="button" type="submit" disabled={loginLoading}>
+                  {loginLoading ? '登录中...' : '立即登录'}
+                </button>
+              </div>
+            </form>
+          ) : (
           <form onSubmit={handleSendOtp}>
             <div className="form-group" style={{ marginBottom: 16 }}>
               <div className="muted" style={{ marginBottom: 8, fontSize: '0.8rem' }}>
@@ -253,6 +393,7 @@ export default function LoginModal({ onClose, showToast, isExplicitLoginRef, ini
               </button>
             </div>
           </form>
+          )}
 
           {!loginSuccess && process.env.NEXT_PUBLIC_IS_GITHUB_LOGIN === 'true' && (
             <>

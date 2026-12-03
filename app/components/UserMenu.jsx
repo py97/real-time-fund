@@ -6,7 +6,7 @@ import dayjs from 'dayjs';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
 import ConfirmModal from './ConfirmModal';
-import { HelpCircle } from 'lucide-react';
+import { HelpCircle, Zap } from 'lucide-react';
 import { CalendarIcon, LoginIcon, LogoutIcon, SettingsIcon, UserIcon, ListIcon } from './Icons';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
@@ -17,6 +17,7 @@ export default function UserMenu({
   lastSyncTime,
   isSyncing,
   onSync,
+  onQuickValidSource,
   onOpenSettings,
   onOpenPortfolioEarnings,
   onOpenLogin,
@@ -155,6 +156,16 @@ export default function UserMenu({
                         <ListIcon width="16" height="16" />
                         <span>更新日志</span>
                       </button>
+                      <button
+                        className="user-menu-item"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          onQuickValidSource?.();
+                        }}
+                      >
+                        <Zap width="16" height="16" />
+                        <span>一键有效源</span>
+                      </button>
                     </>
                   )}
                   <Tooltip>
@@ -271,6 +282,16 @@ export default function UserMenu({
                       >
                         <ListIcon width="16" height="16" />
                         <span>更新日志</span>
+                      </button>
+                      <button
+                        className="user-menu-item"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          onQuickValidSource?.();
+                        }}
+                      >
+                        <Zap width="16" height="16" />
+                        <span>一键有效源</span>
                       </button>
                     </>
                   )}
