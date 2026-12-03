@@ -569,7 +569,15 @@ export default function Index({
           </Tooltip>
           <div className="badge-v">
             <span>{f.noValuation ? '净值日期' : '估值时间'}</span>
-            <strong>{f.noValuation ? formatDisplayDate(f.jzrq) : formatDisplayDate(f.gztime || f.time)}</strong>
+            <strong>
+              {f.noValuation
+                ? formatDisplayDate(f.jzrq)
+                : f.gztime || f.time
+                  ? formatDisplayDate(f.gztime || f.time)
+                  : f.valuationEstimated
+                    ? '持仓估算'
+                    : '-'}
+            </strong>
           </div>
           <div className="row" style={{ gap: 4 }}>
             <Tooltip>

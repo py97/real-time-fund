@@ -8,7 +8,6 @@ import FundListView from './components/FundListView';
 import NavLayout from './components/NavLayout';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import Image from 'next/image';
 
 import { createAvatar } from '@dicebear/core';
 import { identicon } from '@dicebear/collection';
@@ -35,7 +34,6 @@ import ThemePicker from './components/ThemePicker';
 const UpdateChecker = dynamic(() => import('./components/UpdateChecker'), { ssr: false });
 import MarketIndexAccordion from './components/MarketIndexAccordion';
 import SectorPanel from './components/SectorPanel';
-import githubImg from './assets/github.svg';
 import { supabase, isSupabaseConfigured } from './lib/supabase';
 import { getAllValuationSeries, clearFund } from './lib/valuationTimeseries';
 import { aggregatePortfolioDailyEarnings } from './lib/dailyEarnings';
@@ -2085,7 +2083,7 @@ export default function HomePage() {
 
   const handleOpenLogin = () => {
     if (!isSupabaseConfigured) {
-      showToast('未配置 Supabase，无法登录', 'error');
+      showToast('登录尚未启用：请先按 doc/SUPABASE-SETUP.md 配置 Supabase', 'error');
       return;
     }
     setLoginModalOpen(true);
@@ -4589,7 +4587,7 @@ export default function HomePage() {
                   <p>{isSyncing ? '正在同步到云端...' : undefined}</p>
                 </TooltipContent>
               </Tooltip>
-              <span>基估宝</span>
+              <span>看鸡宝</span>
             </div>
             <div
               className={`glass add-fund-section navbar-add-fund ${isSearchFocused || selectedFunds.length > 0 ? 'search-focused' : ''}`}
@@ -4634,15 +4632,6 @@ export default function HomePage() {
             </div>
             <div className={`actions ${isSearchFocused || selectedFunds.length > 0 ? 'search-focused-sibling' : ''}`}>
               <UpdateChecker onModalOpenChange={setIsUpdateModalOpen} />
-              <span className="github-icon-wrap">
-                <Image
-                  unoptimized
-                  alt="项目Github地址"
-                  src={githubImg}
-                  style={{ width: '30px', height: '30px', cursor: 'pointer' }}
-                  onClick={() => window.open('https://github.com/hzm0321/real-time-fund')}
-                />
-              </span>
               {isMobile && (
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -5326,51 +5315,7 @@ export default function HomePage() {
                       >
                         点此提交反馈
                       </button>
-                      ，或
-                      <button
-                        className="link-button"
-                        onClick={() => _ms({ weChatOpen: true })}
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          color: 'var(--primary)',
-                          cursor: 'pointer',
-                          padding: '0 4px',
-                          textDecoration: 'underline',
-                          fontSize: 'inherit',
-                          fontWeight: 600
-                        }}
-                      >
-                        加入微信用户支持群
-                      </button>
                     </p>
-                    <button
-                      onClick={() => setDonateOpen(true)}
-                      style={{
-                        background: 'transparent',
-                        border: 'none',
-                        color: 'var(--muted)',
-                        fontSize: '12px',
-                        cursor: 'pointer',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        padding: '4px 8px',
-                        borderRadius: '6px',
-                        transition: 'all 0.2s ease'
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.color = 'var(--primary)';
-                        e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.color = 'var(--muted)';
-                        e.currentTarget.style.background = 'transparent';
-                      }}
-                    >
-                      <span>☕</span>
-                      <span>点此请作者喝杯咖啡</span>
-                    </button>
                   </div>
                 </>
               )}
