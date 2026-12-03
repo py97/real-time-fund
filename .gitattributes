@@ -1,0 +1,8 @@
+# 统一行尾：仓库内文本文件一律以 LF 存储与检出。
+# 起因：Windows 工具写回 CRLF，曾让 277 个文件出现「仅行尾不同」的假改动。
+* text=auto eol=lf
+
+# Windows 原生脚本必须保留 CRLF，否则 cmd.exe 解析异常
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
