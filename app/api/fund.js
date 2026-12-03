@@ -374,6 +374,63 @@ export const fetchEastmoneySectorQuotesBatch = async (secids, { cacheTime = SECT
   return results;
 };
 
+/**
+ * 拉取东方财富「行业板块 + 概念板块」全部行情。
+ * 用于「全部板块」弹框与行情页热门板块，替代原先依赖 Supabase `fund_topic` 缓存表的做法。
+ * 字段说明：f12 板块代码、f14 板块名称、f3 涨跌幅（万分之一，需 /100）、f62 今日主力净流入（元）。
+ * @returns {Promise<Array<{ id: string, sector_id: string, sector_name: string, sector_type: string, change_pct: number|null, net_inflow: number|null, update_frequency: string }>>}
+ */
+export const fetchEastmoneyAllSectors = async () => {
+  if (typeof fetch === 'undefined') return [];
+
+  const groups = [
+    { type: 'industry', fs: 'm:90+t:2' },
+    { type: 'concept', fs: 'm:90+t:3' }
+  ];
+
+  const rows = [];
+
+  await Promise.all(
+    groups.map(async ({ type, fs }) => {
+      try {
+        const url = `https://push2delay.eastmoney.com/api/qt/clist/get?pn=1&pz=500&po=1&np=1&fid=f3&fs=${encodeURIComponent(fs)}&fields=f12,f14,f3,f62`;
+        const res = await fetch(url);
+        if (!res.ok) return;
+
+        const json = await res.json();
+        const diff = json?.data?.diff;
+        const list = isArray(diff) ? diff : isObject(diff) ? Object.values(diff) : [];
+
+        for (const item of list) {
+          const code = item?.f12 != null ? String(item.f12).trim() : '';
+          const name = item?.f14 != null ? String(item.f14).trim() : '';
+          if (!code || !name) continue;
+
+          const pctRaw = item.f3;
+          const changePct = pctRaw != null && Number.isFinite(Number(pctRaw)) ? Number(pctRaw) / 100 : null;
+
+          const flowRaw = item.f62;
+          const netInflow = flowRaw != null && Number.isFinite(Number(flowRaw)) ? Number(flowRaw) : null;
+
+          rows.push({
+            id: code,
+            sector_id: code,
+            sector_name: name,
+            sector_type: type,
+            change_pct: changePct,
+            net_inflow: netInflow,
+            update_frequency: 'realtime'
+          });
+        }
+      } catch (e) {
+        console.error('Fetch all sectors error:', e);
+      }
+    })
+  );
+
+  return rows;
+};
+
 function normalizeEastmoneyScriptUrl(url) {
   let key = url;
   try {
@@ -1108,7 +1165,6 @@ export async function estimateValuationFromHoldings(code) {
   const map = await estimateValuationsBatch([code]);
   return map.get(String(code || '').trim()) || null;
 }
-
 
 const processFundValuationLastQueue = async () => {
   if (fundValuationLastQueue.size === 0) return;

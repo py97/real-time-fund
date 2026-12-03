@@ -17,10 +17,10 @@ import {
 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useReactTable, getCoreRowModel, flexRender } from '@tanstack/react-table';
-import { fetchFundValuationRanking, fetchFundPeriodReturns } from '../api/fund';
+import { fetchFundValuationRanking, fetchFundPeriodReturns, fetchEastmoneyAllSectors } from '../api/fund';
+import * as qk from '../lib/query-keys';
 import { cn } from '@/lib/utils';
 import { useStorageStore, useUserStore, useModalStore } from '../stores';
-import { supabase } from '../lib/supabase';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Empty, EmptyTitle, EmptyDescription, EmptyContent, EmptyMedia } from '@/components/ui/empty';
 import { Button } from '@/components/ui/button';
@@ -103,15 +103,12 @@ export default function MarketTab({ onAddFund, getFundCardProps, isActive }) {
   const toggleFavorite = useStorageStore((s) => s.toggleFavorite);
   const funds = useStorageStore((s) => s.funds);
 
-  // Queries for Hot Sectors (Supabase)
+  // 热门板块行情：东方财富行业/概念板块实时数据
   const { data: sectorEstimates, isLoading: sectorsLoading } = useQuery({
-    queryKey: ['hotSectors'],
+    queryKey: qk.allSectors(),
     queryFn: async () => {
       try {
-        if (!supabase) return [];
-        const { data, error } = await supabase.from('fund_topic').select('*');
-        if (error) throw error;
-        return data || [];
+        return await fetchEastmoneyAllSectors();
       } catch (e) {
         console.error('Fetch hot sectors error:', e);
         return [];

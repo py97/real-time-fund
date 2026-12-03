@@ -35,7 +35,7 @@
 | `user_configs` | 每用户一份配置（自选、持仓、分组、交易…） |
 | `fund_related` | 基金 → 相关板块（只读共享数据） |
 | `fund_secid` | 板块 → 行情 secid（只读共享数据） |
-| `fund_topic` | 板块行情（只读共享数据） |
+| `fund_topic` | 板块行情缓存（**已不再被前端读取**，保留兼容旧数据） |
 | `ocr_daily_usage` | OCR 每日次数限流 |
 | `update_user_config_full` / `update_user_config_partial` | 带设备冲突检测的写入 RPC |
 | `check_and_increment_ocr_usage` | OCR 计数原子自增 |
@@ -56,7 +56,12 @@ SELECT count(*) FROM public.fund_secid;    -- 期望 540
 
 数据来源：`doc/fund_tracking_targets.csv`（6158 行）、`doc/related_sector_secid.csv`（680 行，其中 140 行没有 secid 已跳过）。
 
-> `fund_topic` 表目前**没有对应种子数据**，需要另外抓取板块行情写入，否则市场 Tab 的板块列表为空。
+> **`fund_topic` 不需要导入数据了。**
+> 自本次改动起，「全部板块」与行情页热门板块改为由前端直接请求东方财富行情接口
+> （`push2delay.eastmoney.com/api/qt/clist/get`，行业 `m:90+t:2` + 概念 `m:90+t:3`），
+> 不再依赖这张表。表结构保留，但即使为空也不影响功能。
+>
+> 因此**只需要执行 `doc/supabase.sql` 建表 + `doc/seed-fund-data.sql` 导入两张映射表**。
 
 ### 1.4 开启邮箱验证码登录
 

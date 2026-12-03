@@ -13,6 +13,9 @@ export const fundSecid = (relatedSector) => ['fundSecid', String(relatedSector).
 /** @param {string} secid */
 export const eastSectorQuote = (secid) => ['eastSectorQuote', String(secid).trim()];
 
+/** 东方财富全部板块行情（行业 + 概念），「全部板块」与行情页热门板块共用 */
+export const allSectors = () => ['allSectors'];
+
 /** @param {string} fundCode */
 export const pingzhongdata = (fundCode) => ['pingzhongdata', String(fundCode).trim()];
 
