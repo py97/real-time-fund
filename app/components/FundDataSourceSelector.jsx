@@ -41,6 +41,8 @@ export default function FundDataSourceSelector({ fund, onClose, onSelect }) {
   const [isYesterdayAccuracy, setIsYesterdayAccuracy] = useState(false);
   const [isTodayAccuracy, setIsTodayAccuracy] = useState(false);
   const [accuracyDiffs, setAccuracyDiffs] = useState({});
+  /** 带正负号的误差（估算 - 实际）：正=高估，负=低估。用于展示。 */
+  const [signedDiffs, setSignedDiffs] = useState({});
 
   // 是否为 QDII 基金（决定是否展示数据源 4）
   const [isQdii, setIsQdii] = useState(false);
@@ -143,15 +145,21 @@ export default function FundDataSourceSelector({ fund, onClose, onSelect }) {
           if (isTodayNav) {
             // 今日净值已公布 —— 用实时估值计算误差，保证与用户看到的估值一致
             const rtDiffs = {};
+            const signed = {};
             [v1, v2, v3].forEach((v, i) => {
               if (v?.gszzl != null && Number.isFinite(Number(v.gszzl))) {
-                rtDiffs[String(i + 1)] = Math.abs(Number(v.gszzl) - actualZzl);
+                const delta = Number(v.gszzl) - actualZzl;
+                rtDiffs[String(i + 1)] = Math.abs(delta);
+                signed[String(i + 1)] = delta;
               }
             });
             // QDII 数据源也参与误差计算
             if (v4?.gszzl != null && Number.isFinite(Number(v4.gszzl))) {
-              rtDiffs['4'] = Math.abs(Number(v4.gszzl) - actualZzl);
+              const delta4 = Number(v4.gszzl) - actualZzl;
+              rtDiffs['4'] = Math.abs(delta4);
+              signed['4'] = delta4;
             }
+            setSignedDiffs(signed);
             if (Object.keys(rtDiffs).length > 0) {
               // 从实时误差中找出误差最小的数据源
               let minDiff = Infinity;
@@ -376,7 +384,10 @@ export default function FundDataSourceSelector({ fund, onClose, onSelect }) {
                                 width: 'fit-content'
                               }}
                             >
-                              {isTodayAccuracy ? '今日预测误差' : '昨日预测误差'}: {accuracyDiffs[item.id].toFixed(2)}%
+                              {isTodayAccuracy ? '今日预测误差' : '昨日预测误差'}：
+                              {signedDiffs[item.id] != null
+                                ? `${signedDiffs[item.id] > 0 ? '+' : ''}${signedDiffs[item.id].toFixed(2)}%`
+                                : `${accuracyDiffs[item.id].toFixed(2)}%`}
                             </span>
                           )}
                         </div>
