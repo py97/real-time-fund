@@ -15,7 +15,10 @@ export default function MineTab({
   onUpdateLog,
   onFeedback,
   onSponsorSupport,
-  onOpenWeChat
+  onOpenWeChat,
+  onQuickValidSource,
+  onOpenMembership,
+  onOpenSettings
 }) {
   return (
     <div className="mine-tab" style={{ display: visible ? undefined : 'none' }} aria-hidden={!visible || undefined}>
@@ -101,6 +104,36 @@ export default function MineTab({
         <li>
           <button type="button" className="mine-menu-row glass" onClick={onUpdateLog}>
             <span className="mine-menu-label">更新日志</span>
+            <ChevronRight className="mine-menu-chevron" aria-hidden strokeWidth={2} />
+          </button>
+        </li>
+        <li>
+          <button type="button" className="mine-menu-row glass" onClick={onQuickValidSource}>
+            <span className="mine-menu-label">一键有效源</span>
+            <ChevronRight className="mine-menu-chevron" aria-hidden strokeWidth={2} />
+          </button>
+        </li>
+        <li>
+          <button type="button" className="mine-menu-row glass" onClick={() => onOpenMembership?.('status')}>
+            <span className="mine-menu-label">会员中心</span>
+            <ChevronRight className="mine-menu-chevron" aria-hidden strokeWidth={2} />
+          </button>
+        </li>
+        <li>
+          <button type="button" className="mine-menu-row glass" onClick={() => onOpenMembership?.('invite')}>
+            <span className="mine-menu-label">邀请好友</span>
+            <ChevronRight className="mine-menu-chevron" aria-hidden strokeWidth={2} />
+          </button>
+        </li>
+        <li>
+          <button type="button" className="mine-menu-row glass" onClick={() => onOpenMembership?.('records')}>
+            <span className="mine-menu-label">订阅记录</span>
+            <ChevronRight className="mine-menu-chevron" aria-hidden strokeWidth={2} />
+          </button>
+        </li>
+        <li>
+          <button type="button" className="mine-menu-row glass" onClick={onOpenSettings}>
+            <span className="mine-menu-label">设置</span>
             <ChevronRight className="mine-menu-chevron" aria-hidden strokeWidth={2} />
           </button>
         </li>

@@ -5368,6 +5368,9 @@ export default function HomePage() {
           userAvatar={userAvatar}
           lastSyncDisplay={lastSyncTime ? dayjs(lastSyncTime).format('MM-DD HH:mm') : null}
           onLogin={handleOpenLogin}
+          onQuickValidSource={handleQuickValidSource}
+          onOpenMembership={(tab) => _ms({ membershipOpen: true, membershipInitialTab: tab || 'status' })}
+          onOpenSettings={() => setSettingsOpen(true)}
           onMyEarnings={() => setPortfolioEarningsOpen(true)}
           onTutorial={() => {
             if (isMobile) {
