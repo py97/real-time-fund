@@ -10,6 +10,7 @@ import { useModalStore } from '../stores';
 // 低频弹窗：懒加载
 const CloudConfigModal = dynamic(() => import('./CloudConfigModal'), { ssr: false });
 const DonateModal = dynamic(() => import('./DonateModal'), { ssr: false });
+const MembershipModal = dynamic(() => import('./MembershipModal'), { ssr: false });
 const FeedbackModal = dynamic(() => import('./FeedbackModal'), { ssr: false });
 const WeChatModal = dynamic(() => import('./WeChatModal'), { ssr: false });
 const DcaModal = dynamic(() => import('./DcaModal'), { ssr: false });
@@ -83,6 +84,8 @@ function ModalsLayerContent({ callbacksRef }) {
   const feedbackNonce = useModalStore((s) => s.feedbackNonce);
   const weChatOpen = useModalStore((s) => s.weChatOpen);
   const donateOpen = useModalStore((s) => s.donateOpen);
+  const membershipOpen = useModalStore((s) => s.membershipOpen);
+  const membershipInitialTab = useModalStore((s) => s.membershipInitialTab);
   const loginModalOpen = useModalStore((s) => s.loginModalOpen);
   const loginInitialError = useModalStore((s) => s.loginInitialError);
   const tutorialDrawerOpen = useModalStore((s) => s.tutorialDrawerOpen);
@@ -139,6 +142,7 @@ function ModalsLayerContent({ callbacksRef }) {
   const setFeedbackOpen = (v) => _ms({ feedbackOpen: isFunction(v) ? v(_gs().feedbackOpen) : v });
   const setWeChatOpen = (v) => _ms({ weChatOpen: isFunction(v) ? v(_gs().weChatOpen) : v });
   const setDonateOpen = (v) => _ms({ donateOpen: isFunction(v) ? v(_gs().donateOpen) : v });
+  const setMembershipOpen = (v) => _ms({ membershipOpen: isFunction(v) ? v(_gs().membershipOpen) : v });
   const setLoginModalOpen = (v) => _ms({ loginModalOpen: isFunction(v) ? v(_gs().loginModalOpen) : v });
   const setLoginInitialError = (v) => _ms({ loginInitialError: isFunction(v) ? v(_gs().loginInitialError) : v });
   const setTutorialDrawerOpen = (v) => _ms({ tutorialDrawerOpen: isFunction(v) ? v(_gs().tutorialDrawerOpen) : v });
@@ -805,6 +809,16 @@ function ModalsLayerContent({ callbacksRef }) {
 
       {/* ===== Modal: 打赏 ===== */}
       <AnimatePresence>{donateOpen && <DonateModal onClose={() => setDonateOpen(false)} />}</AnimatePresence>
+
+      {/* ===== Modal: 会员中心 ===== */}
+      <AnimatePresence>
+        {membershipOpen && (
+          <MembershipModal
+            onClose={() => setMembershipOpen(false)}
+            initialTab={membershipInitialTab || 'status'}
+          />
+        )}
+      </AnimatePresence>
 
       {/* ===== Modal: 分组管理 ===== */}
       <AnimatePresence>

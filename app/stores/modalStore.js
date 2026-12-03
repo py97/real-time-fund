@@ -26,6 +26,8 @@ const DEFAULTS = {
 
 const getClosedModalState = () => ({
   settingsOpen: false,
+  membershipOpen: false,
+  membershipInitialTab: 'status',
   feedbackOpen: false,
   weChatOpen: false,
   donateOpen: false,
@@ -76,6 +78,8 @@ const getClosedModalState = () => ({
 export const useModalStore = create((set, get) => ({
   // ---- Simple boolean modals ----
   settingsOpen: false,
+  membershipOpen: false,
+  membershipInitialTab: 'status',
   feedbackOpen: false,
   feedbackNonce: 0,
   weChatOpen: false,

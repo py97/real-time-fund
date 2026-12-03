@@ -6,7 +6,7 @@ import dayjs from 'dayjs';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'framer-motion';
 import ConfirmModal from './ConfirmModal';
-import { HelpCircle, Zap } from 'lucide-react';
+import { HelpCircle, Zap, Crown, Gift, ReceiptText } from 'lucide-react';
 import { CalendarIcon, LoginIcon, LogoutIcon, SettingsIcon, UserIcon, ListIcon } from './Icons';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
@@ -18,6 +18,7 @@ export default function UserMenu({
   isSyncing,
   onSync,
   onQuickValidSource,
+  onOpenMembership,
   onOpenSettings,
   onOpenPortfolioEarnings,
   onOpenLogin,
@@ -166,6 +167,36 @@ export default function UserMenu({
                         <Zap width="16" height="16" />
                         <span>一键有效源</span>
                       </button>
+                      <button
+                        className="user-menu-item"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          onOpenMembership?.('status');
+                        }}
+                      >
+                        <Crown width="16" height="16" />
+                        <span>会员中心</span>
+                      </button>
+                      <button
+                        className="user-menu-item"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          onOpenMembership?.('invite');
+                        }}
+                      >
+                        <Gift width="16" height="16" />
+                        <span>邀请好友</span>
+                      </button>
+                      <button
+                        className="user-menu-item"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          onOpenMembership?.('records');
+                        }}
+                      >
+                        <ReceiptText width="16" height="16" />
+                        <span>订阅记录</span>
+                      </button>
                     </>
                   )}
                   <Tooltip>
@@ -292,6 +323,36 @@ export default function UserMenu({
                       >
                         <Zap width="16" height="16" />
                         <span>一键有效源</span>
+                      </button>
+                      <button
+                        className="user-menu-item"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          onOpenMembership?.('status');
+                        }}
+                      >
+                        <Crown width="16" height="16" />
+                        <span>会员中心</span>
+                      </button>
+                      <button
+                        className="user-menu-item"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          onOpenMembership?.('invite');
+                        }}
+                      >
+                        <Gift width="16" height="16" />
+                        <span>邀请好友</span>
+                      </button>
+                      <button
+                        className="user-menu-item"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          onOpenMembership?.('records');
+                        }}
+                      >
+                        <ReceiptText width="16" height="16" />
+                        <span>订阅记录</span>
                       </button>
                     </>
                   )}

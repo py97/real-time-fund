@@ -4701,6 +4701,7 @@ export default function HomePage() {
                 }}
                 onUpdateLog={() => setUpdateLogOpen(true)}
                 onQuickValidSource={handleQuickValidSource}
+                onOpenMembership={(tab) => _ms({ membershipOpen: true, membershipInitialTab: tab || 'status' })}
               />
             </div>
           </div>
