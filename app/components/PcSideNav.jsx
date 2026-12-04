@@ -2,14 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import { motion, LayoutGroup, useReducedMotion } from 'framer-motion';
-import { Home, TrendingUp, ChevronRight, Globe, Megaphone } from 'lucide-react';
+import { Home, TrendingUp, ChevronRight, Globe } from 'lucide-react';
 import { useIsMobile } from '../hooks/useIsMobile';
 
 const TABS = [
   { id: 'home', label: '首页', Icon: Home },
   { id: 'market', label: '行情', Icon: TrendingUp },
-  { id: 'us', label: '美股', Icon: Globe },
-  { id: 'notice', label: '公告', Icon: Megaphone }
+  { id: 'us', label: '美股', Icon: Globe }
 ];
 
 export default function PcSideNav({ value, onChange }) {
