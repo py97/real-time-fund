@@ -393,8 +393,17 @@ export const fetchEastmoneyAllSectors = async () => {
   await Promise.all(
     groups.map(async ({ type, fs }) => {
       try {
-        const url = `https://push2delay.eastmoney.com/api/qt/clist/get?pn=1&pz=500&po=1&np=1&fid=f3&fs=${encodeURIComponent(fs)}&fields=f12,f14,f3,f62`;
-        const res = await fetch(url);
+        const directUrl = `https://push2delay.eastmoney.com/api/qt/clist/get?pn=1&pz=500&po=1&np=1&fid=f3&fs=${encodeURIComponent(fs)}&fields=f12,f14,f3,f62`;
+        // 优先走同源代理（Vercel /api/sectors）：浏览器直连东财会被 CORS/网络拦掉
+        let res = null;
+        try {
+          res = await fetch(`/api/sectors?fs=${encodeURIComponent(fs)}`);
+        } catch {
+          res = null;
+        }
+        if (!res || !res.ok) {
+          res = await fetch(directUrl);
+        }
         if (!res.ok) return;
 
         const json = await res.json();
