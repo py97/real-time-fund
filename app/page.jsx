@@ -4736,6 +4736,44 @@ export default function HomePage() {
                       <p>移动端下载</p>
                     </TooltipContent>
                   </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        className="icon-button fund-alert-entry is-locked"
+                        type="button"
+                        disabled
+                        aria-label="Pro 会员解锁通知提醒"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="20"
+                          height="20"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.8"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                          focusable="false"
+                        >
+                          <path d="M9 4V3a2 2 0 0 1 4 0v1" />
+                          <path d="M18 8.5C17 5.4 14.5 4 11 4a7 7 0 0 0-7 7v3.3c0 .8-.4 1.6-1 2.1l-.8.7a1 1 0 0 0 .7 1.7H12" />
+                          <path d="M8 19a3.5 3.5 0 0 0 4.5 3" />
+                          <path d="M16 15v-1.5a2.5 2.5 0 0 1 5 0V15" />
+                          <rect x="14" y="15" width="9" height="7" rx="1.4" />
+                          <path
+                            d="M18.5 17.2a1 1 0 0 0-.55 1.84l-.35 1.16h1.8l-.35-1.16a1 1 0 0 0-.55-1.84Z"
+                            fill="currentColor"
+                            stroke="none"
+                          />
+                        </svg>
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Pro 会员解锁通知提醒</p>
+                    </TooltipContent>
+                  </Tooltip>
                 </>
               )}
               {isMobile && (

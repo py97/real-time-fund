@@ -4778,6 +4778,34 @@ html::-webkit-scrollbar-thumb:active,
 }
 
 /* PcSideNav */
+/* Pro 会员解锁通知（锁定态，与 jigubao.app 对齐） */
+.navbar .actions .icon-button.fund-alert-entry,
+[data-theme='light'] .navbar .actions .icon-button.fund-alert-entry {
+  width: 2.25rem;
+  min-width: 2.25rem;
+  height: 2.25rem;
+  min-height: 2.25rem;
+  flex-shrink: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  position: relative;
+}
+
+.navbar .actions .icon-button.fund-alert-entry:hover,
+.navbar .actions .icon-button.fund-alert-entry:active {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  transform: none;
+}
+
+.navbar .actions .icon-button.fund-alert-entry.is-locked {
+  opacity: 0.55;
+  cursor: default;
+}
+
 .pc-side-nav-container {
   position: fixed;
   left: 0;
