@@ -267,9 +267,13 @@ export default function MarketTab({ onAddFund, getFundCardProps, isActive }) {
     getCoreRowModel: getCoreRowModel()
   });
 
+  // 1:1 对齐 jigubao V3.5.4：原版行情页未登录也完整展示（情绪分布/热门板块/PRO 区块），
+  // 因此这里不再用登录门禁拦截。保留门禁 UI 代码，置 false 即可恢复。
+  const showLoginGate = false;
+
   return (
     <div className="market-tab-container flex flex-col min-h-[60vh]">
-      {!user ? (
+      {showLoginGate && !user ? (
         <div className="flex-1 w-full flex flex-col items-center justify-start sm:justify-center px-4 pt-4 pb-12 sm:p-6 my-0">
           <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
