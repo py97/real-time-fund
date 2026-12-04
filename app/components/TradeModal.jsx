@@ -35,6 +35,14 @@ const nowInTz = () => dayjs().tz(TZ);
 const toTz = (input) => (input ? dayjs.tz(input, TZ) : nowInTz());
 const formatDate = (input) => toTz(input).format('YYYY-MM-DD');
 
+/** 赎回费率档位（常见股票/混合基金阶梯，3.5.5 新增：减仓支持费率选择） */
+const REDEEM_FEE_PRESETS = [
+  { key: 'lt7', label: '7 天内', rate: 1.5 },
+  { key: 'd7y1', label: '7 天~1 年', rate: 0.5 },
+  { key: 'y1y2', label: '1~2 年', rate: 0.25 },
+  { key: 'gt2y', label: '2 年以上', rate: 0 }
+];
+
 export default function TradeModal({ type, fund, holding, onClose, onConfirm, pendingTrades = [], onDeletePending }) {
   const isBuy = type === 'buy';
   const [share, setShare] = useState('');
@@ -630,6 +638,32 @@ export default function TradeModal({ type, fund, holding, onClose, onConfirm, pe
 
                 <div className="row" style={{ gap: 12, marginBottom: 16 }}>
                   <div className="form-group" style={{ flex: 1 }}>
+                    <div style={{ display: 'flex', gap: 6, marginBottom: 8, flexWrap: 'wrap' }}>
+                      {REDEEM_FEE_PRESETS.map((p) => {
+                        const active = feeMode === 'rate' && Number(feeValue) === p.rate;
+                        return (
+                          <button
+                            key={p.key}
+                            type="button"
+                            onClick={() => {
+                              setFeeMode('rate');
+                              setFeeValue(String(p.rate));
+                            }}
+                            style={{
+                              padding: '3px 8px',
+                              borderRadius: 999,
+                              fontSize: 11,
+                              cursor: 'pointer',
+                              border: active ? '1px solid var(--primary)' : '1px solid var(--border)',
+                              background: active ? 'var(--primary)' : 'transparent',
+                              color: active ? '#fff' : 'var(--muted)'
+                            }}
+                          >
+                            {p.label} · {p.rate}%
+                          </button>
+                        );
+                      })}
+                    </div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 8 }}>
                       <label className="muted" style={{ fontSize: '14px' }}>
                         {feeMode === 'rate' ? '卖出费率 (%)' : '卖出费用 ()'}
