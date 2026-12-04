@@ -1,13 +1,23 @@
-# 基估宝-实时基金估值
-
-[![Powered by 100milionseek](https://100milionseek.top/badge.svg)](https://100milionseek.top/)
+# 养鸡宝 V3.5.5 - 实时基金估值
 
 一个基于 Next.js 开发的基金估值与重仓股实时追踪工具。采用玻璃拟态设计（Glassmorphism），支持移动端适配。
 
-- **项目介绍官网**：[https://jigubao.app/home/](https://jigubao.app/home/)
-- **应用预览地址**：
-  1. [https://jigubao.app/](https://jigubao.app/) （推荐，加速国内访问）
-  2. [https://hzm0321.github.io/real-time-fund/](https://hzm0321.github.io/real-time-fund/)
+> 本项目基于开源项目 real-time-fund 二次开发，界面与功能对齐上游未公开的 V3.5.4，并自行补齐为 **V3.5.5**。
+
+- **在线地址**：
+  1. [https://fund.py6.cc.cd/](https://fund.py6.cc.cd/) （Vercel 部署，含 `/api` 数据代理，功能完整）
+  2. [https://py97.github.io/real-time-fund/](https://py97.github.io/real-time-fund/) （GitHub Pages 静态版，无 `/api` 代理）
+- **源码**：[https://github.com/py97/real-time-fund](https://github.com/py97/real-time-fund)
+
+## V3.5.5 主要变更
+
+- 美股页重做：纳指/标普/道指期货 + 汇率条、美股交易时段时间轴、基金计数行、三列表格（基金名称 / **买入额度** / 估算涨幅）
+- 行情页新增「市场基金涨跌」情绪分布（全市场约 2 万只基金按涨跌幅分 9 档）
+- 热门板块改为服务端代理直连东方财富，并新增开盘啦兜底（东财线路不通时自动切换）
+- 新增「实时板块资金流向追踪」PRO 板块占位
+- 右上角功能栏补齐：访问官网 / 微信用户支持群 / 命令行工具 / 移动端下载 / AI 图片导入
+- 减仓支持赎回费率档位快速选择（7天内 / 7天~1年 / 1~2年 / 2年以上）
+- 左侧导航精简为 首页 / 行情 / 美股；默认浅色主题，顶栏 60px 不透明白底
 
 ## 📸 界面预览
 
@@ -87,6 +97,20 @@ npm install -g @jigubao/cli
 - **安全退出** (`jgb logout`)：注销并清理本地及云端的登录会话。
 
 更多关于 CLI 的开发与高级用法，请参阅 [基估宝命令行工具说明文档 (jgb-cli/README.md)](https://jigubao.app/home/docs/cli/intro)。
+
+## 🔌 数据代理（`api/`）
+
+以下 Vercel Serverless Function 用于绕开浏览器 CORS / UA 过滤限制，部署到 Vercel 时自动生效；
+**部署到纯静态托管（如 GitHub Pages）时不存在这些路由，相关模块会自动降级**。
+
+| 路由 | 作用 | 上游 | 备注 |
+| --- | --- | --- | --- |
+| `/api/kaipanla` | 开盘啦板块/情绪数据 | `kaipanla` | 按 UA 过滤，必须服务端转发 |
+| `/api/em-holdings` | 基金重仓股 | `fundmobapi.eastmoney.com` | 必须用移动端 UA `okhttp/3.12.0` |
+| `/api/us-futures` | 纳指/标普/道指期货 + 离岸人民币汇率 | `hq.sinajs.cn` | 需要 `Referer: finance.sina.com.cn` |
+| `/api/sectors` | 行业/概念板块（`?fs=m:90+t:2` / `t:3`） | `push2delay.eastmoney.com` | **不要加 `fltt=2`**，否则涨幅会被二次除以 100 |
+| `/api/fund-breadth` | 市场基金涨跌分布 | `fund.eastmoney.com/data/rankhandler.aspx` | 分页 6 次扫全市场，缓存 60s |
+| `/api/fund-quota` | 买入额度（限购/暂停申购） | `FundMNNBasicInformation` | 需移动端 UA，读 `SGZT` + `MAXSG` |
 
 ## 🚀 快速开始
 
