@@ -1,5 +1,7 @@
 # 基估宝-实时基金估值
 
+[![Powered by 100milionseek](https://100milionseek.top/badge.svg)](https://100milionseek.top/)
+
 一个基于 Next.js 开发的基金估值与重仓股实时追踪工具。采用玻璃拟态设计（Glassmorphism），支持移动端适配。
 
 - **项目介绍官网**：[https://jigubao.app/home/](https://jigubao.app/home/)
