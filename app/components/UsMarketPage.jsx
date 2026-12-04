@@ -60,6 +60,7 @@ function fmtStamp(ts) {
 
 export default function UsMarketPage({ funds = [], isActive = false }) {
   const [futures, setFutures] = useState(null);
+  const [quotas, setQuotas] = useState({});
   const [sortKey, setSortKey] = useState('pct');
   const [sortAsc, setSortAsc] = useState(false);
 
@@ -85,17 +86,49 @@ export default function UsMarketPage({ funds = [], isActive = false }) {
 
   const segment = resolveSegment();
   const overseasFunds = useMemo(() => (funds || []).filter(isOverseasFund), [funds]);
+  const quotaCodesKey = useMemo(
+    () =>
+      overseasFunds
+        .map((f) => String(f.code || ''))
+        .filter(Boolean)
+        .sort()
+        .join(','),
+    [overseasFunds]
+  );
+
+  // 买入额度：申购状态 + 单日累计购买上限（服务端代理 /api/fund-quota）
+  useEffect(() => {
+    if (!quotaCodesKey) return undefined;
+    let alive = true;
+    const load = async () => {
+      try {
+        const res = await fetch(`/api/fund-quota?codes=${encodeURIComponent(quotaCodesKey)}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (alive && json?.quotas) setQuotas(json.quotas);
+      } catch {
+        /* 无代理环境（GitHub Pages）时保持 -- */
+      }
+    };
+    load();
+    return () => {
+      alive = false;
+    };
+  }, [quotaCodesKey]);
 
   const rows = useMemo(() => {
     const list = overseasFunds.map((f) => {
       const pct = Number(f.gszzl);
-      const quota = Number(f.buyLimit);
+      const q = quotas[String(f.code || '')];
+      const quota = Number(q?.maxsg);
+      const quotaText = q?.text || '--';
       return {
         key: f.code,
         code: f.code,
         name: f.name || f.fundName || f.code,
         pct: Number.isFinite(pct) ? pct : null,
-        quota: Number.isFinite(quota) ? quota : null,
+        quota: Number.isFinite(quota) && quota > 0 && quota < 1e9 ? quota : null,
+        quotaText,
         raw: f
       };
     });
@@ -108,7 +141,7 @@ export default function UsMarketPage({ funds = [], isActive = false }) {
       if (vb == null) return -1;
       return (va - vb) * dir;
     });
-  }, [overseasFunds, sortKey, sortAsc]);
+  }, [overseasFunds, quotas, sortKey, sortAsc]);
 
   const updatedAt = futures?.updatedAt || null;
   const segLabel = US_SEGMENTS.find((s) => s.key === segment)?.label || '美股盘中';
@@ -273,9 +306,7 @@ export default function UsMarketPage({ funds = [], isActive = false }) {
                       </div>
                     </div>
                   </td>
-                  <td style={{ ...tdStyle, color: r.quota == null ? 'var(--muted)' : 'inherit' }}>
-                    {r.quota == null ? '--' : `限${r.quota}`}
-                  </td>
+                  <td style={{ ...tdStyle, color: r.quota == null ? 'var(--muted)' : 'inherit' }}>{r.quotaText}</td>
                   <td
                     style={{ ...tdStyle, fontWeight: 700, color: pctColor(r.pct), fontVariantNumeric: 'tabular-nums' }}
                   >
