@@ -9,6 +9,8 @@
  * 用法：/api/fund-quota?codes=016823,017437
  */
 const API = 'https://fundmobapi.eastmoney.com/FundMNewApi/FundMNNBasicInformation';
+// 该接口按 UA 过滤：浏览器 UA 返回 Datas=null，必须用移动端客户端 UA
+const EM_UA = 'okhttp/3.12.0';
 const UNLIMITED = 1e9;
 
 function labelOf(sgzt, maxsg) {
@@ -23,12 +25,11 @@ function labelOf(sgzt, maxsg) {
 }
 
 async function fetchOne(code) {
-  const url = API + '?FCODE=' + encodeURIComponent(code) + '&deviceid=1&plat=Iphone&product=EFund&version=6.2.8';
+  const url = API + '?FCODE=' + encodeURIComponent(code) + '&deviceid=Wap&plat=WAP&product=EFund&version=2.0.0';
   const r = await fetch(url, {
     headers: {
-      Referer: 'https://fund.eastmoney.com/',
-      'User-Agent':
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'
+      'User-Agent': EM_UA,
+      Accept: 'application/json, text/plain, */*'
     }
   });
   if (!r.ok) return null;
