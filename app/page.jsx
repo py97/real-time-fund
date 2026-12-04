@@ -7,7 +7,8 @@ import SummaryTabContent from './components/SummaryTabContent';
 import FundListView from './components/FundListView';
 import NavLayout from './components/NavLayout';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import Link from 'next/link';
+import { ChevronLeft, ChevronRight, Globe, MessageCircle, Terminal, Smartphone } from 'lucide-react';
 
 import { createAvatar } from '@dicebear/core';
 import { identicon } from '@dicebear/collection';
@@ -4666,6 +4667,67 @@ export default function HomePage() {
             </div>
             <div className={`actions ${isSearchFocused || selectedFunds.length > 0 ? 'search-focused-sibling' : ''}`}>
               <UpdateChecker onModalOpenChange={setIsUpdateModalOpen} />
+              {!isMobile && (
+                <>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <a
+                        className="icon-button"
+                        href="https://github.com/py97/real-time-fund"
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label="访问官网"
+                      >
+                        <Globe size={18} />
+                      </a>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>访问官网</p>
+                    </TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        className="icon-button"
+                        type="button"
+                        aria-label="微信用户支持群"
+                        onClick={() => _ms({ weChatOpen: true })}
+                      >
+                        <MessageCircle size={18} />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>微信用户支持群</p>
+                    </TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Link className="icon-button" href="/docs/cli" aria-label="命令行工具">
+                        <Terminal size={18} />
+                      </Link>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>命令行工具</p>
+                    </TooltipContent>
+                  </Tooltip>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <a
+                        className="icon-button"
+                        href="https://github.com/py97/real-time-fund/releases"
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label="移动端下载"
+                      >
+                        <Smartphone size={18} />
+                      </a>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>移动端下载</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </>
+              )}
               {isMobile && (
                 <Tooltip>
                   <TooltipTrigger asChild>
