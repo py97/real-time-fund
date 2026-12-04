@@ -1,8 +1,14 @@
 /** @type {import('next').NextConfig} */
+// GitHub Pages 项目站点部署在 /<repo>/ 子路径下，静态资源必须带 basePath；
+// 本地开发或根路径部署时 NEXT_PUBLIC_BASE_PATH 为空，行为与原来一致。
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
+
 const nextConfig = {
   reactStrictMode: true,
   reactCompiler: true,
   output: 'export',
+  basePath,
+  assetPrefix: basePath || undefined,
   images: {
     unoptimized: true
   }
