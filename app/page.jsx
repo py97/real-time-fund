@@ -34,7 +34,6 @@ import RefreshButton from './components/RefreshButton';
 import ThemePicker from './components/ThemePicker';
 const UpdateChecker = dynamic(() => import('./components/UpdateChecker'), { ssr: false });
 import MarketIndexAccordion from './components/MarketIndexAccordion';
-import SectorPanel from './components/SectorPanel';
 import UsMarketPage from './components/UsMarketPage';
 import AnnouncementsPage from './components/AnnouncementsPage';
 import { probeDataSources } from './lib/dataSourceHealth';
@@ -4799,7 +4798,6 @@ export default function HomePage() {
               refreshing={refreshing}
             />
           )}
-          {!isMobile && <SectorPanel />}
           <div style={{ display: mainTab === 'home' ? 'contents' : 'none' }}>
             <div className="grid">
               <div className="col-12">
@@ -5433,7 +5431,6 @@ export default function HomePage() {
           </div>
           {hasVisitedMarketTab && (
             <div style={{ display: mainTab === 'market' ? 'contents' : 'none' }}>
-              {isMobile && <SectorPanel />}
               <MarketTab
                 onAddFund={handleMarketTabAddFund}
                 getFundCardProps={getFundCardPropsForRow}

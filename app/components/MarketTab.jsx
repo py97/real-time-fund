@@ -15,6 +15,7 @@ import {
   CheckCircle,
   PlusCircle
 } from 'lucide-react';
+import { isArray } from 'lodash';
 import { useQuery } from '@tanstack/react-query';
 import { useReactTable, getCoreRowModel, flexRender } from '@tanstack/react-table';
 import { fetchFundValuationRanking, fetchFundPeriodReturns, fetchEastmoneyAllSectors } from '../api/fund';
@@ -108,10 +109,39 @@ export default function MarketTab({ onAddFund, getFundCardProps, isActive }) {
     queryKey: qk.allSectors(),
     queryFn: async () => {
       try {
-        return await fetchEastmoneyAllSectors();
+        const rows = await fetchEastmoneyAllSectors();
+        if (isArray(rows) && rows.length) return rows;
+        // 东方财富线路不通/返回空 → 自动切到开盘啦数据兜底
+        const { fetchPlateInfo } = await import('../lib/kaipanla');
+        const info = await fetchPlateInfo();
+        return (info?.sectors || []).map((s) => ({
+          id: s.code,
+          sector_id: s.code,
+          sector_name: s.name,
+          sector_type: 'kaipanla',
+          change_pct: null,
+          net_inflow: null,
+          limitUpCount: s.stockCount ?? null,
+          fallback: true
+        }));
       } catch (e) {
         console.error('Fetch hot sectors error:', e);
-        return [];
+        try {
+          const { fetchPlateInfo } = await import('../lib/kaipanla');
+          const info = await fetchPlateInfo();
+          return (info?.sectors || []).map((s) => ({
+            id: s.code,
+            sector_id: s.code,
+            sector_name: s.name,
+            sector_type: 'kaipanla',
+            change_pct: null,
+            net_inflow: null,
+            limitUpCount: s.stockCount ?? null,
+            fallback: true
+          }));
+        } catch {
+          return [];
+        }
       }
     },
     enabled: !!isActive,
@@ -544,7 +574,11 @@ export default function MarketTab({ onAddFund, getFundCardProps, isActive }) {
                           >
                             <div className="market-sector-main">
                               <span className="market-sector-name">{sector.sector_name}</span>
-                              {sectorSort === 'change_pct' ? (
+                              {sector.fallback ? (
+                                <span className="market-sector-pct" style={{ color: 'var(--muted)' }}>
+                                  --
+                                </span>
+                              ) : sectorSort === 'change_pct' ? (
                                 <span className={cn('market-sector-pct', getColorClass(pctStr))}>
                                   {formatPercent(pctStr)}
                                 </span>
@@ -555,7 +589,12 @@ export default function MarketTab({ onAddFund, getFundCardProps, isActive }) {
                               )}
                             </div>
                             <div className="market-sector-leader">
-                              {sectorSort === 'change_pct' ? (
+                              {sector.fallback ? (
+                                <>
+                                  涨停 {sector.limitUpCount ?? '--'} 只
+                                  <span style={{ marginLeft: 6, opacity: 0.7 }}>开盘啦</span>
+                                </>
+                              ) : sectorSort === 'change_pct' ? (
                                 <>
                                   资金流入:{' '}
                                   {sector.net_inflow ? (sector.net_inflow / 100000000).toFixed(2) + '亿' : '--'}
