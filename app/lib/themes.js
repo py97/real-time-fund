@@ -14,7 +14,7 @@ export const THEMES = [
 
 export const THEME_IDS = THEMES.map((t) => t.id);
 
-export const DEFAULT_THEME = 'dark';
+export const DEFAULT_THEME = 'light';
 
 /** 该主题是否为暗色（决定 dark: 变体） */
 export function isDarkTheme(id) {

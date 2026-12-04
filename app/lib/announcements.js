@@ -7,7 +7,7 @@
 const BUILTIN = [
   {
     id: 'v2.4.1-local',
-    title: '看鸡宝 更新说明',
+    title: '养鸡宝 更新说明',
     date: '2026-12-03',
     badge: '最新',
     items: [

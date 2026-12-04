@@ -916,22 +916,35 @@ body::before {
     top: 0;
     left: 0;
     right: 0;
-    padding-left: 12px;
-    padding-right: 4px;
+    padding: 8px 12px;
+    min-height: 60px;
     border-radius: 0;
-    border-top: none;
-    border-left: none;
-    border-right: none;
-    flex-wrap: wrap;
-    gap: 12px;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--card);
+    flex-wrap: nowrap;
+    gap: 8px;
   }
 
-  .navbar-add-fund {
-    order: 3;
-    width: 100%;
-    min-width: 0;
-    max-width: none;
-    margin-top: 8px;
+  /* 手机端照抄原版：品牌定宽、搜索占余量、右侧按钮定宽，保持单行 60px */
+  .navbar .brand {
+    flex: 0 0 auto;
+  }
+
+  .navbar .actions {
+    flex: 0 0 auto;
+  }
+
+  /* 手机端搜索保持原版交互：默认收起，由 mobile-search-btn 展开 */
+
+  .navbar.glass {
+    background: var(--card) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    border: none !important;
   }
 
   .navbar-add-fund .button {

@@ -4621,7 +4621,7 @@ export default function HomePage() {
                   <p>{isSyncing ? '正在同步到云端...' : undefined}</p>
                 </TooltipContent>
               </Tooltip>
-              <span>看鸡宝</span>
+              <span>养鸡宝</span>
             </div>
             <div
               className={`glass add-fund-section navbar-add-fund ${isSearchFocused || selectedFunds.length > 0 ? 'search-focused' : ''}`}
@@ -4726,7 +4726,7 @@ export default function HomePage() {
               refreshing={refreshing}
             />
           )}
-          <SectorPanel />
+          {!isMobile && <SectorPanel />}
           <div style={{ display: mainTab === 'home' ? 'contents' : 'none' }}>
             <div className="grid">
               <div className="col-12">
@@ -5360,6 +5360,7 @@ export default function HomePage() {
           </div>
           {hasVisitedMarketTab && (
             <div style={{ display: mainTab === 'market' ? 'contents' : 'none' }}>
+              {isMobile && <SectorPanel />}
               <MarketTab
                 onAddFund={handleMarketTabAddFund}
                 getFundCardProps={getFundCardPropsForRow}

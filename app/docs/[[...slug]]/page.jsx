@@ -11,7 +11,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const doc = getDocBySlug(slug);
-  return { title: (doc?.title || '文档') + ' - 看鸡宝' };
+  return { title: (doc?.title || '文档') + ' - 养鸡宝' };
 }
 
 export default async function DocPage({ params }) {
@@ -22,7 +22,7 @@ export default async function DocPage({ params }) {
     const docs = getAllDocs();
     return (
       <article className="docs-content">
-        <h1>看鸡宝 文档</h1>
+        <h1>养鸡宝 文档</h1>
         <p>这里收录使用指南与命令行工具说明。左侧选择章节开始阅读。</p>
         <div className="docs-index">
           <h2>全部章节</h2>
