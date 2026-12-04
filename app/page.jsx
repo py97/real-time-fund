@@ -8,7 +8,7 @@ import FundListView from './components/FundListView';
 import NavLayout from './components/NavLayout';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, Globe, MessageCircle, Terminal, Smartphone } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Globe, MessageCircle, Terminal, Smartphone, Sparkles } from 'lucide-react';
 
 import { createAvatar } from '@dicebear/core';
 import { identicon } from '@dicebear/collection';
@@ -4667,6 +4667,17 @@ export default function HomePage() {
             </div>
             <div className={`actions ${isSearchFocused || selectedFunds.length > 0 ? 'search-focused-sibling' : ''}`}>
               <UpdateChecker onModalOpenChange={setIsUpdateModalOpen} />
+              {/* 3.5.5：AI 图片导入（复用 OCR + LLM 识别链路） */}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button className="icon-button" type="button" aria-label="AI 图片导入" onClick={handleScanClick}>
+                    <Sparkles size={18} />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>AI 图片导入</p>
+                </TooltipContent>
+              </Tooltip>
               {!isMobile && (
                 <>
                   <Tooltip>
