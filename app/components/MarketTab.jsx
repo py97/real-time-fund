@@ -267,6 +267,28 @@ export default function MarketTab({ onAddFund, getFundCardProps, isActive }) {
     getCoreRowModel: getCoreRowModel()
   });
 
+  // 市场基金涨跌分布（服务端聚合，全市场约 2.6 万只基金）
+  const [marketBreadth, setMarketBreadth] = useState(null);
+  useEffect(() => {
+    let alive = true;
+    const load = async () => {
+      try {
+        const res = await fetch('/api/fund-breadth', { cache: 'no-store' });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (alive && json && json.buckets) setMarketBreadth(json);
+      } catch {
+        /* 静默：无代理环境（GitHub Pages）时保持占位 */
+      }
+    };
+    load();
+    const timer = setInterval(load, 60000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, []);
+
   // 1:1 对齐 jigubao V3.5.4：原版行情页未登录也完整展示（情绪分布/热门板块/PRO 区块），
   // 因此这里不再用登录门禁拦截。保留门禁 UI 代码，置 false 即可恢复。
   const showLoginGate = false;
@@ -329,6 +351,56 @@ export default function MarketTab({ onAddFund, getFundCardProps, isActive }) {
         </div>
       ) : (
         <>
+          {/* 市场基金涨跌（对齐原版情绪分布图） */}
+          <div className="market-section" style={{ marginBottom: 12 }}>
+            <div className="market-section-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                <h2 className="market-section-title whitespace-nowrap flex-shrink-0">市场基金涨跌</h2>
+                <span style={{ fontSize: 12, color: 'var(--muted)', whiteSpace: 'nowrap' }}>
+                  情绪 <strong style={{ color: 'var(--primary)' }}>{marketBreadth?.mood || '加载中'}</strong>
+                </span>
+              </div>
+            </div>
+            <div
+              className="glass"
+              style={{ borderRadius: 'var(--radius)', border: '1px solid var(--border)', padding: '10px 12px' }}
+              role="region"
+              aria-label="市场基金涨跌分布"
+            >
+              <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 8 }}>
+                {(marketBreadth?.buckets || []).map((b) => (
+                  <div
+                    key={b.key}
+                    style={{
+                      flex: '1 1 60px',
+                      minWidth: 60,
+                      textAlign: 'center',
+                      padding: '6px 2px',
+                      borderRadius: 8,
+                      background: 'var(--bg)',
+                      border: '1px solid var(--border)'
+                    }}
+                  >
+                    <div style={{ fontSize: 13, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{b.count}</div>
+                    <div style={{ fontSize: 10, color: 'var(--muted)' }}>{b.label}</div>
+                  </div>
+                ))}
+              </div>
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  fontSize: 12,
+                  color: 'var(--muted)',
+                  fontVariantNumeric: 'tabular-nums'
+                }}
+              >
+                <span style={{ color: 'var(--success)', fontWeight: 700 }}>下跌 {marketBreadth?.down ?? '--'}</span>
+                <span style={{ color: 'var(--danger)', fontWeight: 700 }}>上涨 {marketBreadth?.up ?? '--'}</span>
+              </div>
+            </div>
+          </div>
+
           {/* 热门板块 */}
           {(sectorsLoading || (sectorEstimates && sectorEstimates.length > 0)) && (
             <div className="market-section">
