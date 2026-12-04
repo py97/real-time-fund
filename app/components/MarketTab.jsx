@@ -498,6 +498,54 @@ export default function MarketTab({ onAddFund, getFundCardProps, isActive }) {
             </div>
           )}
 
+          {/* PRO 板块资金流向（对齐原版：锁定态） */}
+          <div className="market-section" style={{ marginTop: 12 }}>
+            <div
+              className="glass"
+              style={{ borderRadius: 'var(--radius)', border: '1px solid var(--border)', padding: '14px 16px' }}
+              role="region"
+              aria-label="实时板块资金流向追踪"
+            >
+              <div className="market-section-header" style={{ marginBottom: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                  <h2 className="market-section-title whitespace-nowrap flex-shrink-0">实时板块资金流向追踪</h2>
+                  <span style={{ fontSize: 11, color: 'var(--muted)', whiteSpace: 'nowrap' }}>
+                    👑 PRO 专享按行业 · 涨幅走势
+                  </span>
+                </div>
+              </div>
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  gap: 8,
+                  padding: '22px 12px',
+                  borderRadius: 10,
+                  background: 'var(--bg)',
+                  border: '1px dashed var(--border)',
+                  textAlign: 'center'
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, fontSize: 13 }}>
+                  <Lock size={15} />
+                  PRO 会员专享功能
+                </div>
+                <div style={{ fontSize: 12, color: 'var(--muted)', maxWidth: 520, lineHeight: 1.7 }}>
+                  开通 PRO 会员即可解锁当日实时板块资金流向追踪，全时段洞悉行业及概念主力多空趋势。
+                </div>
+                <button
+                  type="button"
+                  className="button"
+                  style={{ marginTop: 4 }}
+                  onClick={() => useModalStore.setState({ membershipOpen: true, membershipInitialTab: 'status' })}
+                >
+                  了解 PRO 会员
+                </button>
+              </div>
+            </div>
+          </div>
+
           {/* 榜单栏 */}
           <div className="market-ranking-section glass" id="market-ranking-section">
             <div className="market-ranking-tabs" style={{ padding: '8px 12px' }}>
