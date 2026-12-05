@@ -12,9 +12,7 @@ import MarketSettingModal from './MarketSettingModal';
 import { storageStore } from '../stores';
 
 /** 迷你走势：只展示当日分时数据，不支持时不展示 */
-function MiniTrendLine({ changePercent, code, className }) {
-  const width = 80;
-  const height = 28;
+function MiniTrendLine({ changePercent, code, className, width = 80, height = 28, area = false }) {
   const pad = 3;
   const innerH = height - 2 * pad;
   const innerW = width - 2 * pad;
@@ -127,11 +125,22 @@ function MiniTrendLine({ changePercent, code, className }) {
     };
   }, [code, height, innerH, innerW, pad]);
 
+  const viewBox = `0 0 ${width} ${height}`;
   if (!realPath) {
-    return <svg width={width} height={height} className={cn('overflow-visible', className)} aria-hidden />;
+    return (
+      <svg
+        width={width}
+        height={height}
+        viewBox={viewBox}
+        className={cn('overflow-visible', className)}
+        aria-hidden
+      />
+    );
   }
+  const areaPath = `${realPath} L ${width - pad} ${height} L ${pad} ${height} Z`;
   return (
-    <svg width={width} height={height} className={cn('overflow-visible', className)} aria-hidden>
+    <svg width={width} height={height} viewBox={viewBox} className={cn('overflow-visible', className)} aria-hidden>
+      {area ? <path d={areaPath} fill="currentColor" opacity="0.12" stroke="none" /> : null}
       <path
         d={realPath}
         fill="none"
@@ -307,6 +316,7 @@ export default function MarketIndexAccordion({ navbarHeight = 0, onCustomSetting
 
   const current = visibleIndices.length === 0 ? null : visibleIndices[openValue === 'indices' ? 0 : tickerIndex];
 
+  const isOpen = openValue === 'indices';
   const isUp = current ? current.change >= 0 : false;
   const colorClass = isUp ? 'text-[var(--danger)]' : 'text-[var(--success)]';
 
@@ -364,36 +374,68 @@ export default function MarketIndexAccordion({ navbarHeight = 0, onCustomSetting
             opacity: 1;
           }
         }
+        .market-index-ticker-item--collapsed {
+          display: flex;
+          align-items: center;
+          justify-content: flex-start;
+          gap: 0.625rem;
+          width: 100%;
+          min-width: 0;
+          height: 1.25rem;
+        }
       `}</style>
       <Accordion type="single" collapsible value={openValue} onValueChange={setOpenValue}>
         <AccordionItem value="indices" className="border-b-0">
           <AccordionTrigger
-            className="py-2 px-4 hover:no-underline hover:bg-[var(--card)] [&[data-state=open]>svg]:rotate-90"
+            className={cn(
+              'market-index-trigger py-2 px-4 hover:no-underline hover:bg-[var(--card)] [&[data-state=open]>svg]:rotate-90',
+              !isOpen && 'market-index-trigger--collapsed'
+            )}
             style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
           >
-            <div className="flex flex-1 items-center gap-3 min-w-0">
+            <div className={cn('flex flex-1 items-center gap-3 min-w-0', !isOpen && 'market-index-ticker--collapsed')}>
               {current ? (
                 <div className="market-index-ticker">
-                  <div key={current.code || current.name} className="market-index-ticker-item">
-                    <span className="text-sm font-medium text-[var(--foreground)] shrink-0">{current.name}</span>
-                    <span className={cn('tabular-nums font-medium', colorClass)}>{current.price.toFixed(2)}</span>
-                    <span className={cn('tabular-nums text-sm', colorClass)}>
+                  <div
+                    key={current.code || current.name}
+                    className={cn('market-index-ticker-item', !isOpen && 'market-index-ticker-item--collapsed')}
+                  >
+                    <span className="market-index-ticker-name text-sm font-medium text-[var(--foreground)] shrink-0">
+                      {current.name}
+                    </span>
+                    <span className={cn('market-index-ticker-price tabular-nums font-medium', colorClass)}>
+                      {current.price.toFixed(2)}
+                    </span>
+                    <span className={cn('market-index-ticker-change tabular-nums', colorClass)}>
                       {(current.change >= 0 ? '+' : '') + current.change.toFixed(2)}
                     </span>
-                    <span className={cn('tabular-nums text-sm', colorClass)}>
+                    <span className={cn('market-index-ticker-percent tabular-nums', colorClass)}>
                       {(current.changePercent >= 0 ? '+' : '') + current.changePercent.toFixed(2)}%
                     </span>
+                    <MiniTrendLine
+                      changePercent={current.changePercent}
+                      code={current.code}
+                      width={112}
+                      height={32}
+                      area
+                      className={cn('market-index-ticker-trend', colorClass)}
+                    />
                   </div>
                 </div>
               ) : (
                 <span className="text-sm text-[var(--muted-foreground)]">暂无指数数据</span>
               )}
             </div>
-            <div className="flex items-center gap-4 shrink-0 pl-3">
+            <div
+              className={cn(
+                'market-index-actions flex items-center gap-4 shrink-0 pl-3',
+                !isOpen && 'market-index-actions--collapsed'
+              )}
+            >
               <div
                 role="button"
                 tabIndex={openValue === 'indices' ? 0 : -1}
-                className="icon-button"
+                className="market-index-settings icon-button"
                 style={{
                   border: 'none',
                   width: '28px',

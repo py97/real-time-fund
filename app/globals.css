@@ -4894,6 +4894,14 @@ html::-webkit-scrollbar-thumb:active,
   opacity: 1;
 }
 
+.pc-side-nav-handle-label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  line-height: 12px;
+  writing-mode: vertical-rl;
+}
+
 .pc-side-nav-content {
   display: flex;
   flex-direction: column;
@@ -5459,4 +5467,76 @@ html::-webkit-scrollbar-thumb:active,
   --tabs-list-bg: #1d1030; --tabs-list-border: var(--border);
   --tabs-trigger-active-bg: #2a1840; --tabs-trigger-active-text: var(--text);
   --switch-thumb: #ece7f7;
+}
+
+/* 行情指数条：对齐 jigubao.app 实测规格（收起态 42px 行高、价格 20px/700、7rem 走势图） */
+.market-index-accordion .market-index-ticker {
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.market-index-accordion .market-index-trigger--collapsed {
+  min-width: 0;
+  padding-top: 0.675rem;
+  padding-bottom: 0.675rem;
+}
+
+.market-index-accordion .market-index-ticker--collapsed,
+.market-index-accordion .market-index-ticker--collapsed > .market-index-ticker {
+  width: 100%;
+  min-width: 0;
+}
+
+.market-index-accordion .market-index-ticker-item--collapsed {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.625rem;
+  width: 100%;
+  min-width: 0;
+  height: 1.25rem;
+}
+
+.market-index-accordion .market-index-ticker-name {
+  max-width: 4.25rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.market-index-accordion .market-index-ticker-price {
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+}
+
+.market-index-accordion .market-index-trigger--collapsed .market-index-ticker-price {
+  font-size: 1.25rem;
+}
+
+.market-index-accordion .market-index-ticker-change,
+.market-index-accordion .market-index-ticker-percent {
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+.market-index-accordion .market-index-ticker-trend {
+  flex: 0 0 7rem;
+  width: 7rem;
+  min-width: 7rem;
+  height: 1.25rem;
+  display: block;
+  opacity: 0.95;
+}
+
+.market-index-accordion .market-index-actions--collapsed {
+  gap: 0;
+  padding-left: 0.5rem;
+}
+
+.market-index-accordion .market-index-actions--collapsed .market-index-settings {
+  display: none !important;
 }
