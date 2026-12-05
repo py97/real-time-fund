@@ -1,4 +1,4 @@
-import webpush from 'web-push';
+import { setVapidDetails, sendNotification } from 'web-push';
 
 /**
  * Web Push 发送（VAPID）
@@ -25,7 +25,7 @@ export default async function handler(req, res) {
   if (!subscription?.endpoint) return res.status(400).json({ error: 'invalid subscription' });
 
   try {
-    webpush.setVapidDetails(process.env.VAPID_SUBJECT || 'mailto:admin@example.com', publicKey, privateKey);
+    setVapidDetails(process.env.VAPID_SUBJECT || 'mailto:admin@example.com', publicKey, privateKey);
     const notification = {
       title: payload?.title || '涨跌提醒',
       body: payload?.text || '',
@@ -34,7 +34,7 @@ export default async function handler(req, res) {
       tag: 'fund-alert',
       url: '/'
     };
-    await webpush.sendNotification(subscription, JSON.stringify(notification), { TTL: 300 });
+    await sendNotification(subscription, JSON.stringify(notification), { TTL: 300 });
     return res.status(200).json({ ok: true });
   } catch (e) {
     return res
