@@ -160,7 +160,8 @@ export const useStorageStore = create((set, get) => ({
   sortBy: 'default',
   sortOrder: 'desc',
   pcSortDisplayMode: 'buttons',
-  mobileSortDisplayMode: 'buttons',
+  // 手机端照基估宝：排序规则 / 方向用下拉选择器
+  mobileSortDisplayMode: 'dropdown',
   sortRules: DEFAULT_SORT_RULES,
 
   initFunds: () => {

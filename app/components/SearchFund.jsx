@@ -21,7 +21,7 @@ export default function SearchFund({
   }, [value, disabled]);
 
   return (
-    <div className="mt-3 mb-3 w-full sm:max-w-[400px]">
+    <div className="mt-2 mb-2 w-full sm:max-w-[400px]">
       <Field orientation="horizontal" className="items-stretch gap-2">
         <FieldContent className="relative min-w-0">
           <Search

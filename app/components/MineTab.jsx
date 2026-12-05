@@ -36,22 +36,14 @@ export default function MineTab({
       <section className="mine-profile-card glass" aria-label="个人信息" style={{ position: 'relative' }}>
         <div className="mine-profile-row">
           <div className="mine-profile-avatar">
-            {user ? (
-              userAvatar ? (
-                <Image
-                  src={userAvatar}
-                  alt="用户头像"
-                  width={56}
-                  height={56}
-                  unoptimized
-                  style={{ borderRadius: '50%', objectFit: 'cover' }}
-                />
-              ) : (
-                <span className="mine-profile-avatar-fallback">{user.email?.charAt(0).toUpperCase() || 'U'}</span>
-              )
-            ) : (
-              <span className="mine-profile-avatar-fallback muted">?</span>
-            )}
+            <Image
+              src={userAvatar || '/avatar-default.png'}
+              alt="用户头像"
+              width={56}
+              height={56}
+              unoptimized
+              style={{ borderRadius: '50%', objectFit: 'cover' }}
+            />
           </div>
           <div className="mine-profile-text">
             {user ? (

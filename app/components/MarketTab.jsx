@@ -13,9 +13,10 @@ import {
   BarChart3,
   Activity,
   CheckCircle,
-  PlusCircle
+  PlusCircle,
+  Thermometer
 } from 'lucide-react';
-import { isArray } from 'lodash';
+import { isArray, isNumber } from 'lodash';
 import { useQuery } from '@tanstack/react-query';
 import { useReactTable, getCoreRowModel, flexRender } from '@tanstack/react-table';
 import { fetchFundValuationRanking, fetchFundPeriodReturns, fetchEastmoneyAllSectors } from '../api/fund';
@@ -33,6 +34,64 @@ import { Spinner } from '@/components/ui/spinner';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Pagination, PaginationContent, PaginationItem, PaginationLink } from '@/components/ui/pagination';
+import SectorFundFlowPanel from './SectorFundFlowPanel';
+import { getQueryClient } from '../lib/get-query-client';
+
+/** 涨跌桶方向：负值绿、0 灰、正值红（对齐基估宝 .market-fund-distribution-column.is-*） */
+const BREADTH_TONE_BY_KEY = {
+  le5: 'down',
+  m5m3: 'down',
+  m3m1: 'down',
+  m1z0: 'down',
+  zero: 'flat',
+  z0p1: 'up',
+  p1p3: 'up',
+  p3p5: 'up',
+  ge5: 'up'
+};
+/** 服务端桶顺序固定为 ≤-5 … ≥5，key 变更时按位置兜底 */
+const BREADTH_TONE_BY_INDEX = ['down', 'down', 'down', 'down', 'flat', 'up', 'up', 'up', 'up'];
+const breadthToneOf = (bucket, index) => BREADTH_TONE_BY_KEY[bucket?.key] || BREADTH_TONE_BY_INDEX[index] || 'flat';
+
+/** 情绪文案 → 胶囊色调：火热/偏暖为暖色，偏冷/冰冷为冷色，平稳为中性 */
+const emotionOf = (mood) => {
+  const text = String(mood || '').replace(/^情绪/, '');
+  if (/火热|偏暖/.test(text)) return { tone: 'warm', label: text };
+  if (/偏冷|冰冷/.test(text)) return { tone: 'cold', label: text };
+  return { tone: '', label: text || '加载中' };
+};
+
+const toFallbackSector = (s) => ({
+  id: s.code,
+  sector_id: s.code,
+  sector_name: s.name,
+  sector_type: 'kaipanla',
+  change_pct: null,
+  net_inflow: null,
+  limitUpCount: s.stockCount ?? null,
+  fallback: true
+});
+
+/** 行业 + 概念板块行情（行情页热门板块、板块资金流向共用） */
+const loadAllSectors = async () => {
+  try {
+    const rows = await fetchEastmoneyAllSectors();
+    if (isArray(rows) && rows.length) return rows;
+    // 东方财富线路不通/返回空 → 自动切到开盘啦数据兜底
+    const { fetchPlateInfo } = await import('../lib/kaipanla');
+    const info = await fetchPlateInfo();
+    return (info?.sectors || []).map(toFallbackSector);
+  } catch (e) {
+    console.error('Fetch hot sectors error:', e);
+    try {
+      const { fetchPlateInfo } = await import('../lib/kaipanla');
+      const info = await fetchPlateInfo();
+      return (info?.sectors || []).map(toFallbackSector);
+    } catch {
+      return [];
+    }
+  }
+};
 
 function FundDetailDialog({ cardDialogRow, getFundCardProps, setCardDialogRow }) {
   const isAnySubModalOpen = useModalStore(
@@ -107,46 +166,25 @@ export default function MarketTab({ onAddFund, getFundCardProps, isActive }) {
   // 热门板块行情：东方财富行业/概念板块实时数据
   const { data: sectorEstimates, isLoading: sectorsLoading } = useQuery({
     queryKey: qk.allSectors(),
-    queryFn: async () => {
-      try {
-        const rows = await fetchEastmoneyAllSectors();
-        if (isArray(rows) && rows.length) return rows;
-        // 东方财富线路不通/返回空 → 自动切到开盘啦数据兜底
-        const { fetchPlateInfo } = await import('../lib/kaipanla');
-        const info = await fetchPlateInfo();
-        return (info?.sectors || []).map((s) => ({
-          id: s.code,
-          sector_id: s.code,
-          sector_name: s.name,
-          sector_type: 'kaipanla',
-          change_pct: null,
-          net_inflow: null,
-          limitUpCount: s.stockCount ?? null,
-          fallback: true
-        }));
-      } catch (e) {
-        console.error('Fetch hot sectors error:', e);
-        try {
-          const { fetchPlateInfo } = await import('../lib/kaipanla');
-          const info = await fetchPlateInfo();
-          return (info?.sectors || []).map((s) => ({
-            id: s.code,
-            sector_id: s.code,
-            sector_name: s.name,
-            sector_type: 'kaipanla',
-            change_pct: null,
-            net_inflow: null,
-            limitUpCount: s.stockCount ?? null,
-            fallback: true
-          }));
-        } catch {
-          return [];
-        }
-      }
-    },
+    queryFn: loadAllSectors,
     enabled: !!isActive,
     staleTime: 120000
   });
+
+  // 首页空闲时预取一次板块数据：切到行情页时热门板块 / 资金流向可直接出数据，不必再等代理请求
+  useEffect(() => {
+    if (isActive || typeof window === 'undefined') return undefined;
+    const qc = getQueryClient();
+    const prefetch = () => {
+      qc.prefetchQuery({ queryKey: qk.allSectors(), queryFn: loadAllSectors, staleTime: 120000 }).catch(() => {});
+    };
+    if (isNumber(window.requestIdleCallback)) {
+      const id = window.requestIdleCallback(prefetch, { timeout: 4000 });
+      return () => window.cancelIdleCallback?.(id);
+    }
+    const timer = setTimeout(prefetch, 2500);
+    return () => clearTimeout(timer);
+  }, [isActive]);
 
   const filteredAndSortedSectors = useMemo(() => {
     if (!sectorEstimates) return [];
@@ -319,6 +357,21 @@ export default function MarketTab({ onAddFund, getFundCardProps, isActive }) {
     };
   }, []);
 
+  // 柱高基准与通栏堆叠条占比（下跌 | 平 | 上涨）
+  const breadthMax = useMemo(
+    () => Math.max(0, ...(marketBreadth?.buckets || []).map((b) => Number(b.count) || 0)),
+    [marketBreadth]
+  );
+  const breadthShare = useMemo(() => {
+    const flat = Number((marketBreadth?.buckets || []).find((b) => b.key === 'zero')?.count) || 0;
+    const down = Number(marketBreadth?.down) || 0;
+    const up = Number(marketBreadth?.up) || 0;
+    const total = down + flat + up;
+    const pct = (v) => (total > 0 ? +((v / total) * 100).toFixed(2) : 0);
+    return { down: pct(down), flat: pct(flat), up: pct(up) };
+  }, [marketBreadth]);
+  const emotion = useMemo(() => emotionOf(marketBreadth?.mood), [marketBreadth?.mood]);
+
   // 1:1 对齐 jigubao V3.5.4：原版行情页未登录也完整展示（情绪分布/热门板块/PRO 区块），
   // 因此这里不再用登录门禁拦截。保留门禁 UI 代码，置 false 即可恢复。
   const showLoginGate = false;
@@ -381,52 +434,58 @@ export default function MarketTab({ onAddFund, getFundCardProps, isActive }) {
         </div>
       ) : (
         <>
-          {/* 市场基金涨跌（对齐原版情绪分布图） */}
+          {/* 市场基金涨跌（对齐基估宝 .market-fund-distribution：数字贴柱顶，柱高∝数量） */}
           <div className="market-section" style={{ marginBottom: 12 }}>
-            <div className="market-section-header">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                <h2 className="market-section-title whitespace-nowrap flex-shrink-0">市场基金涨跌</h2>
-                <span style={{ fontSize: 12, color: 'var(--muted)', whiteSpace: 'nowrap' }}>
-                  情绪 <strong style={{ color: 'var(--primary)' }}>{marketBreadth?.mood || '加载中'}</strong>
-                </span>
-              </div>
+            <div className="market-section-header market-fund-distribution-header">
+              <h2 className="market-section-title whitespace-nowrap flex-shrink-0">市场基金涨跌</h2>
+              <span className="market-fund-distribution-emotion" data-tone={emotion.tone || undefined}>
+                <Thermometer size={14} aria-hidden="true" />
+                <span className="market-fund-distribution-emotion-label">情绪</span>
+                <strong className="market-fund-distribution-emotion-value">{emotion.label}</strong>
+              </span>
             </div>
-            <div
-              className="glass"
-              style={{ borderRadius: 'var(--radius)', border: '1px solid var(--border)', padding: '10px 12px' }}
-              role="region"
-              aria-label="市场基金涨跌分布"
-            >
-              <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', marginBottom: 8 }}>
-                {(marketBreadth?.buckets || []).map((b) => (
-                  <div
-                    key={b.key}
-                    style={{
-                      flex: '1 1 60px',
-                      minWidth: 60,
-                      textAlign: 'center',
-                      padding: '6px 2px',
-                      borderRadius: 8,
-                      background: 'var(--bg)',
-                      border: '1px solid var(--border)'
-                    }}
-                  >
-                    <div style={{ fontSize: 13, fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>{b.count}</div>
-                    <div style={{ fontSize: 10, color: 'var(--muted)' }}>{b.label}</div>
+            <div className="market-fund-distribution" role="region" aria-label="市场基金涨跌分布">
+              <div className="market-fund-distribution-content">
+                <div className="market-fund-distribution-chart">
+                  {(marketBreadth?.buckets || []).map((b, i) => {
+                    const tone = breadthToneOf(b, i);
+                    const ratio = breadthMax > 0 ? Math.min(1, (Number(b.count) || 0) / breadthMax) : 0;
+                    const pctText = (ratio * 100).toFixed(2);
+                    return (
+                      <div key={b.key || b.label || i} className={`market-fund-distribution-column is-${tone}`}>
+                        <div className="market-fund-distribution-bar-area">
+                          <div className="market-fund-distribution-bar-track">
+                            {ratio > 0 && (
+                              <span
+                                className="market-fund-distribution-count"
+                                style={{ bottom: `calc(${pctText}% + 4px)` }}
+                              >
+                                {b.count}
+                              </span>
+                            )}
+                            {ratio > 0 && (
+                              <span className="market-fund-distribution-bar" style={{ height: `${pctText}%` }} />
+                            )}
+                          </div>
+                        </div>
+                        <div className="market-fund-distribution-label">{b.label}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+                <div className="market-fund-distribution-summary">
+                  <div className="market-fund-distribution-summary-label is-down">
+                    下跌 <strong>{marketBreadth?.down ?? '--'}</strong>
                   </div>
-                ))}
-              </div>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  fontSize: 12,
-                  color: 'var(--muted)',
-                  fontVariantNumeric: 'tabular-nums'
-                }}
-              >
-                <span style={{ color: 'var(--success)', fontWeight: 700 }}>下跌 {marketBreadth?.down ?? '--'}</span>
-                <span style={{ color: 'var(--danger)', fontWeight: 700 }}>上涨 {marketBreadth?.up ?? '--'}</span>
+                  <div className="market-fund-distribution-summary-bar" aria-hidden="true">
+                    <span className="is-down" style={{ width: `${breadthShare.down}%` }} />
+                    <span className="is-flat" style={{ width: `${breadthShare.flat}%` }} />
+                    <span className="is-up" style={{ width: `${breadthShare.up}%` }} />
+                  </div>
+                  <div className="market-fund-distribution-summary-label is-up">
+                    <strong>{marketBreadth?.up ?? '--'}</strong> 上涨
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -613,53 +672,15 @@ export default function MarketTab({ onAddFund, getFundCardProps, isActive }) {
             </div>
           )}
 
-          {/* PRO 板块资金流向（对齐原版：锁定态） */}
-          <div className="market-section" style={{ marginTop: 12 }}>
-            <div
-              className="glass"
-              style={{ borderRadius: 'var(--radius)', border: '1px solid var(--border)', padding: '14px 16px' }}
-              role="region"
-              aria-label="实时板块资金流向追踪"
-            >
-              <div className="market-section-header" style={{ marginBottom: 10 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                  <h2 className="market-section-title whitespace-nowrap flex-shrink-0">实时板块资金流向追踪</h2>
-                  <span style={{ fontSize: 11, color: 'var(--muted)', whiteSpace: 'nowrap' }}>
-                    👑 PRO 专享按行业 · 涨幅走势
-                  </span>
-                </div>
-              </div>
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: 8,
-                  padding: '22px 12px',
-                  borderRadius: 10,
-                  background: 'var(--bg)',
-                  border: '1px dashed var(--border)',
-                  textAlign: 'center'
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, fontSize: 13 }}>
-                  <Lock size={15} />
-                  PRO 会员专享功能
-                </div>
-                <div style={{ fontSize: 12, color: 'var(--muted)', maxWidth: 520, lineHeight: 1.7 }}>
-                  开通 PRO 会员即可解锁当日实时板块资金流向追踪，全时段洞悉行业及概念主力多空趋势。
-                </div>
-                <button
-                  type="button"
-                  className="button"
-                  style={{ marginTop: 4 }}
-                  onClick={() => useModalStore.setState({ membershipOpen: true, membershipInitialTab: 'status' })}
-                >
-                  了解 PRO 会员
-                </button>
-              </div>
-            </div>
-          </div>
+          {/* 板块资金流向追踪（原 PRO 专享，本站全量开放） */}
+          {sectorEstimates && sectorEstimates.length > 0 && (
+            <SectorFundFlowPanel
+              sectors={sectorEstimates}
+              sectorType={sectorFilter}
+              onSectorTypeChange={setSectorFilter}
+              isActive={!!isActive}
+            />
+          )}
 
           {/* 榜单栏 */}
           <div className="market-ranking-section glass" id="market-ranking-section">

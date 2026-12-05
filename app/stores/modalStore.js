@@ -25,6 +25,9 @@ const DEFAULTS = {
 };
 
 const getClosedModalState = () => ({
+  // 涨跌提醒（全量开放，无会员限制）
+  fundAlertsOpen: false,
+  aiChatOpen: false,
   settingsOpen: false,
   membershipOpen: false,
   membershipInitialTab: 'status',
@@ -57,6 +60,7 @@ const getClosedModalState = () => ({
   historyModal: { ...DEFAULTS.historyModal },
   addHistoryModal: { ...DEFAULTS.addHistoryModal },
   fundTagsEdit: { ...DEFAULTS.fundTagsEdit },
+  fundAlertEditor: { ...DEFAULTS.fundAlertEditor },
   clearConfirm: null,
   fundDeleteConfirm: null,
   fundDeleteBulkConfirm: null,
@@ -72,6 +76,7 @@ const getClosedModalState = () => ({
   selectedScannedCodes: new Set(),
   scanProgress: { stage: 'ocr', current: 0, total: 0 },
   scanImportProgress: { current: 0, total: 0, success: 0, failed: 0 },
+  fundAlertEditor: { open: false, fundCode: null, fundName: '', ruleId: null },
   isOcrScan: false
 });
 
@@ -117,6 +122,7 @@ export const useModalStore = create((set, get) => ({
   historyModal: { ...DEFAULTS.historyModal },
   addHistoryModal: { ...DEFAULTS.addHistoryModal },
   fundTagsEdit: { ...DEFAULTS.fundTagsEdit },
+  fundAlertEditor: { ...DEFAULTS.fundAlertEditor },
 
   // ---- Confirm dialogs (truthy/null) ----
   clearConfirm: null,

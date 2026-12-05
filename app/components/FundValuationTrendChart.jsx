@@ -63,7 +63,9 @@ const SOURCES = {
   fundgz: '数据源 1',
   sina_ds2: '数据源 2',
   sina_ds3: '数据源 3',
-  supabase_qdii: '数据源 4'
+  supabase_qdii: '数据源 4',
+  'holdings-estimate': '数据源 5',
+  xb: '数据源 6'
 };
 
 export default function FundValuationTrendChart({

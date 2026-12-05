@@ -63,6 +63,7 @@ import { getTagThemeBadgeProps } from '@/app/components/AddTagDialog';
 import { cn } from '@/lib/utils';
 import DataSourceAccuracyBadge from './DataSourceAccuracyBadge';
 import { useDataSourceAccuracyLabels } from '@/app/hooks/useDataSourceAccuracyLabels';
+import FundAlertRowButton from './FundAlertRowButton';
 
 const EditModeContext = createContext({ isEditMode: false, selectedCodes: null, toggleSelected: null });
 
@@ -2511,6 +2512,7 @@ const PcFundTable = memo(function PcFundTable({
 
           return (
             <div className="row" style={{ justifyContent: 'center', gap: 4, padding: '8px 0' }}>
+              <FundAlertRowButton fundCode={original.code} fundName={original.name} size={16} />
               <button
                 className="icon-button danger"
                 title="删除"
@@ -3169,7 +3171,7 @@ const PcFundTable = memo(function PcFundTable({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                padding: '12px 16px',
+                padding: '16px',
                 borderTop: '1px solid var(--border)'
               }}
             >

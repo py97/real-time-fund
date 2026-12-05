@@ -54,3 +54,6 @@ export const isQdiiFund = (fundCode) => ['isQdiiFund', String(fundCode).trim()];
 
 /** @param {string} fundCode - 天天基金 FundValuationLast 批量估值接口缓存键 */
 export const fundValuationLast = (fundCode) => ['fundValuationLast', String(fundCode).trim()];
+
+/** @param {string} secid @param {string} period 东方财富资金流 K 线（板块 / 大盘） */
+export const sectorFlow = (secid, kind, period) => ['sectorFlow', String(secid).trim(), String(kind), String(period)];

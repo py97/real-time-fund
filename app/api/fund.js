@@ -389,22 +389,28 @@ export const fetchEastmoneyAllSectors = async () => {
   ];
 
   const rows = [];
+  const seenSectorNames = new Set();
 
   await Promise.all(
     groups.map(async ({ type, fs }) => {
       try {
         const directUrl = `https://push2delay.eastmoney.com/api/qt/clist/get?pn=1&pz=500&po=1&np=1&fid=f3&fs=${encodeURIComponent(fs)}&fields=f12,f14,f3,f62`;
-        // 优先走同源代理（Vercel /api/sectors）：浏览器直连东财会被 CORS/网络拦掉
+        // 真实浏览器通常可直连东财（约 150ms）；个别网络会直接断开连接，此时再走同源代理（Vercel /api/sectors，约 2s）
         let res = null;
         try {
-          res = await fetch(`/api/sectors?fs=${encodeURIComponent(fs)}`);
+          res = await fetch(directUrl, { signal: AbortSignal.timeout(1800) });
         } catch {
           res = null;
         }
         if (!res || !res.ok) {
-          res = await fetch(directUrl);
+          res = null;
+          try {
+            res = await fetch(`/api/sectors?fs=${encodeURIComponent(fs)}`);
+          } catch {
+            res = null;
+          }
         }
-        if (!res.ok) return;
+        if (!res || !res.ok) return;
 
         const json = await res.json();
         const diff = json?.data?.diff;
@@ -412,8 +418,13 @@ export const fetchEastmoneyAllSectors = async () => {
 
         for (const item of list) {
           const code = item?.f12 != null ? String(item.f12).trim() : '';
-          const name = item?.f14 != null ? String(item.f14).trim() : '';
+          const rawName = item?.f14 != null ? String(item.f14).trim() : '';
+          // 东财行业板块含「白酒Ⅱ / 白酒Ⅲ」这类同名分级，去掉罗马数字后缀并按名称去重（对齐基估宝的干净列表）
+          const name = rawName.replace(/(Ⅰ|Ⅱ|Ⅲ|Ⅳ|Ⅴ)+$/u, '').trim();
           if (!code || !name) continue;
+          const dedupeKey = `${type}:${name}`;
+          if (seenSectorNames.has(dedupeKey)) continue;
+          seenSectorNames.add(dedupeKey);
 
           const pctRaw = item.f3;
           const changePct = pctRaw != null && Number.isFinite(Number(pctRaw)) ? Number(pctRaw) / 100 : null;
@@ -1062,9 +1073,27 @@ async function fetchHoldingRowsForEstimate(fundCode) {
     const w = Number(s.JZBL);
     if (!c || !Number.isFinite(w) || w <= 0) continue;
     const tex = String(s.TEXCH || '').trim();
-    // TEXCH: 1=沪 2=深，其余按北交所处理
-    const prefix = tex === '1' ? 'sh' : tex === '2' ? 'sz' : 'bj';
-    rows.push({ code: c, name: String(s.GPJC || ''), weight: w, tencent: prefix + c });
+    const market = String(s.NEWTEXCH || s.MARKET || '').trim();
+    // A 股：TEXCH 1=沪 2=深，其余按北交所；QDII 持仓带 NEWTEXCH（US/HK），转成腾讯代码
+    let tencent;
+    if (/US|美国|美股/i.test(market) || /^[A-Z][A-Z.]{0,6}$/.test(c)) {
+      tencent = `us${c.toUpperCase()}`;
+    } else if (/HK|香港|港股/i.test(market) || /^\d{5}$/.test(c)) {
+      tencent = `hk${c.padStart(5, '0')}`;
+    } else if (tex === '1') {
+      tencent = `sh${c}`;
+    } else if (tex === '2') {
+      tencent = `sz${c}`;
+    } else {
+      tencent = `bj${c}`;
+    }
+    rows.push({
+      code: c,
+      name: String(s.GPJC || ''),
+      weight: w,
+      tencent,
+      market: market || (tencent.startsWith('us') ? 'US' : tencent.startsWith('hk') ? 'HK' : 'CN')
+    });
   }
   rows.sort((a, b) => b.weight - a.weight);
   return { rows: rows.slice(0, ESTIMATE_MAX_HOLDINGS), reportDate: json?.Expansion || null };
@@ -1331,6 +1360,8 @@ function normalizeValuationDataSource(dataSource) {
   if (n === 2) return 2;
   if (n === 3) return 3;
   if (n === 4) return 4;
+  if (n === 5) return 5;
+  if (n === 6) return 6;
   return 1;
 }
 
@@ -1435,26 +1466,49 @@ export const fetchQdiiValuationFromSupabase = async (code) => {
  * @param {string} code - 基金编码
  * @returns {Promise<boolean>}
  */
-export const isQdiiFund = async (code) => {
-  if (!code || !isSupabaseConfigured) return false;
+export const isQdiiFund = async (code, fundName = '') => {
+  if (!code) return false;
   const normalized = String(code).trim();
   if (!normalized) return false;
 
-  const qc = getQueryClient();
-  try {
-    return await qc.fetchQuery({
-      queryKey: qk.isQdiiFund(normalized),
-      queryFn: async () => {
-        const { data, error } = await withRetry(() =>
-          supabase.from('gs_qdii').select('fund_code').eq('fund_code', normalized).maybeSingle()
-        );
-        return !error && data != null;
-      },
-      staleTime: 12 * 60 * 60 * 1000
-    });
-  } catch {
-    return false;
+  // 本地判定：名称里的跨境关键词（QDII / 全球 / 海外 / 美元 / 纳指 / 标普 / 恒生…）
+  if (
+    /QDII|全球|海外|美元|纳斯达克|纳指|标普|道琼斯|恒生|港股|亚太|新兴市场|越南|印度|德国|法国|日本/i.test(
+      String(fundName || '')
+    )
+  ) {
+    return true;
   }
+
+  const qc = getQueryClient();
+
+  // 云端 gs_qdii 有记录也算（配置了 Supabase 时）
+  if (isSupabaseConfigured) {
+    try {
+      const hit = await qc.fetchQuery({
+        queryKey: qk.isQdiiFund(normalized),
+        queryFn: async () => {
+          const { data, error } = await withRetry(() =>
+            supabase.from('gs_qdii').select('fund_code').eq('fund_code', normalized).maybeSingle()
+          );
+          return !error && data != null;
+        },
+        staleTime: 12 * 60 * 60 * 1000
+      });
+      if (hit) return true;
+    } catch {
+      /* ignore */
+    }
+  }
+
+  // 兜底：申赎确认天数 >= 2 的跨境基金
+  try {
+    const days = await fetchFundConfirmDays(normalized);
+    if (Number(days) >= 2) return true;
+  } catch {
+    /* ignore */
+  }
+  return false;
 };
 
 /**
@@ -1499,7 +1553,7 @@ export async function fetchBestValuationSource(code, jzrq, actualZzl) {
  * @param {string} fundCode - 基金编码
  * @returns {Promise<number|null>} 数据源 ID (1/2/3) 或 null
  */
-const SOURCE_NAME_TO_ID = { fundgz: 1, sina_ds2: 2, sina_ds3: 3, supabase_qdii: 4 };
+const SOURCE_NAME_TO_ID = { fundgz: 1, sina_ds2: 2, sina_ds3: 3, supabase_qdii: 4, 'holdings-estimate': 5, xb: 6 };
 
 export async function fetchFundBestSource(fundCode) {
   if (!isSupabaseConfigured) return null;
@@ -1585,15 +1639,47 @@ export async function fetchFundValuationBySource(code, dataSource = 1) {
 
   const ds = normalizeValuationDataSource(dataSource);
 
-  // 数据源 4：Supabase gs_qdii 表
+  // 数据源 4：QDII 估值（优先云端 gs_qdii，没有则用本地持仓加权估算）
   if (ds === 4) {
     const qdii = await fetchQdiiValuationFromSupabase(c);
-    if (!qdii) throw new Error('gs_qdii no data');
-    return {
-      code: c,
-      ...qdii,
-      gsz: null // 由 fetchFundData 等调用方配合 dwjz 计算
-    };
+    if (qdii) {
+      return {
+        code: c,
+        ...qdii,
+        gsz: null // 由 fetchFundData 等调用方配合 dwjz 计算
+      };
+    }
+    const localQdii = await estimateValuationFromHoldings(c);
+    if (!localQdii) throw new Error('qdii no data');
+    return localQdii;
+  }
+
+  // 数据源 6：雪球估值（部署时配置 XUEQIU_COOKIE 才可用）
+  if (ds === 6) {
+    try {
+      const res = await fetch(`/api/xueqiu-valuation?codes=${encodeURIComponent(c)}`);
+      const json = await res.json().catch(() => null);
+      const item = json?.data?.[c];
+      if (res.ok && item && (item.gszzl != null || item.gsz != null)) {
+        return {
+          code: c,
+          gsz: item.gsz ?? null,
+          gztime: item.gztime || null,
+          gszzl: item.gszzl ?? null,
+          valuationSource: 'xb'
+        };
+      }
+      throw new Error(json?.error || '雪球无数据');
+    } catch (e) {
+      throw new Error(e?.message || '雪球估值不可用');
+    }
+  }
+
+  // 数据源 5：自建估值（前十大持仓 × 实时涨跌加权，支持 A 股 / 港股 / 美股持仓）
+  if (ds === 5) {
+    const local = await estimateValuationFromHoldings(c);
+    if (!local) throw new Error('holdings estimate unavailable');
+    return local;
   }
 
   if (typeof window === 'undefined' || typeof document === 'undefined') {
@@ -2157,9 +2243,16 @@ function parseGlobalIndexRaw(data) {
   };
 }
 
-const fetchTopixFromWorker = async () => {
+/**
+ * 东证指数（TOPIX）备用源：第三方 Cloudflare Worker。
+ * workers.dev 在部分网络（如中国大陆）会被直接阻断，连接要挂到系统超时（20s+）才失败，
+ * 所以必须带超时上限，且只在腾讯行情未返回 gzTPX 时才调用。
+ */
+const fetchTopixFromWorker = async (timeoutMs = 2500) => {
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
   try {
-    const res = await fetch('https://getgztpx.934585316.workers.dev/');
+    const res = await fetch('https://getgztpx.934585316.workers.dev/', controller ? { signal: controller.signal } : {});
     if (res.ok) {
       const json = await res.json();
       if (json?.success && json?.data) {
@@ -2167,7 +2260,9 @@ const fetchTopixFromWorker = async () => {
       }
     }
   } catch (e) {
-    console.warn('Fetch TOPIX from Cloudflare Worker failed:', e);
+    // 备用源不可达时静默降级：不影响其余指数展示
+  } finally {
+    if (timer) clearTimeout(timer);
   }
   return null;
 };
@@ -2211,21 +2306,26 @@ export const fetchMarketIndices = async () => {
     document.body.appendChild(script);
   });
 
-  const [indicesResult, topixResult] = await Promise.allSettled([fetchTencentIndices, fetchTopixFromWorker()]);
-
+  const [indicesResult] = await Promise.allSettled([fetchTencentIndices]);
   const list = indicesResult.status === 'fulfilled' ? indicesResult.value : [];
-  const topixData = topixResult.status === 'fulfilled' ? topixResult.value : null;
 
-  if (topixData && list.length > 0) {
+  // 东证指数：腾讯行情本身就直接返回 gzTPX（国际指数格式，parseGlobalIndexRaw 可解析）。
+  // 这里不再与主行情一起 allSettled 等待第三方 Worker——此前该 Worker 无超时，
+  // 网络受阻时会把上证/深证/创业板等所有指数一起拖慢 20 秒以上。
+  // 仅当腾讯未返回有效 TOPIX 时，才在 2.5s 上限内尝试备用源。
+  if (list.length > 0) {
     const idx = list.findIndex((item) => item.code === 'gzTPX');
-    if (idx !== -1) {
-      list[idx] = {
-        name: '东证指数',
-        code: 'gzTPX',
-        price: topixData.price,
-        change: topixData.change,
-        changePercent: topixData.changePercent
-      };
+    if (idx !== -1 && !(Number(list[idx].price) > 0)) {
+      const topixData = await fetchTopixFromWorker();
+      if (topixData) {
+        list[idx] = {
+          name: '东证指数',
+          code: 'gzTPX',
+          price: topixData.price,
+          change: topixData.change,
+          changePercent: topixData.changePercent
+        };
+      }
     }
   }
 

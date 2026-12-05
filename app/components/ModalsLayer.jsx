@@ -23,6 +23,8 @@ const ScanPickModal = dynamic(() => import('./ScanPickModal'), { ssr: false });
 const ScanProgressModal = dynamic(() => import('./ScanProgressModal'), { ssr: false });
 const AddHistoryModal = dynamic(() => import('./AddHistoryModal'), { ssr: false });
 const AllSectorsModal = dynamic(() => import('./AllSectorsModal'), { ssr: false });
+const FundAlertsModal = dynamic(() => import('./FundAlertsModal'), { ssr: false });
+const FundAlertEditor = dynamic(() => import('./FundAlertEditor'), { ssr: false });
 const DividendMethodModal = dynamic(() => import('./DividendMethodModal'), { ssr: false });
 
 // 高频组件：同步加载
@@ -95,6 +97,8 @@ function ModalsLayerContent({ callbacksRef }) {
   const mobileTableSettingModalOpen = useModalStore((s) => s.mobileTableSettingModalOpen);
   const sortSettingOpen = useModalStore((s) => s.sortSettingOpen);
   const allSectorsModalOpen = useModalStore((s) => s.allSectorsModalOpen);
+  const fundAlertsOpen = useModalStore((s) => s.fundAlertsOpen);
+  const fundAlertEditor = useModalStore((s) => s.fundAlertEditor);
   const groupModalOpen = useModalStore((s) => s.groupModalOpen);
   const groupManageOpen = useModalStore((s) => s.groupManageOpen);
   const addFundToGroupOpen = useModalStore((s) => s.addFundToGroupOpen);
@@ -149,6 +153,8 @@ function ModalsLayerContent({ callbacksRef }) {
   const setUpdateLogOpen = (v) => _ms({ updateLogOpen: isFunction(v) ? v(_gs().updateLogOpen) : v });
   const setSortSettingOpen = (v) => _ms({ sortSettingOpen: isFunction(v) ? v(_gs().sortSettingOpen) : v });
   const setAllSectorsModalOpen = (v) => _ms({ allSectorsModalOpen: isFunction(v) ? v(_gs().allSectorsModalOpen) : v });
+  const setFundAlertsOpen = (v) => _ms({ fundAlertsOpen: isFunction(v) ? v(_gs().fundAlertsOpen) : v });
+  const setFundAlertEditor = (v) => _ms({ fundAlertEditor: isFunction(v) ? v(_gs().fundAlertEditor) : v });
   const setGroupModalOpen = (v) => _ms({ groupModalOpen: isFunction(v) ? v(_gs().groupModalOpen) : v });
   const setGroupManageOpen = (v) => _ms({ groupManageOpen: isFunction(v) ? v(_gs().groupManageOpen) : v });
   const setAddFundToGroupOpen = (v) => _ms({ addFundToGroupOpen: isFunction(v) ? v(_gs().addFundToGroupOpen) : v });
@@ -741,6 +747,16 @@ function ModalsLayerContent({ callbacksRef }) {
 
       {/* ===== Modal: 编辑标签 ===== */}
       <AnimatePresence>
+        {fundAlertsOpen && <FundAlertsModal open onClose={() => setFundAlertsOpen(false)} />}
+        {fundAlertEditor.open && (
+          <FundAlertEditor
+            open
+            onClose={() => setFundAlertEditor((s) => ({ ...s, open: false }))}
+            fundCode={fundAlertEditor.fundCode}
+            fundName={fundAlertEditor.fundName}
+            ruleId={fundAlertEditor.ruleId}
+          />
+        )}
         {fundTagsEdit.open && (
           <FundTagsEditDialog
             open={fundTagsEdit.open}
@@ -813,10 +829,7 @@ function ModalsLayerContent({ callbacksRef }) {
       {/* ===== Modal: 会员中心 ===== */}
       <AnimatePresence>
         {membershipOpen && (
-          <MembershipModal
-            onClose={() => setMembershipOpen(false)}
-            initialTab={membershipInitialTab || 'status'}
-          />
+          <MembershipModal onClose={() => setMembershipOpen(false)} initialTab={membershipInitialTab || 'status'} />
         )}
       </AnimatePresence>
 

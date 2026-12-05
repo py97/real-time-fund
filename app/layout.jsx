@@ -10,6 +10,8 @@ import { QueryClientProviderWrapper } from './providers/query-client-provider';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import packageJson from '../package.json';
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH || '';
+
 export const metadata = {
   title: `养鸡宝 V${packageJson.version}`,
   description: '输入基金编号添加基金，实时显示估值与前10重仓'
@@ -24,9 +26,11 @@ export default function RootLayout({ children }) {
         <meta name="apple-mobile-web-app-title" content="养鸡宝" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <link rel="apple-touch-icon" href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/Icon-60@3x.png?v=1`} />
-        <link rel="apple-touch-icon" sizes="180x180" href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/Icon-60@3x.png?v=1`} />
-        <link rel="manifest" href={`${process.env.NEXT_PUBLIC_BASE_PATH || ''}/manifest.webmanifest`} />
+        <link rel="icon" href={`${BASE_PATH}/favicon.ico?v=2`} sizes="48x48" />
+        <link rel="icon" type="image/png" href={`${BASE_PATH}/favicon-32.png?v=2`} sizes="32x32" />
+        <link rel="icon" type="image/png" href={`${BASE_PATH}/favicon-16.png?v=2`} sizes="16x16" />
+        <link rel="apple-touch-icon" sizes="180x180" href={`${BASE_PATH}/apple-touch-icon.png?v=2`} />
+        <link rel="manifest" href={`${BASE_PATH}/manifest.webmanifest`} />
         {/* 初始为暗色；ThemeColorSync 会按 data-theme 同步为亮/暗 */}
         <meta name="theme-color" content="#0f172a" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />

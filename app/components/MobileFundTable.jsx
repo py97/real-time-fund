@@ -3040,9 +3040,9 @@ const MobileFundTable = memo(function MobileFundTable({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              padding: '12px 16px',
+              padding: '14px 16px',
               borderTop: '1px solid var(--border)',
-              background: 'var(--bg)'
+              background: 'transparent'
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>

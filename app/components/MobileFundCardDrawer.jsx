@@ -3,6 +3,7 @@
 import { Drawer, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer';
 import FundCard from './FundCard';
 import { CloseIcon } from './Icons';
+import FundAlertRowButton from './FundAlertRowButton';
 
 /**
  * 移动端基金详情底部 Drawer 弹框
@@ -60,7 +61,17 @@ export default function MobileFundCardDrawer({
         }}
       >
         <DrawerHeader className="flex-shrink-0 flex flex-row items-center justify-between gap-2 space-y-0 px-5 pb-4 pt-2 text-left">
-          <DrawerTitle className="text-base font-semibold text-[var(--text)]">基金详情</DrawerTitle>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <DrawerTitle className="text-base font-semibold text-[var(--text)]">基金详情</DrawerTitle>
+            {(() => {
+              const props = cardSheetRow && getFundCardProps ? getFundCardProps(cardSheetRow) : null;
+              const rowFund = props?.fund || cardSheetRow || {};
+              const code = rowFund.CODE || rowFund.code;
+              return code ? (
+                <FundAlertRowButton fundCode={code} fundName={rowFund.NAME || rowFund.name} size={16} />
+              ) : null;
+            })()}
+          </div>
           <DrawerClose
             className="icon-button border-none bg-transparent p-1"
             style={{ borderColor: 'transparent', backgroundColor: 'transparent' }}

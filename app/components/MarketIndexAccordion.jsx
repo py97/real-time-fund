@@ -128,13 +128,7 @@ function MiniTrendLine({ changePercent, code, className, width = 80, height = 28
   const viewBox = `0 0 ${width} ${height}`;
   if (!realPath) {
     return (
-      <svg
-        width={width}
-        height={height}
-        viewBox={viewBox}
-        className={cn('overflow-visible', className)}
-        aria-hidden
-      />
+      <svg width={width} height={height} viewBox={viewBox} className={cn('overflow-visible', className)} aria-hidden />
     );
   }
   const areaPath = `${realPath} L ${width - pad} ${height} L ${pad} ${height} Z`;
@@ -320,7 +314,8 @@ export default function MarketIndexAccordion({ navbarHeight = 0, onCustomSetting
   const isUp = current ? current.change >= 0 : false;
   const colorClass = isUp ? 'text-[var(--danger)]' : 'text-[var(--success)]';
 
-  const topMargin = Number(navbarHeight) || 0;
+  // 手机端指数条紧贴顶栏：容器自带 12px 上内边距，所以外边距 = 顶栏高度 - 12
+  const topMargin = Math.max(0, (Number(navbarHeight) || 0) - (isMobile ? 12 : 0));
   const stickyStyle = {
     marginTop: topMargin,
     position: 'sticky',

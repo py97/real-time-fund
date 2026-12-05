@@ -96,3 +96,6 @@ cli/
 /.mcp.json
 /.codex/
 /jgb-cli/
+
+# 本地开发临时目录（dev server 日志等）
+.tmp/

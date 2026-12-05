@@ -8,10 +8,8 @@ import FundListView from './components/FundListView';
 import NavLayout from './components/NavLayout';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, Globe, MessageCircle, Terminal, Smartphone, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MessageCircle, Terminal, Smartphone, Sparkles } from 'lucide-react';
 
-import { createAvatar } from '@dicebear/core';
-import { identicon } from '@dicebear/collection';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
@@ -30,9 +28,15 @@ import GroupSummary from './components/GroupSummary';
 import GroupAccountSummaryCard from './components/GroupAccountSummaryCard';
 import { CloseIcon, GridIcon, ListIcon, MoonIcon, PlusIcon, SettingsIcon, SortIcon, SunIcon } from './components/Icons';
 import UserMenu from './components/UserMenu';
+import FundAlertBell from './components/FundAlertBell';
 import RefreshButton from './components/RefreshButton';
+import { useFundAlertEngine } from './hooks/useFundAlertEngine';
 import ThemePicker from './components/ThemePicker';
+// 默认头像：吉祥物
+const DEFAULT_AVATAR = '/avatar-default.png';
+
 const UpdateChecker = dynamic(() => import('./components/UpdateChecker'), { ssr: false });
+const AiChatDrawer = dynamic(() => import('./components/AiChatDrawer'), { ssr: false });
 import MarketIndexAccordion from './components/MarketIndexAccordion';
 import UsMarketPage from './components/UsMarketPage';
 import AnnouncementsPage from './components/AnnouncementsPage';
@@ -268,13 +272,8 @@ export default function HomePage() {
 
   // 用户认证状态（Supabase 会话仍由客户端持久化；用户信息由 zustand 全局管理）
   const user = useUserStore((s) => s.user);
-  const userAvatar = useMemo(() => {
-    if (!user?.id) return '';
-    return createAvatar(identicon, {
-      seed: user.id,
-      size: 80
-    }).toDataUri();
-  }, [user?.id]);
+  // 默认头像：吉祥物；登录时若带有第三方头像则优先使用
+  const userAvatar = user?.id ? user?.user_metadata?.avatar_url || DEFAULT_AVATAR : '';
 
   // 搜索相关状态
   const [searchTerm, setSearchTerm] = useState('');
@@ -426,6 +425,9 @@ export default function HomePage() {
 
   // 计算持仓收益（抽离至自定义 Hook 管理）
   const { getHoldingProfit } = useHoldingProfit({ activeGroupId });
+
+  // 涨跌提醒：估值刷新与每 5 分钟各评估一次（全量开放）
+  useFundAlertEngine({ getHoldingProfit });
 
   const {
     groupsWithHoldings,
@@ -4562,17 +4564,13 @@ export default function HomePage() {
             <div className={`brand ${isSearchFocused || selectedFunds.length > 0 ? 'search-focused-sibling' : ''}`}>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <div
-                    style={{
-                      width: 24,
-                      height: 24,
-                      marginRight: 4,
-                      position: 'relative',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      overflow: 'hidden'
-                    }}
+                  {/* LOGO 即「访问官网」入口（对齐基估宝顶栏） */}
+                  <a
+                    className="brand-logo"
+                    href="https://fund.py6.cc.cd/"
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="访问官网"
                   >
                     {/* 同步中图标 */}
                     <svg
@@ -4597,28 +4595,25 @@ export default function HomePage() {
                       <path d="M12 12v9" stroke="var(--accent)" />
                       <path d="m16 16-4-4-4 4" stroke="var(--accent)" />
                     </svg>
-                    {/* 默认图标 */}
-                    <svg
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                      fill="none"
+                    {/* 吉祥物 LOGO */}
+                    <img
+                      src="/logo-nav.png"
+                      alt=""
+                      width={24}
+                      height={24}
+                      draggable={false}
                       style={{
-                        position: 'absolute',
-                        inset: 0,
-                        margin: 'auto',
+                        display: 'block',
+                        maxWidth: 'none',
                         opacity: isSyncing ? 0 : 1,
                         transform: isSyncing ? 'translateY(-4px)' : 'translateY(0px)',
                         transition: 'opacity 0.25s ease, transform 0.25s ease'
                       }}
-                    >
-                      <circle cx="12" cy="12" r="10" stroke="var(--accent)" strokeWidth="2" />
-                      <path d="M5 14c2-4 7-6 14-5" stroke="var(--primary)" strokeWidth="2" />
-                    </svg>
-                  </div>
+                    />
+                  </a>
                 </TooltipTrigger>
                 <TooltipContent>
-                  <p>{isSyncing ? '正在同步到云端...' : undefined}</p>
+                  <p>{isSyncing ? '正在同步到云端...' : '访问官网'}</p>
                 </TooltipContent>
               </Tooltip>
               <span>养鸡宝</span>
@@ -4666,35 +4661,9 @@ export default function HomePage() {
             </div>
             <div className={`actions ${isSearchFocused || selectedFunds.length > 0 ? 'search-focused-sibling' : ''}`}>
               <UpdateChecker onModalOpenChange={setIsUpdateModalOpen} />
-              {/* 3.5.5：AI 图片导入（复用 OCR + LLM 识别链路） */}
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button className="icon-button" type="button" aria-label="AI 图片导入" onClick={handleScanClick}>
-                    <Sparkles size={18} />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>AI 图片导入</p>
-                </TooltipContent>
-              </Tooltip>
+              {/* AI 图片导入已并入搜索框内的相机按钮；「访问官网」由左侧 LOGO 承担 */}
               {!isMobile && (
                 <>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <a
-                        className="icon-button"
-                        href="https://github.com/py97/real-time-fund"
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label="访问官网"
-                      >
-                        <Globe size={18} />
-                      </a>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>访问官网</p>
-                    </TooltipContent>
-                  </Tooltip>
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <button
@@ -4736,44 +4705,6 @@ export default function HomePage() {
                       <p>移动端下载</p>
                     </TooltipContent>
                   </Tooltip>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        className="icon-button fund-alert-entry is-locked"
-                        type="button"
-                        disabled
-                        aria-label="Pro 会员解锁通知提醒"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="20"
-                          height="20"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                          focusable="false"
-                        >
-                          <path d="M9 4V3a2 2 0 0 1 4 0v1" />
-                          <path d="M18 8.5C17 5.4 14.5 4 11 4a7 7 0 0 0-7 7v3.3c0 .8-.4 1.6-1 2.1l-.8.7a1 1 0 0 0 .7 1.7H12" />
-                          <path d="M8 19a3.5 3.5 0 0 0 4.5 3" />
-                          <path d="M16 15v-1.5a2.5 2.5 0 0 1 5 0V15" />
-                          <rect x="14" y="15" width="9" height="7" rx="1.4" />
-                          <path
-                            d="M18.5 17.2a1 1 0 0 0-.55 1.84l-.35 1.16h1.8l-.35-1.16a1 1 0 0 0-.55-1.84Z"
-                            fill="currentColor"
-                            stroke="none"
-                          />
-                        </svg>
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>Pro 会员解锁通知提醒</p>
-                    </TooltipContent>
-                  </Tooltip>
                 </>
               )}
               {isMobile && (
@@ -4795,6 +4726,23 @@ export default function HomePage() {
                   </TooltipContent>
                 </Tooltip>
               )}
+              {/* 涨跌提醒入口：PC 显示为普通图标按钮，手机端为透明图标（对齐基估宝手机端操作区） */}
+              <FundAlertBell />
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    className="icon-button"
+                    aria-label="持仓 AI 助手 (Beta)"
+                    onClick={() => _ms({ aiChatOpen: true })}
+                  >
+                    <Sparkles size={18} />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>持仓 AI 助手 (Beta)</p>
+                </TooltipContent>
+              </Tooltip>
               <RefreshButton
                 refreshMs={refreshMs}
                 manualRefresh={manualRefresh}
@@ -4849,8 +4797,8 @@ export default function HomePage() {
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: 12
+                    flexWrap: 'wrap'
+                    // 间距交给 CSS：PC 12px，手机端行距 6px（对齐基估宝）
                   }}
                 >
                   <div className="tabs-container">
@@ -5461,6 +5409,23 @@ export default function HomePage() {
                       >
                         点此提交反馈
                       </button>
+                      ，或
+                      <button
+                        className="link-button"
+                        onClick={() => _ms({ weChatOpen: true })}
+                        style={{
+                          background: 'none',
+                          border: 'none',
+                          color: 'var(--primary)',
+                          cursor: 'pointer',
+                          padding: '0 4px',
+                          textDecoration: 'underline',
+                          fontSize: 'inherit',
+                          fontWeight: 600
+                        }}
+                      >
+                        加入微信用户支持群
+                      </button>
                     </p>
                   </div>
                 </>
@@ -5509,6 +5474,7 @@ export default function HomePage() {
       )}
       {/* 弹框渲染层 - 独立组件，订阅 useModalStore，不触发 page.jsx 重渲染 */}
       <ModalsLayer callbacksRef={modalCbRef} />
+      <AiChatDrawer />
     </NavLayout>
   );
 }

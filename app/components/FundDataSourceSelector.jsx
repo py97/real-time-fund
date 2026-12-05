@@ -29,13 +29,17 @@ export default function FundDataSourceSelector({ fund, onClose, onSelect }) {
     1: null,
     2: null,
     3: null,
-    4: null
+    4: null,
+    5: null,
+    6: null
   });
   const [valuationSources, setValuationSources] = useState({
     1: null,
     2: null,
     3: null,
-    4: null
+    4: null,
+    5: null,
+    6: null
   });
   const [bestSource, setBestSource] = useState(null);
   const [isYesterdayAccuracy, setIsYesterdayAccuracy] = useState(false);
@@ -99,7 +103,7 @@ export default function FundDataSourceSelector({ fund, onClose, onSelect }) {
     const actualZzl = isNumber(fund.zzl) && Number.isFinite(fund.zzl) ? fund.zzl : null;
 
     // 先检查是否为 QDII 基金，再并行获取估值
-    isQdiiFund(fund.code).then((qdii) => {
+    isQdiiFund(fund.code, fund.name).then((qdii) => {
       if (!isMounted) return;
       setIsQdii(qdii);
 
@@ -109,7 +113,11 @@ export default function FundDataSourceSelector({ fund, onClose, onSelect }) {
         fetchFundValuationBySource(fund.code, 2).catch(() => null),
         fetchFundValuationBySource(fund.code, 3).catch(() => null)
       ];
-      // 仅 QDII 基金获取数据源 4
+      // 数据源 5：自建估值（持仓加权，A 股 / 港股 / 美股持仓通用）
+      estimatePromises.push(fetchFundValuationBySource(fund.code, 5).catch(() => null));
+      // 数据源 6：雪球（部署端配置了 XUEQIU_COOKIE 才有数据）
+      estimatePromises.push(fetchFundValuationBySource(fund.code, 6).catch(() => null));
+      // 仅 QDII 基金额外获取数据源 4（云端优先，本地兜底）
       if (qdii) {
         estimatePromises.push(fetchFundValuationBySource(fund.code, 4).catch(() => null));
       }
@@ -121,17 +129,21 @@ export default function FundDataSourceSelector({ fund, onClose, onSelect }) {
 
       Promise.all([Promise.all(estimatePromises), bestSourcePromise]).then(([estResults, bestResult]) => {
         if (!isMounted) return;
-        const [v1, v2, v3, v4] = estResults;
+        const [v1, v2, v3, v5, v4, v6] = estResults;
         const e1 = formatGszzlEstimate(v1?.gszzl);
         const e2 = formatGszzlEstimate(v2?.gszzl);
         const e3 = formatGszzlEstimate(v3?.gszzl);
+        const e5 = formatGszzlEstimate(v5?.gszzl);
         const e4 = qdii ? formatGszzlEstimate(v4?.gszzl) : null;
-        setEstimates({ 1: e1, 2: e2, 3: e3, 4: e4 });
+        const e6 = formatGszzlEstimate(v6?.gszzl);
+        setEstimates({ 1: e1, 2: e2, 3: e3, 4: e4, 5: e5, 6: e6 });
         setValuationSources({
           1: v1?.valuationSource,
           2: v2?.valuationSource,
           3: v3?.valuationSource,
-          4: v4?.valuationSource
+          4: v4?.valuationSource,
+          5: v5?.valuationSource,
+          6: v6?.valuationSource
         });
 
         if (bestResult) {
@@ -305,10 +317,12 @@ export default function FundDataSourceSelector({ fund, onClose, onSelect }) {
               }}
             >
               {[
-                { id: '1', name: '数据源 1', est: estimates[1] },
-                { id: '2', name: '数据源 2', est: estimates[2] },
-                { id: '3', name: '数据源 3', est: estimates[3] },
-                ...(isQdii ? [{ id: '4', name: '数据源 4', est: estimates[4] }] : [])
+                { id: '1', name: '数据源 1（天天基金）', est: estimates[1] },
+                { id: '2', name: '数据源 2（新浪）', est: estimates[2] },
+                { id: '3', name: '数据源 3（新浪备选）', est: estimates[3] },
+                { id: '5', name: '数据源 5（持仓加权·本地）', est: estimates[5] },
+                { id: '6', name: '数据源 6（雪球·需配 Cookie）', est: estimates[6] },
+                ...(isQdii ? [{ id: '4', name: '数据源 4（QDII）', est: estimates[4] }] : [])
               ].map((item) => {
                 const isSelected = sourceId === item.id;
                 return (
