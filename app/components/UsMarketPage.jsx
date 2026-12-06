@@ -652,7 +652,7 @@ export default function UsMarketPage() {
           vertical-align: middle;
         }
         .us-stock-table td.us-stock-name-cell {
-          padding: 8px 24px 8px 14px;
+          padding: 6px 24px 6px 14px;
         }
         .us-stock-fund-cell {
           display: flex;
@@ -664,7 +664,7 @@ export default function UsMarketPage() {
           display: flex;
           align-items: center;
           gap: 6px;
-          height: 18.9px;
+          height: 20px;
           min-width: 0;
         }
         .us-stock-fund-status {
@@ -694,8 +694,9 @@ export default function UsMarketPage() {
           white-space: nowrap;
           text-align: left;
           font: inherit;
-          font-size: 13px;
-          font-weight: 500;
+          font-size: 16px;
+          font-weight: 600;
+          line-height: 1.25;
           color: var(--foreground);
           border-radius: 4px;
           cursor: pointer;
@@ -705,7 +706,7 @@ export default function UsMarketPage() {
         }
         .us-stock-fund-code {
           padding-left: 24px;
-          font-size: 11px;
+          font-size: 12px;
           color: var(--muted-foreground);
           font-variant-numeric: tabular-nums;
           line-height: 1.5;
