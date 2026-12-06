@@ -7,7 +7,11 @@
  *
  * fs: m:90+t:2 = 行业板块，m:90+t:3 = 概念板块
  */
-const HOST = 'https://push2delay.eastmoney.com/api/qt/clist/get';
+const HOSTS = [
+  'https://push2delay.eastmoney.com/api/qt/clist/get',
+  'https://push2.eastmoney.com/api/qt/clist/get',
+  'https://push2delay.eastmoney.com/api/qt/clist/get'
+];
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -25,8 +29,7 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'invalid pn/pz' });
   }
 
-  const url =
-    HOST +
+  const query =
     '?pn=' +
     encodeURIComponent(pn) +
     '&pz=' +
@@ -37,21 +40,26 @@ export default async function handler(req, res) {
     '&fields=' +
     encodeURIComponent('f12,f14,f3,f62');
 
-  try {
-    const r = await fetch(url, {
-      headers: {
-        Referer: 'https://quote.eastmoney.com/',
-        'User-Agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'
-      }
-    });
-    if (!r.ok) throw new Error('eastmoney HTTP ' + r.status);
-    const json = await r.json();
-    const diff = json?.data?.diff;
-    const count = Array.isArray(diff) ? diff.length : diff && typeof diff === 'object' ? Object.keys(diff).length : 0;
-    if (!count) return res.status(502).json({ error: 'no sector data' });
-    return res.status(200).json(json);
-  } catch (e) {
-    return res.status(502).json({ error: String(e?.message || e).slice(0, 120) });
+  let lastError = '';
+  for (const host of HOSTS) {
+    try {
+      const r = await fetch(host + query, {
+        headers: {
+          Referer: 'https://quote.eastmoney.com/',
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'
+        },
+        signal: AbortSignal.timeout(6000)
+      });
+      if (!r.ok) throw new Error('eastmoney HTTP ' + r.status);
+      const json = await r.json();
+      const diff = json?.data?.diff;
+      const count = Array.isArray(diff) ? diff.length : diff && typeof diff === 'object' ? Object.keys(diff).length : 0;
+      if (!count) throw new Error('no sector data');
+      return res.status(200).json(json);
+    } catch (e) {
+      lastError = String(e?.message || e).slice(0, 120);
+    }
   }
+  return res.status(502).json({ error: lastError || 'no sector data' });
 }

@@ -138,10 +138,10 @@ export default function MineTab({
       {GROUPS.map((group) => (
         <section key={group.title} className="mine-group" aria-label={group.title}>
           <div className="mine-group-title">{group.title}</div>
-          <ul className="mine-menu-list" role="list">
+          <ul className="mine-menu-list mine-menu-card" role="list">
             {group.items.map((item) => (
               <li key={item.key}>
-                <button type="button" className="mine-menu-row glass" onClick={handlers[item.key]}>
+                <button type="button" className="mine-menu-row" onClick={handlers[item.key]}>
                   <item.Icon className="mine-menu-icon" aria-hidden strokeWidth={1.8} />
                   <span className="mine-menu-label">{item.label}</span>
                   <span className="mine-menu-tail">
