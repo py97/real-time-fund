@@ -403,7 +403,7 @@ export default function SectorFundFlowPanel({ sectors, sectorType = 'industry', 
                   排名对比
                 </button>
               </div>
-              <span className="sff-date">{latestLabel}</span>
+              <span className="sff-date">{latestLabel.slice(0, 10)}</span>
             </div>
 
             <div className="sff-chart">
