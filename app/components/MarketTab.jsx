@@ -469,7 +469,7 @@ export default function MarketTab({ onAddFund, getFundCardProps, isActive }) {
       ) : (
         <>
           {/* 市场基金涨跌（对齐基估宝 .market-fund-distribution：数字贴柱顶，柱高∝数量） */}
-          <div className="market-section breadth-card" style={{ marginBottom: 12 }}>
+          <div className="market-section breadth-card">
             <div className="market-section-header market-fund-distribution-header">
               <h2 className="market-section-title whitespace-nowrap flex-shrink-0">市场基金涨跌</h2>
               <span className="market-fund-distribution-emotion" data-tone={emotion.tone || undefined}>
