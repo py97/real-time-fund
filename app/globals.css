@@ -2792,14 +2792,14 @@ html::-webkit-scrollbar-thumb:active,
 /* 移动端：首页底部留白（悬浮式底栏 + 安全区） */
 @media (max-width: 640px) {
   .content-with-mobile-tabbar {
-    padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
   }
 
   .mine-mobile-root {
     padding-top: calc(12px + env(safe-area-inset-top, 0px));
     padding-left: 16px;
     padding-right: 16px;
-    padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px));
     min-height: 100vh;
     box-sizing: border-box;
     overflow-x: clip;
