@@ -6811,7 +6811,7 @@ html::-webkit-scrollbar-thumb:active,
 
 @media (max-width: 640px) {
   .sff-chart {
-    height: 240px;
+    height: 330px;
   }
 }
 
