@@ -74,23 +74,53 @@ const toFallbackSector = (s) => ({
 });
 
 /** 行业 + 概念板块行情（行情页热门板块、板块资金流向共用） */
+const SECTOR_CACHE_KEY = 'hotSectorsCacheV1';
+
+const readSectorCache = () => {
+  if (typeof window === 'undefined') return [];
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(SECTOR_CACHE_KEY) || 'null');
+    return Array.isArray(parsed?.rows) && parsed.rows.length ? parsed.rows : [];
+  } catch {
+    return [];
+  }
+};
+
+const writeSectorCache = (rows) => {
+  if (typeof window === 'undefined' || !isArray(rows) || !rows.length) return;
+  try {
+    window.localStorage.setItem(SECTOR_CACHE_KEY, JSON.stringify({ t: Date.now(), rows }));
+  } catch {
+    /* 超配额时忽略 */
+  }
+};
+
 const loadAllSectors = async () => {
   try {
     const rows = await fetchEastmoneyAllSectors();
-    if (isArray(rows) && rows.length) return rows;
+    if (isArray(rows) && rows.length) {
+      writeSectorCache(rows);
+      return rows;
+    }
     // 东方财富线路不通/返回空 → 自动切到开盘啦数据兜底
     const { fetchPlateInfo } = await import('../lib/kaipanla');
     const info = await fetchPlateInfo();
-    return (info?.sectors || []).map(toFallbackSector);
+    const fallback = (info?.sectors || []).map(toFallbackSector);
+    if (fallback.length) writeSectorCache(fallback);
+    return fallback.length ? fallback : readSectorCache();
   } catch (e) {
     console.error('Fetch hot sectors error:', e);
     try {
       const { fetchPlateInfo } = await import('../lib/kaipanla');
       const info = await fetchPlateInfo();
-      return (info?.sectors || []).map(toFallbackSector);
+      const fallback = (info?.sectors || []).map(toFallbackSector);
+      if (fallback.length) writeSectorCache(fallback);
+      if (fallback.length) return fallback;
     } catch {
-      return [];
+      /* 继续走本地缓存 */
     }
+    // 两个上游都失败时用上次成功的列表，避免整块面板消失
+    return readSectorCache();
   }
 };
 
