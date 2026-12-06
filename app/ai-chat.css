@@ -23,10 +23,15 @@
   bottom: 0;
   display: flex;
   flex-direction: column;
-  width: min(480px, 100vw);
+  width: min(484px, 100vw);
   padding: 0;
-  background: var(--card);
-  border-left: 1px solid var(--border);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.8) 100%),
+    radial-gradient(120% 80% at 100% 0%, rgba(219, 234, 254, 0.5) 0%, rgba(255, 255, 255, 0) 60%);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border-left: 1px solid rgba(255, 255, 255, 0.65);
+  border-radius: 20px 0 0 20px;
   box-shadow: -12px 0 40px rgba(15, 23, 42, 0.12);
   color: var(--foreground);
 }
@@ -35,6 +40,7 @@
   .aichat-panel {
     width: 100vw;
     border-left: 0;
+    border-radius: 0;
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 }
@@ -441,6 +447,25 @@
   margin: 0 18px;
   padding-top: 8px;
   border-top: 1px solid var(--border);
+}
+
+/* 未配置/未授权时也显示输入区（对齐基估宝常驻 composer），整体禁用 */
+.aichat-composer--disabled {
+  margin-top: auto;
+  padding-bottom: 14px;
+}
+
+.aichat-composer--disabled textarea {
+  background: rgba(241, 245, 249, 0.72);
+  color: var(--muted-foreground);
+  cursor: not-allowed;
+  resize: none;
+}
+
+.aichat-composer--disabled .aichat-tool-btn,
+.aichat-composer--disabled .button {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .aichat-composer textarea {

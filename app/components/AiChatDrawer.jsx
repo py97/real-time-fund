@@ -712,6 +712,28 @@ export default function AiChatDrawer() {
           </>
         )}
 
+        {(!configured || !consented) && !historyOpen && (
+          <div className="aichat-composer aichat-composer--disabled">
+            <textarea
+              disabled
+              rows={2}
+              className="text-[16PX]"
+              aria-label="输入问题（需先配置大模型）"
+              placeholder={!configured ? '配置大模型后即可对话…' : '授权后即可对话…'}
+            />
+            <div className="aichat-composer-actions">
+              <button type="button" className="aichat-tool-btn" disabled aria-label="上传图片">
+                <ImagePlus size={15} aria-hidden="true" /> 图片
+              </button>
+              <span className="aichat-hint">Enter 发送 · Shift+Enter 换行</span>
+              <button type="button" className="button" aria-label="发送" disabled>
+                <Send size={14} aria-hidden="true" />
+                <span className="aichat-send-label">发送</span>
+              </button>
+            </div>
+          </div>
+        )}
+
         {showSettings && (
           <div className="aichat-cfg-mask" role="presentation" onClick={() => setShowSettings(false)}>
             <div className="aichat-cfg-card" role="dialog" aria-label="大模型配置" onClick={(e) => e.stopPropagation()}>
