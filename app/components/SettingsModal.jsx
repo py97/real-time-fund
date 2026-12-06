@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
 import ConfirmModal from './ConfirmModal';
-import { ResetIcon, SettingsIcon } from './Icons';
+import { CloseIcon, ResetIcon, SettingsIcon } from './Icons';
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
 export default function SettingsModal({
@@ -134,125 +134,116 @@ export default function SettingsModal({
     >
       <DialogContent
         overlayClassName={`modal-overlay ${sliderDragging ? 'modal-overlay-translucent' : ''} z-[9999]`}
-        className="!p-0 z-[10000]"
+        className="!p-0 !w-auto !max-w-none !bg-transparent !border-0 !shadow-none z-[10000]"
         showCloseButton={false}
       >
-        <div className="glass card modal">
-          <div className="title" style={{ marginBottom: 12 }}>
-            <SettingsIcon width="20" height="20" />
-            <DialogTitle asChild>
-              <span>设置</span>
-            </DialogTitle>
+        <div className="glass card modal settings-modal">
+          <div className="settings-head">
+            <div className="settings-title">
+              <SettingsIcon width="18" height="18" />
+              <DialogTitle asChild>
+                <span>设置</span>
+              </DialogTitle>
+            </div>
+            <button type="button" className="settings-close" aria-label="关闭设置" onClick={onClose}>
+              <CloseIcon width="18" height="18" />
+            </button>
           </div>
 
-          <div className="form-group" style={{ marginBottom: 16 }}>
-            <div className="muted" style={{ marginBottom: 8, fontSize: '0.8rem' }}>
-              刷新频率
-            </div>
-            <div className="chips" style={{ marginBottom: 12 }}>
-              {[30, 60, 120, 300].map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  className={`chip ${localSeconds === s ? 'active' : ''}`}
-                  onClick={() => setLocalSeconds(s)}
-                  aria-pressed={localSeconds === s}
-                >
-                  {s} 秒
-                </button>
-              ))}
-            </div>
-            <input
-              className="input"
-              type="number"
-              inputMode="numeric"
-              min="30"
-              step="5"
-              value={localSeconds}
-              onChange={(e) => setLocalSeconds(Number(e.target.value))}
-              placeholder="自定义秒数"
-            />
-            {localSeconds < 30 && (
-              <div className="error-text" style={{ marginTop: 8 }}>
-                最小 30 秒
-              </div>
-            )}
-          </div>
-
-          {!isMobile && setContainerWidth && (
-            <div className="form-group" style={{ marginBottom: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-                <div className="muted" style={{ fontSize: '0.8rem' }}>
-                  页面宽度
+          <div className="settings-body">
+            <div className="settings-section">常规设置</div>
+            <div className="settings-group">
+              <div className="settings-row">
+                <span className="settings-label">刷新频率</span>
+                <div className="settings-seg" role="group" aria-label="刷新频率">
+                  {[30, 60, 120, 300].map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      className={`settings-seg-btn ${localSeconds === s ? 'is-active' : ''}`}
+                      onClick={() => setLocalSeconds(s)}
+                      aria-pressed={localSeconds === s}
+                    >
+                      {s}秒
+                    </button>
+                  ))}
                 </div>
-                {onResetContainerWidth && (
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        type="button"
-                        className="icon-button"
-                        onClick={() => setResetWidthConfirmOpen(true)}
-                        style={{
-                          border: 'none',
-                          width: '24px',
-                          height: '24px',
-                          padding: 0,
-                          backgroundColor: 'transparent',
-                          color: 'var(--muted)'
-                        }}
-                      >
-                        <ResetIcon width="14" height="14" />
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>重置页面宽度</p>
-                    </TooltipContent>
-                  </Tooltip>
-                )}
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div
-                  ref={pageWidthTrackRef}
-                  className="group relative"
-                  style={{ flex: 1, height: 14, cursor: 'pointer', display: 'flex', alignItems: 'center' }}
-                  onPointerDown={(e) => {
-                    sliderDraggingRef.current = true;
-                    setSliderDragging(true);
-                    updateWidthByClientX(e.clientX);
-                    e.currentTarget.setPointerCapture?.(e.pointerId);
-                  }}
-                  onPointerMove={(e) => {
-                    if (!sliderDraggingRef.current) return;
-                    updateWidthByClientX(e.clientX);
-                  }}
-                >
-                  <Progress
-                    value={pageWidthPercent}
-                    indicatorClassName="!bg-none bg-[var(--primary)] dark:bg-[var(--primary)] !transition-none"
-                  />
-                  <div
-                    className="pointer-events-none absolute top-1/2 -translate-y-1/2"
-                    style={{ left: `${pageWidthPercent}%`, transform: 'translate(-50%, -50%)' }}
-                  >
-                    <div className="h-3 w-3 rounded-full bg-primary shadow-md shadow-primary/40" />
+              <div className="settings-row settings-row--sub">
+                <span className="settings-label settings-label--muted">自定义(秒)</span>
+                <input
+                  className="input settings-num"
+                  type="number"
+                  inputMode="numeric"
+                  min="30"
+                  step="5"
+                  value={localSeconds}
+                  onChange={(e) => setLocalSeconds(Number(e.target.value))}
+                  aria-label="自定义刷新秒数"
+                />
+              </div>
+              {localSeconds < 30 && <div className="error-text settings-error">最小 30 秒</div>}
+
+              {!isMobile && setContainerWidth && (
+                <div className="settings-row settings-row--width">
+                  <span className="settings-label settings-label--inline">
+                    页面宽度
+                    {onResetContainerWidth && (
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            type="button"
+                            className="settings-reset"
+                            onClick={() => setResetWidthConfirmOpen(true)}
+                            aria-label="重置页面宽度"
+                          >
+                            <ResetIcon width="13" height="13" />
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          <p>重置页面宽度</p>
+                        </TooltipContent>
+                      </Tooltip>
+                    )}
+                  </span>
+                  <div className="settings-width">
+                    <div
+                      ref={pageWidthTrackRef}
+                      className="group relative settings-slider"
+                      onPointerDown={(e) => {
+                        sliderDraggingRef.current = true;
+                        setSliderDragging(true);
+                        updateWidthByClientX(e.clientX);
+                        e.currentTarget.setPointerCapture?.(e.pointerId);
+                      }}
+                      onPointerMove={(e) => {
+                        if (!sliderDraggingRef.current) return;
+                        updateWidthByClientX(e.clientX);
+                      }}
+                    >
+                      <Progress
+                        value={pageWidthPercent}
+                        indicatorClassName="!bg-none bg-[var(--primary)] dark:bg-[var(--primary)] !transition-none"
+                      />
+                      <div
+                        className="pointer-events-none absolute top-1/2 -translate-y-1/2"
+                        style={{ left: `${pageWidthPercent}%`, transform: 'translate(-50%, -50%)' }}
+                      >
+                        <div className="h-3 w-3 rounded-full bg-primary shadow-md shadow-primary/40" />
+                      </div>
+                    </div>
+                    <span className="settings-width-value">{clampedWidth}px</span>
                   </div>
                 </div>
-                <span className="muted" style={{ fontSize: '0.8rem', minWidth: 48 }}>
-                  {clampedWidth}px
-                </span>
-              </div>
+              )}
             </div>
-          )}
 
-          <div className="row" style={{ gap: 16, marginBottom: 16 }}>
-            <div className="form-group" style={{ flex: 1, marginBottom: 0 }}>
-              <div className="muted" style={{ marginBottom: 8, fontSize: '0.8rem' }}>
-                显示大盘指数
-              </div>
-              <div className="row" style={{ justifyContent: 'flex-start', alignItems: 'center' }}>
+            <div className="settings-section">显示设置</div>
+            <div className="settings-group">
+              <div className="settings-row settings-row--toggle">
+                <span className="settings-label">显示大盘指数</span>
                 <Switch
                   checked={isMobile ? localShowMarketIndexMobile : localShowMarketIndexPc}
-                  className="ml-2 scale-125"
                   onCheckedChange={(checked) => {
                     const nextValue = Boolean(checked);
                     if (isMobile) setLocalShowMarketIndexMobile(nextValue);
@@ -261,16 +252,10 @@ export default function SettingsModal({
                   aria-label="显示大盘指数"
                 />
               </div>
-            </div>
-
-            <div className="form-group" style={{ flex: 1, marginBottom: 0 }}>
-              <div className="muted" style={{ marginBottom: 8, fontSize: '0.8rem' }}>
-                显示分组内基金搜索
-              </div>
-              <div className="row" style={{ justifyContent: 'flex-start', alignItems: 'center' }}>
+              <div className="settings-row settings-row--toggle">
+                <span className="settings-label">显示分组内基金搜索</span>
                 <Switch
                   checked={isMobile ? localShowGroupFundSearchMobile : localShowGroupFundSearchPc}
-                  className="ml-2 scale-125"
                   onCheckedChange={(checked) => {
                     const nextValue = Boolean(checked);
                     if (isMobile) setLocalShowGroupFundSearchMobile(nextValue);
@@ -279,18 +264,10 @@ export default function SettingsModal({
                   aria-label="显示分组内基金搜索"
                 />
               </div>
-            </div>
-          </div>
-
-          <div className="row" style={{ gap: 16, marginBottom: 16 }}>
-            <div className="form-group" style={{ flex: 1, marginBottom: 0 }}>
-              <div className="muted" style={{ marginBottom: 8, fontSize: '0.8rem' }}>
-                减少动态样式效果
-              </div>
-              <div className="row" style={{ justifyContent: 'flex-start', alignItems: 'center' }}>
+              <div className="settings-row settings-row--toggle">
+                <span className="settings-label">减少动态样式效果</span>
                 <Switch
                   checked={isMobile ? !localDynamicStyleMobile : !localDynamicStylePc}
-                  className="ml-2 scale-125"
                   onCheckedChange={(checked) => {
                     const nextValue = !checked;
                     if (isMobile) setLocalDynamicStyleMobile(nextValue);
@@ -299,16 +276,10 @@ export default function SettingsModal({
                   aria-label="减少动态样式效果"
                 />
               </div>
-            </div>
-
-            <div className="form-group" style={{ flex: 1, marginBottom: 0 }}>
-              <div className="muted" style={{ marginBottom: 8, fontSize: '0.8rem' }}>
-                下拉形式展示分组
-              </div>
-              <div className="row" style={{ justifyContent: 'flex-start', alignItems: 'center' }}>
+              <div className="settings-row settings-row--toggle">
+                <span className="settings-label">下拉形式展示分组</span>
                 <Switch
                   checked={isMobile ? localShowGroupDropdownMobile : localShowGroupDropdownPc}
-                  className="ml-2 scale-125"
                   onCheckedChange={(checked) => {
                     const nextValue = Boolean(checked);
                     if (isMobile) setLocalShowGroupDropdownMobile(nextValue);
@@ -319,40 +290,27 @@ export default function SettingsModal({
               </div>
             </div>
           </div>
-          <div className="form-group" style={{ marginBottom: 16 }}>
-            <div className="muted" style={{ marginBottom: 8, fontSize: '0.8rem' }}>
-              数据导出
-            </div>
-            <div className="row" style={{ gap: 8 }}>
-              <button type="button" className="button" onClick={exportLocalData}>
+
+          <div className="settings-foot">
+            <div className="settings-foot-extra">
+              <button type="button" className="settings-link" onClick={exportLocalData}>
                 导出配置
               </button>
-            </div>
-            <div className="muted" style={{ marginBottom: 8, fontSize: '0.8rem', marginTop: 26 }}>
-              数据导入
-            </div>
-            <div className="row" style={{ gap: 8, marginTop: 8 }}>
-              <button type="button" className="button" onClick={() => importFileRef.current?.click?.()}>
+              <span aria-hidden="true">·</span>
+              <button type="button" className="settings-link" onClick={() => importFileRef.current?.click?.()}>
                 导入配置
               </button>
+              <input
+                ref={importFileRef}
+                type="file"
+                accept="application/json"
+                style={{ display: 'none' }}
+                onChange={handleImportFileChange}
+              />
+              {importMsg && <span className="settings-import-msg">{importMsg}</span>}
             </div>
-            <input
-              ref={importFileRef}
-              type="file"
-              accept="application/json"
-              style={{ display: 'none' }}
-              onChange={handleImportFileChange}
-            />
-            {importMsg && (
-              <div className="muted" style={{ marginTop: 8 }}>
-                {importMsg}
-              </div>
-            )}
-          </div>
-
-          <div className="row" style={{ justifyContent: 'flex-end', marginTop: 24 }}>
             <button
-              className="button"
+              className="button settings-save"
               onClick={(e) =>
                 saveSettings(
                   e,
