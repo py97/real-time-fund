@@ -7599,3 +7599,12 @@ html::-webkit-scrollbar-thumb:active,
     font-size: 0.9375rem;
   }
 }
+
+@media (max-width: 640px) {
+  [data-slot='dialog-content']:has(> .settings-modal) {
+    left: 0;
+    right: 0;
+    margin: 0;
+    translate: 0 0 !important;
+  }
+}
