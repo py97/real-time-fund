@@ -3043,6 +3043,45 @@ html::-webkit-scrollbar-thumb:active,
   gap: 10px;
 }
 
+/* 分组标题（对齐基估宝「功能与数据」「帮助与关于」） */
+.mine-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mine-group-title {
+  padding: 2px 4px 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.2px;
+}
+
+.mine-menu-row {
+  justify-content: flex-start;
+}
+
+.mine-menu-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--text);
+  opacity: 0.9;
+}
+
+.mine-menu-tail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.mine-menu-version {
+  font-size: 12px;
+  color: var(--muted);
+}
+
 .mine-menu-row {
   width: 100%;
   display: flex;

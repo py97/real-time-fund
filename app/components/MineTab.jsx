@@ -1,9 +1,52 @@
 'use client';
 
 import Image from 'next/image';
-import { ChevronRight, QrCode } from 'lucide-react';
+import {
+  BookOpen,
+  CalendarCheck,
+  ChevronRight,
+  Download,
+  FileText,
+  Info,
+  MessageSquare,
+  QrCode,
+  RefreshCcw,
+  Settings,
+  Smartphone,
+  UserPlus
+} from 'lucide-react';
 import { LoginIcon } from './Icons';
-import { getPrimaryMenuItems } from '@/app/constants';
+
+const APP_VERSION = '3.5.5';
+
+/**
+ * 「我的」页菜单：结构与文案对齐基估宝（两个分组：功能与数据 / 帮助与关于）
+ * 每组条目的 icon 与顺序固定，避免与 PC 端下拉菜单互相牵制。
+ */
+const GROUPS = [
+  {
+    title: '功能与数据',
+    items: [
+      { key: 'earnings', label: '我的收益', Icon: CalendarCheck },
+      { key: 'invite', label: '邀请好友', Icon: UserPlus },
+      { key: 'records', label: '订阅记录', Icon: RefreshCcw },
+      { key: 'settings', label: '设置', Icon: Settings },
+      { key: 'download', label: '下载 iOS 客户端', Icon: Download }
+    ]
+  },
+  {
+    title: '帮助与关于',
+    items: [
+      { key: 'tutorial', label: '使用帮助', Icon: BookOpen },
+      { key: 'updateLog', label: '更新日志', Icon: FileText },
+      { key: 'feedback', label: '问题反馈', Icon: MessageSquare },
+      { key: 'wechat', label: '加入微信交流群', Icon: QrCode },
+      { key: 'about', label: '关于', Icon: Info, trailing: `v${APP_VERSION}` }
+    ]
+  }
+];
+
+const IOS_DOWNLOAD_URL = 'https://github.com/py97/real-time-fund/releases';
 
 export default function MineTab({
   visible = true,
@@ -16,19 +59,20 @@ export default function MineTab({
   onUpdateLog,
   onFeedback,
   onOpenWeChat,
-  onQuickValidSource,
   onOpenMembership,
   onOpenSettings
 }) {
-  // 主菜单条目统一来自 app/constants，文案与顺序由 PRIMARY_MENU_ITEMS 维护
-  const menuHandlers = {
+  const handlers = {
     earnings: () => onMyEarnings?.(),
+    invite: () => onOpenMembership?.('invite'),
+    records: () => onOpenMembership?.('records'),
+    settings: () => onOpenSettings?.(),
+    download: () => window.open(IOS_DOWNLOAD_URL, '_blank', 'noopener'),
     tutorial: () => onTutorial?.(),
     updateLog: () => onUpdateLog?.(),
-    quickValidSource: () => onQuickValidSource?.(),
-    membership: (payload) => onOpenMembership?.(payload),
-    settings: () => onOpenSettings?.(),
-    feedback: () => onFeedback?.()
+    feedback: () => onFeedback?.(),
+    wechat: () => onOpenWeChat?.(),
+    about: () => onUpdateLog?.()
   };
 
   return (
@@ -86,25 +130,30 @@ export default function MineTab({
           }}
           onClick={onOpenWeChat}
         >
-          <QrCode size={14} />
+          <Smartphone size={14} />
           加入微信用户支持群
         </a>
       </section>
 
-      <ul className="mine-menu-list" role="list">
-        {getPrimaryMenuItems('mine').map((item) => (
-          <li key={item.key}>
-            <button
-              type="button"
-              className="mine-menu-row glass"
-              onClick={() => menuHandlers[item.action]?.(item.payload)}
-            >
-              <span className="mine-menu-label">{item.label}</span>
-              <ChevronRight className="mine-menu-chevron" aria-hidden strokeWidth={2} />
-            </button>
-          </li>
-        ))}
-      </ul>
+      {GROUPS.map((group) => (
+        <section key={group.title} className="mine-group" aria-label={group.title}>
+          <div className="mine-group-title">{group.title}</div>
+          <ul className="mine-menu-list" role="list">
+            {group.items.map((item) => (
+              <li key={item.key}>
+                <button type="button" className="mine-menu-row glass" onClick={handlers[item.key]}>
+                  <item.Icon className="mine-menu-icon" aria-hidden strokeWidth={1.8} />
+                  <span className="mine-menu-label">{item.label}</span>
+                  <span className="mine-menu-tail">
+                    {item.trailing && <span className="mine-menu-version">{item.trailing}</span>}
+                    <ChevronRight className="mine-menu-chevron" aria-hidden strokeWidth={2} />
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
   );
 }
