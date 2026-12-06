@@ -65,7 +65,8 @@ const toFallbackSector = (s) => ({
   id: s.code,
   sector_id: s.code,
   sector_name: s.name,
-  sector_type: 'kaipanla',
+  // 开盘啦兜底是「题材/热点板块」，无行业/概念标记：归入行业视图，避免行业/概念两个 tab 出现同一份数据
+  sector_type: 'industry',
   change_pct: null,
   net_inflow: null,
   limitUpCount: s.stockCount ?? null,
