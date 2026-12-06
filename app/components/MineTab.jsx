@@ -27,7 +27,7 @@ const GROUPS = [
     items: [
       { key: 'earnings', label: '我的收益', Icon: CalendarCheck },
       { key: 'invite', label: '邀请好友', Icon: UserPlus },
-      { key: 'records', label: '订阅记录', Icon: RefreshCcw },
+      { key: 'records', label: '订阅记录', Icon: History },
       { key: 'settings', label: '设置', Icon: Settings },
       { key: 'download', label: '下载 iOS 客户端', Icon: Download }
     ]
