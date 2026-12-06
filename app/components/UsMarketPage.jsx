@@ -1080,9 +1080,9 @@ export default function UsMarketPage() {
 
               <div className="us-stock-panel-meta">
                 <span className="us-stock-meta-count">
-                  共{rows.length}只基金{loading ? '（加载中）' : ''}
+                  共 {rows.length} 只基金{loading ? '（加载中）' : ''}
                 </span>
-                <span className="us-stock-updated-at">更新于{fmtStamp(updatedAt)}</span>
+                <span className="us-stock-updated-at">更新于 {fmtStamp(updatedAt)}</span>
               </div>
 
               <div className="glass us-stock-table-shell">
@@ -1206,7 +1206,7 @@ export default function UsMarketPage() {
                       ▼
                     </button>
                   </div>
-                  <span className="us-stock-updated-at">更新于{fmtStamp(industryUpdatedAt)}</span>
+                  <span className="us-stock-updated-at">更新于 {fmtStamp(industryUpdatedAt)}</span>
                 </div>
               </div>
               <div className="glass us-stock-industry-shell">
