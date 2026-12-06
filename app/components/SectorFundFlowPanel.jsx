@@ -195,7 +195,20 @@ export default function SectorFundFlowPanel({ sectors, sectorType = 'industry', 
       interaction: { mode: 'index', intersect: false },
       animation: false,
       plugins: {
-        legend: { display: false },
+        legend: {
+          display: tab === 'market',
+          position: 'top',
+          align: 'center',
+          labels: {
+            usePointStyle: true,
+            pointStyle: 'circle',
+            boxWidth: 7,
+            boxHeight: 7,
+            padding: 16,
+            color: 'rgba(71, 85, 105, 0.9)',
+            font: { size: 11 }
+          }
+        },
         tooltip: {
           callbacks: {
             label: (ctx) => `${ctx.dataset.label}: ${Number(ctx.parsed.y || 0).toFixed(2)}${unit}`
@@ -205,12 +218,20 @@ export default function SectorFundFlowPanel({ sectors, sectorType = 'industry', 
       scales: {
         x: {
           grid: { display: false },
-          ticks: { maxTicksLimit: isMobile ? 4 : 7, maxRotation: 0, autoSkip: true, font: { size: 10 } },
+          ticks: {
+            maxTicksLimit: tab === 'market' ? 5 : isMobile ? 4 : 7,
+            maxRotation: 0,
+            autoSkip: true,
+            font: { size: 10 }
+          },
           border: { display: false }
         },
         y: {
           grid: { color: 'rgba(148, 163, 184, 0.18)' },
-          ticks: { font: { size: 10 }, callback: (v) => `${v}${unit}` },
+          ticks: {
+            font: { size: 10 },
+            callback: (v) => (tab === 'market' ? `${v > 0 ? '+' : ''}${Number(v).toFixed(1)}亿` : `${v}${unit}`)
+          },
           border: { display: false }
         }
       }
