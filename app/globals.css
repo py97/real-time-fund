@@ -722,23 +722,27 @@ body::before {
   box-sizing: border-box;
 }
 
-/* PC 顶栏细节对齐基估宝：搜索胶囊 320，AI 入口紫色渐变描边 */
+/* PC 顶栏细节对齐基估宝：AI 入口紫色渐变描边（PC/移动一致） */
+.navbar .actions .icon-button.ai-entry {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(135deg, #c084fc 0%, #818cf8 45%, #f472b6 100%) border-box;
+  color: #8b5cf6;
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.07);
+}
+
+.navbar .actions .icon-button.ai-entry:hover {
+  color: #7c3aed;
+  background:
+    linear-gradient(#faf5ff, #faf5ff) padding-box,
+    linear-gradient(135deg, #a855f7 0%, #6366f1 45%, #ec4899 100%) border-box;
+  border-color: transparent;
+}
+
 @media (min-width: 641px) {
   .navbar .actions .icon-button.ai-entry {
-    border: 1px solid transparent;
-    background:
-      linear-gradient(#fff, #fff) padding-box,
-      linear-gradient(135deg, #c084fc 0%, #818cf8 45%, #f472b6 100%) border-box;
-    color: #8b5cf6;
-    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.07);
-  }
-
-  .navbar .actions .icon-button.ai-entry:hover {
-    color: #7c3aed;
-    background:
-      linear-gradient(#faf5ff, #faf5ff) padding-box,
-      linear-gradient(135deg, #a855f7 0%, #6366f1 45%, #ec4899 100%) border-box;
-    border-color: transparent;
+    order: -1;
   }
 }
 
@@ -6406,8 +6410,8 @@ html::-webkit-scrollbar-thumb:active,
 
   .market-index-accordion .market-index-ticker-item.market-index-ticker-item--collapsed {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) 4.33rem minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1.7fr);
-    column-gap: 0.375rem;
+    grid-template-columns: minmax(0, 3.6rem) 5.4rem minmax(0, 3.3rem) minmax(0, 2.9rem) minmax(0, 1.3fr);
+    column-gap: 0.25rem;
   }
 
   .market-index-accordion .market-index-ticker-trend {

@@ -4676,22 +4676,7 @@ export default function HomePage() {
             </div>
             <div className={`actions ${isSearchFocused || selectedFunds.length > 0 ? 'search-focused-sibling' : ''}`}>
               <UpdateChecker onModalOpenChange={setIsUpdateModalOpen} />
-              {/* 顶栏顺序对齐基估宝：AI / 反馈 / 命令行 / 移动端 / 提醒 / 刷新 / 更新日志 / 主题 / 头像 */}
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    className="icon-button ai-entry"
-                    aria-label="持仓 AI 助手 (Beta)"
-                    onClick={() => _ms({ aiChatOpen: true })}
-                  >
-                    <Sparkles size={18} />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>持仓 AI 助手 (Beta)</p>
-                </TooltipContent>
-              </Tooltip>
+              {/* 顶栏顺序对齐基估宝：AI / 反馈 / 命令行 / 移动端 / 提醒 / 刷新 / 更新日志 / 主题 / 头像；手机端为 搜索 / AI / 刷新 / 头像 */}
               {!isMobile && (
                 <Tooltip>
                   <TooltipTrigger asChild>
@@ -4755,6 +4740,21 @@ export default function HomePage() {
               )}
               {/* 涨跌提醒入口：基估宝手机端顶栏只有 搜索/AI/刷新/头像，故手机端不显示 */}
               {!isMobile && <FundAlertBell />}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    className="icon-button ai-entry"
+                    aria-label="持仓 AI 助手 (Beta)"
+                    onClick={() => _ms({ aiChatOpen: true })}
+                  >
+                    <Sparkles size={18} />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>持仓 AI 助手 (Beta)</p>
+                </TooltipContent>
+              </Tooltip>
               <RefreshButton
                 refreshMs={refreshMs}
                 manualRefresh={manualRefresh}
@@ -5209,11 +5209,16 @@ export default function HomePage() {
                 </div>
 
                 {scopedFunds.length === 0 && !(currentTab === SUMMARY_TAB_ID && showPortfolioSummaryTab) ? (
-                  <EmptyStateCard
-                    fundsLength={funds.length}
-                    currentTab={currentTab}
-                    onAddToGroup={() => setAddFundToGroupOpen(true)}
-                  />
+                  <>
+                    {shouldShowGroupFundSearch && (
+                      <SearchFund value={groupFundSearchTerm} onSearch={(next) => setGroupFundSearchTerm(next)} />
+                    )}
+                    <EmptyStateCard
+                      fundsLength={funds.length}
+                      currentTab={currentTab}
+                      onAddToGroup={() => setAddFundToGroupOpen(true)}
+                    />
+                  </>
                 ) : (
                   <>
                     {currentTab === SUMMARY_TAB_ID ? (
