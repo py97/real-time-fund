@@ -219,7 +219,7 @@ export default function SectorFundFlowPanel({ sectors, sectorType = 'industry', 
         x: {
           grid: { display: false },
           ticks: {
-            maxTicksLimit: tab === 'market' ? 5 : isMobile ? 4 : 7,
+            maxTicksLimit: tab === 'market' ? 5 : isMobile ? 5 : 7,
             maxRotation: 0,
             autoSkip: true,
             font: { size: 10 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronUp, CirclePlus, Globe, Moon, Sun, Sunrise } from 'lucide-react';
 import { toast } from 'sonner';
 import { fetchFundDataFallback, fetchFundValuationBySource } from '../api/fund';
@@ -489,6 +489,9 @@ export default function UsMarketPage() {
           position: relative;
           height: 20px;
         }
+        .us-stock-timeline-inline {
+          display: none;
+        }
         .us-stock-timeline-time {
           position: absolute;
           top: 0;
@@ -908,9 +911,30 @@ export default function UsMarketPage() {
           .us-stock-timeline-time {
             font-size: 9px;
           }
-          /* 手机端宽度不足以同时容纳时段名与刻度，隐藏时段名避免文字互相压字（PC 端保留） */
-          .us-stock-timeline-name {
+          /* 手机端按基估宝改成单行「时间 时段名」序列，隐藏桌面端的绝对定位名称层 */
+          .us-stock-timeline-labels {
             display: none;
+          }
+          .us-stock-timeline-inline {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2px;
+            height: 20px;
+            padding: 0 2px;
+            font-size: 11px;
+            line-height: 20px;
+            white-space: nowrap;
+            color: color-mix(in srgb, var(--muted) 78%, transparent);
+            font-variant-numeric: tabular-nums;
+          }
+          .us-stock-timeline-inline-name {
+            font-weight: 500;
+          }
+          .us-stock-timeline-inline-time.is-active,
+          .us-stock-timeline-inline-name.is-active {
+            color: var(--primary);
+            font-weight: 700;
           }
           .us-stock-panel-meta {
             height: 20px;
@@ -944,7 +968,7 @@ export default function UsMarketPage() {
             font-size: 10px;
           }
           .us-stock-table td.us-stock-limit {
-            font-size: 11px;
+            font-size: 12px;
           }
           .us-stock-detail-button {
             padding: 3px 8px;
@@ -1041,6 +1065,25 @@ export default function UsMarketPage() {
                   。交易时段分为：美股盘后（05:01–09:00）、亚太股市（09:00–17:00）、美股盘前（17:00–22:30）、美股盘中（22:30–05:00）。
                 </div>
                 <div className="us-stock-timeline-inner">
+                  <div className="us-stock-timeline-inline" aria-hidden="true">
+                    {SEGMENT_TIMES.map((t, i) => (
+                      <Fragment key={t}>
+                        <span className={cn('us-stock-timeline-inline-time', i === segmentIndex && 'is-active')}>
+                          {t}
+                        </span>
+                        {US_SEGMENTS[i] && (
+                          <span
+                            className={cn(
+                              'us-stock-timeline-inline-name',
+                              segment === US_SEGMENTS[i].key && 'is-active'
+                            )}
+                          >
+                            {US_SEGMENTS[i].label}
+                          </span>
+                        )}
+                      </Fragment>
+                    ))}
+                  </div>
                   <div className="us-stock-timeline-labels">
                     {SEGMENT_TIMES.map((t, i) => (
                       <span

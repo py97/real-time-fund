@@ -5985,9 +5985,9 @@ html::-webkit-scrollbar-thumb:active,
     padding: 12px 10px 14px;
   }
 
-  /* 基估宝手机端不在「市场基金涨跌」标题右侧显示情绪胶囊（宽度不够会压字），此处对齐 */
+  /* 基估宝手机端同样展示「情绪」胶囊（标题右侧） */
   .market-fund-distribution-emotion {
-    display: none;
+    display: inline-flex;
     gap: 5px;
     min-height: 28px;
     padding: 4px 8px;
