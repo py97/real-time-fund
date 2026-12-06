@@ -289,6 +289,26 @@ export default function SettingsModal({
                 />
               </div>
             </div>
+
+            <div className="settings-section settings-section--data">数据与安全</div>
+            <div className="settings-group settings-group--data">
+              <button type="button" className="settings-row settings-row--link" onClick={exportLocalData}>
+                <span className="settings-label">导出配置</span>
+                <span className="settings-chevron" aria-hidden="true">
+                  ›
+                </span>
+              </button>
+              <button
+                type="button"
+                className="settings-row settings-row--link"
+                onClick={() => importFileRef.current?.click?.()}
+              >
+                <span className="settings-label">导入配置</span>
+                <span className="settings-chevron" aria-hidden="true">
+                  ›
+                </span>
+              </button>
+            </div>
           </div>
 
           <div className="settings-foot">

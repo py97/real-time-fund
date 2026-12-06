@@ -7510,3 +7510,92 @@ html::-webkit-scrollbar-thumb:active,
   }
 }
 
+
+/* 数据与安全：仅移动端展示（与基估宝移动设置一致） */
+.settings-section--data,
+.settings-group--data {
+  display: none;
+}
+
+.settings-row--link {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  padding: 0;
+}
+
+.settings-chevron {
+  color: var(--muted-foreground);
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+@media (max-width: 640px) {
+  [data-slot='dialog-content']:has(> .settings-modal) {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    transform: none;
+    width: 100vw;
+    max-width: 100vw;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .settings-modal {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 92vh;
+    border-radius: 20px 20px 0 0;
+    padding-top: 6px !important;
+  }
+
+  .settings-modal::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: 2px auto 2px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--muted-foreground) 45%, transparent);
+  }
+
+  .settings-head {
+    padding: 10px 18px 6px;
+  }
+
+  .settings-body {
+    padding: 0 18px 8px;
+  }
+
+  .settings-section--data,
+  .settings-group--data {
+    display: block;
+  }
+
+  .settings-group--data {
+    display: flex;
+    flex-direction: column;
+    padding: 0 14px;
+  }
+
+  .settings-group {
+    background: color-mix(in srgb, var(--foreground) 6%, var(--card));
+  }
+
+  .settings-foot {
+    padding: 10px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .settings-foot-extra {
+    display: none;
+  }
+
+  .settings-save {
+    width: 100%;
+    height: 44px;
+    border-radius: 12px;
+    font-size: 0.9375rem;
+  }
+}
