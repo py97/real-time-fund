@@ -7,9 +7,9 @@ import {
   ChevronRight,
   Download,
   FileText,
+  History,
   Info,
   MessageSquare,
-  RefreshCcw,
   Settings,
   UserPlus
 } from 'lucide-react';
