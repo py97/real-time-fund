@@ -23,7 +23,7 @@
   bottom: 0;
   display: flex;
   flex-direction: column;
-  width: min(484px, 100vw);
+  width: min(500px, 100vw);
   padding: 0;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.8) 100%),
@@ -217,7 +217,7 @@
 }
 
 .aichat-scope-hint {
-  margin-left: auto;
+  margin-right: auto;
   color: var(--muted-foreground);
   font-size: 0.6875rem;
   white-space: nowrap;
@@ -278,33 +278,107 @@
 }
 
 /* ---------- 授权 ---------- */
-.aichat-settings,
 .aichat-consent {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 12px;
   overflow-y: auto;
-  margin: 8px 18px 16px;
-  padding: 16px;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--background);
+  margin: 8px 24px 16px;
+  padding: 28px 24px 24px;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 20px;
+  background: rgba(248, 251, 253, 0.92);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+  text-align: center;
+}
+
+.aichat-consent-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: linear-gradient(180deg, #e0f2fe 0%, #dbeafe 100%);
+  color: #0284c7;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7);
 }
 
 .aichat-consent strong {
-  font-size: 0.875rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
 }
 
 .aichat-consent ul {
-  margin: 0;
-  padding-left: 16px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
   color: var(--muted-foreground);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.75;
 }
 
-.aichat-consent .button {
-  align-self: flex-start;
+.aichat-consent li {
+  display: flex;
+  gap: 8px;
+}
+
+.aichat-consent-dot {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  margin-top: 4px;
+  border-radius: 50%;
+  border: 1.5px solid #7dd3fc;
+  position: relative;
+}
+
+.aichat-consent-dot::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2px;
+  height: 5px;
+  border-radius: 2px;
+  background: #38bdf8;
+  transform: translate(-50%, -50%);
+}
+
+.aichat-consent-note {
+  margin: 4px 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.7;
+}
+
+.aichat-consent-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  height: 44px;
+  margin-top: 4px;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.aichat-consent-secondary {
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  font-size: 0.75rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ---------- 历史列表 ---------- */
@@ -891,3 +965,5 @@
     bottom: 96px;
   }
 }
+
+

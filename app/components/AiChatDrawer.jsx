@@ -4,14 +4,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Bot,
   Check,
+  ChevronRight,
   FolderOpen,
   History,
   ImagePlus,
   Loader2,
-  Minus,
   Plus,
   Send,
   Settings2,
+  ShieldCheck,
   Sparkles,
   Trash2,
   User,
@@ -423,16 +424,6 @@ export default function AiChatDrawer() {
     }
   };
 
-  const clearSession = () => {
-    setMessages([]);
-    try {
-      localStorage.removeItem(SESSION_KEY);
-    } catch {
-      /* ignore */
-    }
-    toast.success('对话已清空');
-  };
-
   const modelLabel = configured ? config.model : '未配置模型';
 
   return (
@@ -471,10 +462,7 @@ export default function AiChatDrawer() {
               title="收起"
               onClick={() => setMinimized(true)}
             >
-              <Minus size={16} aria-hidden="true" />
-            </button>
-            <button type="button" className="aichat-icon-btn" aria-label="清空对话" onClick={clearSession}>
-              <Trash2 size={16} aria-hidden="true" />
+              <ChevronRight size={18} aria-hidden="true" />
             </button>
             <button type="button" className="aichat-icon-btn" aria-label="关闭 AI 对话" onClick={close}>
               <X size={18} aria-hidden="true" />
@@ -501,6 +489,7 @@ export default function AiChatDrawer() {
         </div>
 
         <div className="aichat-toolbar">
+          <span className="aichat-scope-hint">当前分组：{scopeLabel}</span>
           <button
             type="button"
             className={cn('aichat-pill', historyOpen && 'is-active')}
@@ -511,7 +500,6 @@ export default function AiChatDrawer() {
           <button type="button" className="aichat-pill" onClick={newChat}>
             <Plus size={14} aria-hidden="true" /> 新建对话
           </button>
-          <span className="aichat-scope-hint">当前分组：{scopeLabel}</span>
         </div>
 
         {historyOpen ? (
@@ -550,38 +538,45 @@ export default function AiChatDrawer() {
               ))
             )}
           </div>
-        ) : !configured ? (
-          <div className="aichat-welcome">
-            <div className="aichat-welcome-mark" aria-hidden="true">
-              <Bot size={22} />
-            </div>
-            <strong>先配置一个大模型</strong>
-            <p className="aichat-welcome-sub">
-              本站开源、不自带模型额度：填入你自己的 OpenAI 兼容接口即可使用，支持 DeepSeek、OpenAI、通义千问和本地
-              Ollama。
-            </p>
-            <button type="button" className="button" onClick={() => setShowSettings(true)}>
-              <Settings2 size={14} aria-hidden="true" /> 配置大模型
-            </button>
-            <p className="aichat-hint">配置只保存在本机，不会上传。</p>
-          </div>
         ) : !consented ? (
           <div className="aichat-consent">
+            <div className="aichat-consent-mark" aria-hidden="true">
+              <ShieldCheck size={30} />
+            </div>
             <strong>由你掌握每一步</strong>
             <ul>
               {CONSENT_TEXT.map((t) => (
-                <li key={t}>{t}</li>
+                <li key={t}>
+                  <span className="aichat-consent-dot" aria-hidden="true" />
+                  {t}
+                </li>
               ))}
             </ul>
+            <p className="aichat-consent-note">
+              {!configured
+                ? '本站不自带模型额度：填入你自己的 OpenAI 兼容接口即可使用，支持 DeepSeek、OpenAI、通义千问和本地 Ollama。'
+                : `当前模型：${config.model} · 配置只保存在本机。`}
+            </p>
             <button
               type="button"
-              className="button"
+              className="button aichat-consent-primary"
               onClick={() => {
+                if (!configured) {
+                  toast.info('请先配置一个大模型');
+                  setShowSettings(true);
+                  return;
+                }
                 setCustomSettings({ ...customSettings, aiChatConsent: true });
               }}
             >
-              授权并开始使用
+              <ShieldCheck size={16} aria-hidden="true" />
+              {!configured ? '配置大模型并授权' : '授权并开始使用'}
             </button>
+            {configured && (
+              <button type="button" className="aichat-consent-secondary" onClick={() => setShowSettings(true)}>
+                修改大模型配置
+              </button>
+            )}
           </div>
         ) : (
           <>
