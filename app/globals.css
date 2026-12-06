@@ -5650,17 +5650,23 @@ html::-webkit-scrollbar-thumb:active,
   margin-left: 0;
 }
 
-/* 情绪胶囊：冷 = accent，暖 = danger */
+/* 情绪胶囊：冷 = accent，暖 = danger（对齐基估宝浅色胶囊：有底色/描边/全圆角） */
 .market-fund-distribution-emotion {
   --emotion-color: var(--muted-foreground);
   --secondary: var(--emotion-color);
   --secondary-foreground: var(--emotion-color);
-  border-color: var(--emotion-color);
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
   min-height: 30px;
   padding: 5px 10px;
   font-size: 0.8125rem;
   line-height: 1;
+  white-space: nowrap;
+  border: 1px solid var(--emotion-color);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--emotion-color) 8%, var(--card));
+  color: color-mix(in srgb, var(--emotion-color) 88%, var(--foreground));
 }
 
 @supports (color: color-mix(in lab, red, red)) {

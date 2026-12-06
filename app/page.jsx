@@ -409,7 +409,11 @@ export default function HomePage() {
     setMobileTableSettingModalOpen(Boolean(open));
   }, []);
 
-  const shouldShowMarketIndex = (isMobile ? showMarketIndexMobile : showMarketIndexPc) || mainTab === 'market';
+  // 基估宝：市场指数条只在首页/行情出现，美股与公告页不显示（避免美股页整体下移）
+  const shouldShowMarketIndex =
+    ((isMobile ? showMarketIndexMobile : showMarketIndexPc) || mainTab === 'market') &&
+    mainTab !== 'us' &&
+    mainTab !== 'notice';
   const shouldShowGroupFundSearch = isMobile ? showGroupFundSearchMobile : showGroupFundSearchPc;
 
   // 交易日检测（抽离到 useTradingDay）

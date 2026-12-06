@@ -378,7 +378,8 @@ export default function UsMarketPage() {
         .us-stock-page {
           width: 100%;
           max-width: 800px;
-          margin: 64px auto 0;
+          /* 基估宝：美股页紧贴市场指数条（不再额外留一个导航高度，否则内容整体下移 64px） */
+          margin: 4px auto 0;
           padding-bottom: 80px;
         }
         .us-stock-tab {
@@ -878,7 +879,7 @@ export default function UsMarketPage() {
         }
         @media (max-width: 640px) {
           .us-stock-page {
-            margin-top: 60px;
+            margin-top: 4px;
             padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
           }
           .us-stock-overview {

@@ -124,6 +124,7 @@ export default function SectorFundFlowPanel({ sectors, sectorType = 'industry', 
         name,
         color: colorForName(name),
         data: built.data,
+        changePct: Number(sector?.change_pct),
         latestTime: built.latestTime,
         loading: q?.isLoading,
         error: q?.isError
@@ -308,23 +309,27 @@ export default function SectorFundFlowPanel({ sectors, sectorType = 'industry', 
             </div>
 
             <div className="sff-legend">
-              {seriesList.map((s) => (
-                <span key={s.secid} className="sff-chip" style={{ '--c': s.color }}>
-                  <i aria-hidden="true" />
-                  <span className="sff-chip-name">{s.name}</span>
-                  <span className={cn('sff-chip-value', trendClass(s.data.length ? s.data[s.data.length - 1].v : 0))}>
-                    {s.data.length ? fmtPct(s.data[s.data.length - 1].v) : '--'}
+              {seriesList.map((s) => {
+                // 分时序列取不到时（上游 503/AK 断供）退回板块当前涨跌幅，避免凭证条出现 --（对齐基估宝 chip 展示）
+                const chipVal = s.data.length ? s.data[s.data.length - 1].v : s.changePct;
+                return (
+                  <span key={s.secid} className="sff-chip" style={{ '--c': s.color }}>
+                    <i aria-hidden="true" />
+                    <span className="sff-chip-name">{s.name}</span>
+                    <span className={cn('sff-chip-value', trendClass(chipVal))}>
+                      {Number.isFinite(chipVal) ? fmtPct(chipVal) : '--'}
+                    </span>
+                    <button
+                      type="button"
+                      className="sff-chip-x"
+                      aria-label={`移除${s.name}`}
+                      onClick={() => toggleSector(s.secid)}
+                    >
+                      <X size={12} aria-hidden="true" />
+                    </button>
                   </span>
-                  <button
-                    type="button"
-                    className="sff-chip-x"
-                    aria-label={`移除${s.name}`}
-                    onClick={() => toggleSector(s.secid)}
-                  >
-                    <X size={12} aria-hidden="true" />
-                  </button>
-                </span>
-              ))}
+                );
+              })}
               {seriesList.length === 0 && <span className="sff-legend-empty">请选择至少一个板块以展示对比分时图</span>}
             </div>
 
