@@ -114,7 +114,7 @@ export default function Announcement() {
               <p>2. 行情页新增「市场基金涨跌」情绪分布。</p>
               <p>3. 热门板块改服务端代理，新增开盘啦兜底。</p>
               <p>4. 减仓支持赎回费率档位选择。</p>
-              <p>5. 右上角补齐官网/微信群/命令行/移动端/AI 图片导入。</p>
+              <p>5. 右上角补齐官网/命令行/移动端/AI 图片导入。</p>
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '8px' }}>
               <button

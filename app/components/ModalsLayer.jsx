@@ -12,7 +12,6 @@ const CloudConfigModal = dynamic(() => import('./CloudConfigModal'), { ssr: fals
 const DonateModal = dynamic(() => import('./DonateModal'), { ssr: false });
 const MembershipModal = dynamic(() => import('./MembershipModal'), { ssr: false });
 const FeedbackModal = dynamic(() => import('./FeedbackModal'), { ssr: false });
-const WeChatModal = dynamic(() => import('./WeChatModal'), { ssr: false });
 const DcaModal = dynamic(() => import('./DcaModal'), { ssr: false });
 const FundConvertModal = dynamic(() => import('./FundConvertModal'), { ssr: false });
 const SelectFundSingleModal = dynamic(() => import('./SelectFundSingleModal'), { ssr: false });
@@ -84,7 +83,6 @@ function ModalsLayerContent({ callbacksRef }) {
   const settingsOpen = useModalStore((s) => s.settingsOpen);
   const feedbackOpen = useModalStore((s) => s.feedbackOpen);
   const feedbackNonce = useModalStore((s) => s.feedbackNonce);
-  const weChatOpen = useModalStore((s) => s.weChatOpen);
   const donateOpen = useModalStore((s) => s.donateOpen);
   const membershipOpen = useModalStore((s) => s.membershipOpen);
   const membershipInitialTab = useModalStore((s) => s.membershipInitialTab);
@@ -144,7 +142,6 @@ function ModalsLayerContent({ callbacksRef }) {
   const _gs = useModalStore.getState;
   const setSettingsOpen = (v) => _ms({ settingsOpen: isFunction(v) ? v(_gs().settingsOpen) : v });
   const setFeedbackOpen = (v) => _ms({ feedbackOpen: isFunction(v) ? v(_gs().feedbackOpen) : v });
-  const setWeChatOpen = (v) => _ms({ weChatOpen: isFunction(v) ? v(_gs().weChatOpen) : v });
   const setDonateOpen = (v) => _ms({ donateOpen: isFunction(v) ? v(_gs().donateOpen) : v });
   const setMembershipOpen = (v) => _ms({ membershipOpen: isFunction(v) ? v(_gs().membershipOpen) : v });
   const setLoginModalOpen = (v) => _ms({ loginModalOpen: isFunction(v) ? v(_gs().loginModalOpen) : v });
@@ -286,12 +283,7 @@ function ModalsLayerContent({ callbacksRef }) {
       {/* ===== Modal: 反馈 ===== */}
       <AnimatePresence>
         {feedbackOpen && (
-          <FeedbackModal
-            key={feedbackNonce}
-            onClose={() => setFeedbackOpen(false)}
-            user={cb.current.user}
-            onOpenWeChat={() => setWeChatOpen(true)}
-          />
+          <FeedbackModal key={feedbackNonce} onClose={() => setFeedbackOpen(false)} user={cb.current.user} />
         )}
       </AnimatePresence>
 
@@ -305,9 +297,6 @@ function ModalsLayerContent({ callbacksRef }) {
           setPortfolioEarningsOpen(false);
         }}
       />
-
-      {/* ===== Modal: 微信 ===== */}
-      <AnimatePresence>{weChatOpen && <WeChatModal onClose={() => setWeChatOpen(false)} />}</AnimatePresence>
 
       {/* ===== Drawer: 使用教程 ===== */}
       <AnimatePresence>

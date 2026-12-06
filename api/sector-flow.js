@@ -67,6 +67,28 @@ export default async function handler(req, res) {
     return res.status(502).json({ error: 'no daily flow data' });
   }
 
+  // 板块/指数分时（trends2）：浏览器经常无法直连 push2，代理兜底
+  if (kind === 'trends') {
+    const ndays = Math.min(Math.max(parseInt(String(req.query?.ndays || '1'), 10) || 1, 1), 5);
+    for (const host of [...FLOW_HOSTS, ...HIS_HOSTS]) {
+      const json = await fetchJson(
+        `${host}/api/qt/stock/trends2/get?secid=${encodeURIComponent(secid)}` +
+          `&fields1=f1,f2,f3,f4,f5,f6,f7,f8,f9,f10,f11,f12,f13&fields2=f51,f52,f53,f54,f55,f56,f57,f58` +
+          `&iscr=0&ndays=${ndays}&ut=${UT}`
+      ).catch(() => null);
+      const trends = json?.data?.trends;
+      if (Array.isArray(trends) && trends.length) {
+        return res.status(200).json({
+          name: json.data.name || '',
+          code: json.data.code || '',
+          preClose: json.data.preClose,
+          trends
+        });
+      }
+    }
+    return res.status(502).json({ error: 'no trends data' });
+  }
+
   if (kind === 'kline') {
     for (const host of HIS_HOSTS) {
       const json = await fetchJson(

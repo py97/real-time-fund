@@ -79,21 +79,90 @@ export default function UserMenu({
     feedback: () => onFeedback?.()
   };
 
-  const renderPrimaryMenu = () =>
-    primaryMenuItems.map(({ key, label, action, payload }) => {
-      const Icon = primaryMenuIcons[action];
-      return (
+  // 分组顺序对齐基估宝 PC 下拉：账户 → 数据 → 帮助 → 底部（设置 / 登出）
+  const MENU_GROUPS = [
+    { title: '账户', keys: ['invite', 'earnings', 'records'] },
+    { title: '数据', keys: ['quickValidSource'] },
+    { title: '帮助', keys: ['tutorial', 'updateLog', 'feedback'] }
+  ];
+
+  const renderMenuButton = ({ key, label, action, payload }) => {
+    const Icon = primaryMenuIcons[action];
+    return (
+      <button
+        key={key}
+        className="user-menu-item"
+        onClick={() => {
+          setUserMenuOpen(false);
+          primaryMenuHandlers[action]?.(payload);
+        }}
+      >
+        {Icon ? <Icon width="16" height="16" /> : null}
+        <span>{label}</span>
+      </button>
+    );
+  };
+
+  const syncMenuItem = (
+    <Tooltip>
+      <TooltipTrigger asChild>
         <button
-          key={key}
           className="user-menu-item"
-          onClick={() => {
+          disabled={isSyncing}
+          onClick={async () => {
             setUserMenuOpen(false);
-            primaryMenuHandlers[action]?.(payload);
+            await onSync?.();
           }}
         >
-          {Icon ? <Icon width="16" height="16" /> : null}
-          <span>{label}</span>
+          {isSyncing ? (
+            <span
+              className="loading-spinner"
+              style={{
+                width: 16,
+                height: 16,
+                border: '2px solid var(--muted)',
+                borderTopColor: 'var(--primary)',
+                borderRadius: '50%',
+                animation: 'spin 1s linear infinite',
+                flexShrink: 0
+              }}
+            />
+          ) : (
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              style={{ flexShrink: 0 }}
+            >
+              <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" stroke="var(--primary)" />
+              <path d="M12 12v9" stroke="var(--accent)" />
+              <path d="m16 16-4-4-4 4" stroke="var(--accent)" />
+            </svg>
+          )}
+          <span>{isSyncing ? '同步中...' : '同步'}</span>
         </button>
+      </TooltipTrigger>
+      <TooltipContent>
+        <p>手动同步配置到云端</p>
+      </TooltipContent>
+    </Tooltip>
+  );
+
+  const renderPrimaryMenu = () =>
+    MENU_GROUPS.map((group) => {
+      const items = group.keys.map((key) => primaryMenuItems.find((item) => item.key === key)).filter(Boolean);
+      if (!items.length && group.title !== '数据') return null;
+      return (
+        <div className="user-menu-group" key={group.title}>
+          <div className="user-menu-group-title">{group.title}</div>
+          {items.map(renderMenuButton)}
+          {group.title === '数据' ? syncMenuItem : null}
+        </div>
       );
     });
 
@@ -185,56 +254,7 @@ export default function UserMenu({
                   </div>
                   <div className="user-menu-divider" />
                   {!isMobile && renderPrimaryMenu()}
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        className="user-menu-item"
-                        disabled={isSyncing}
-                        onClick={async () => {
-                          setUserMenuOpen(false);
-                          await onSync?.();
-                        }}
-                      >
-                        {isSyncing ? (
-                          <span
-                            className="loading-spinner"
-                            style={{
-                              width: 16,
-                              height: 16,
-                              border: '2px solid var(--muted)',
-                              borderTopColor: 'var(--primary)',
-                              borderRadius: '50%',
-                              animation: 'spin 1s linear infinite',
-                              flexShrink: 0
-                            }}
-                          />
-                        ) : (
-                          <svg
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            style={{ flexShrink: 0 }}
-                          >
-                            <path
-                              d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"
-                              stroke="var(--primary)"
-                            />
-                            <path d="M12 12v9" stroke="var(--accent)" />
-                            <path d="m16 16-4-4-4 4" stroke="var(--accent)" />
-                          </svg>
-                        )}
-                        <span>{isSyncing ? '同步中...' : '同步'}</span>
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>手动同步配置到云端</p>
-                    </TooltipContent>
-                  </Tooltip>
+                  <div className="user-menu-divider" />
                   {settingsMenuItem}
                   <button
                     className="user-menu-item danger"

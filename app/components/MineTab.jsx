@@ -9,10 +9,8 @@ import {
   FileText,
   Info,
   MessageSquare,
-  QrCode,
   RefreshCcw,
   Settings,
-  Smartphone,
   UserPlus
 } from 'lucide-react';
 import { LoginIcon } from './Icons';
@@ -40,7 +38,6 @@ const GROUPS = [
       { key: 'tutorial', label: '使用帮助', Icon: BookOpen },
       { key: 'updateLog', label: '更新日志', Icon: FileText },
       { key: 'feedback', label: '问题反馈', Icon: MessageSquare },
-      { key: 'wechat', label: '加入微信交流群', Icon: QrCode },
       { key: 'about', label: '关于', Icon: Info, trailing: `v${APP_VERSION}` }
     ]
   }
@@ -58,7 +55,6 @@ export default function MineTab({
   onTutorial,
   onUpdateLog,
   onFeedback,
-  onOpenWeChat,
   onOpenMembership,
   onOpenSettings
 }) {
@@ -71,7 +67,6 @@ export default function MineTab({
     tutorial: () => onTutorial?.(),
     updateLog: () => onUpdateLog?.(),
     feedback: () => onFeedback?.(),
-    wechat: () => onOpenWeChat?.(),
     about: () => onUpdateLog?.()
   };
 
@@ -116,23 +111,6 @@ export default function MineTab({
             )}
           </div>
         </div>
-        <a
-          className="ocr-quota-badge"
-          style={{
-            position: 'absolute',
-            bottom: 12,
-            right: 12,
-            cursor: 'pointer',
-            textDecoration: 'none',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 4
-          }}
-          onClick={onOpenWeChat}
-        >
-          <Smartphone size={14} />
-          加入微信用户支持群
-        </a>
       </section>
 
       {GROUPS.map((group) => (

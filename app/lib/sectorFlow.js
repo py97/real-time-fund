@@ -169,6 +169,28 @@ async function fetchSectorTrends(secid, ndays = 1) {
       }
     }
   }
+  // 直连被拦（企业网 / 部分运营商 / Vercel 边缘）时走同源代理，避免曲线整块显示「获取失败」
+  const viaProxy = await fetchJson(
+    `/api/sector-flow?kind=trends&secid=${encodeURIComponent(secid)}&ndays=${ndays}`,
+    10000
+  );
+  const pd = viaProxy?.data || viaProxy;
+  if (isArray(pd?.trends) && pd.trends.length) {
+    const points = pd.trends
+      .map((row) => {
+        const a = String(row).split(',');
+        return { time: a[0], price: toNum(a[1]) };
+      })
+      .filter((p) => p.time && p.price > 0);
+    if (points.length) {
+      return {
+        name: isString(pd.name) ? pd.name : '',
+        code: pd.code != null ? String(pd.code) : '',
+        preClose: toNum(pd.preClose),
+        points
+      };
+    }
+  }
   return null;
 }
 

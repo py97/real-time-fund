@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, LayoutGroup, useReducedMotion, AnimatePresence } from 'framer-motion';
 import { Home, User, TrendingUp, Globe } from 'lucide-react';
+import { useLiquidGlass } from './LiquidGlass';
 
 const TABS = [
   { id: 'home', label: '首页', Icon: Home },
@@ -17,6 +18,16 @@ export default function MobileBottomNav({ value, onChange, hidden }) {
   const reduceMotion = useReducedMotion();
 
   useEffect(() => setMounted(true), []);
+
+  // 液态玻璃：底栏滚动时对下层内容产生真实折射（Safari/Chrome 均走 backdrop-filter url()）
+  useLiquidGlass('.mobile-bottom-nav-bar', {
+    radius: 30,
+    strength: 16,
+    blur: 9,
+    saturate: 190,
+    brightness: 1.05,
+    deps: [mounted, hidden]
+  });
 
   if (!mounted || typeof document === 'undefined') return null;
 

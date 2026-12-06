@@ -2,11 +2,10 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { QrCode } from 'lucide-react';
 import { CloseIcon, SettingsIcon } from './Icons';
 import { submitFeedback } from '../api/fund';
 
-export default function FeedbackModal({ onClose, user, onOpenWeChat }) {
+export default function FeedbackModal({ onClose, user }) {
   const [submitting, setSubmitting] = useState(false);
   const [succeeded, setSucceeded] = useState(false);
   const [error, setError] = useState('');
@@ -62,21 +61,6 @@ export default function FeedbackModal({ onClose, user, onOpenWeChat }) {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <SettingsIcon width="20" height="20" />
             <span>意见反馈</span>
-            <a
-              className="ocr-quota-badge"
-              style={{
-                cursor: 'pointer',
-                marginLeft: 8,
-                textDecoration: 'none',
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 4
-              }}
-              onClick={onOpenWeChat}
-            >
-              <QrCode size={14} />
-              加入微信用户支持群
-            </a>
           </div>
           <button className="icon-button" onClick={onClose} style={{ border: 'none', background: 'transparent' }}>
             <CloseIcon width="20" height="20" />

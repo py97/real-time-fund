@@ -8,7 +8,7 @@ import FundListView from './components/FundListView';
 import NavLayout from './components/NavLayout';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, MessageCircle, Terminal, Smartphone, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Terminal, Smartphone, Sparkles } from 'lucide-react';
 
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
@@ -80,6 +80,7 @@ import {
   useSettingsStore
 } from './stores';
 import ModalsLayer from './components/ModalsLayer';
+import { useLiquidGlass } from './components/LiquidGlass';
 
 import {
   DEFAULT_SORT_RULES,
@@ -368,6 +369,16 @@ export default function HomePage() {
   const todayStr = formatDate();
 
   const isMobile = useIsMobile();
+
+  // PC 顶栏液态玻璃：60px 高、圆角 18，滚动内容从栏下穿过时产生折射
+  useLiquidGlass('.navbar', {
+    radius: 18,
+    strength: 16,
+    blur: 16,
+    saturate: 180,
+    brightness: 1.04,
+    deps: [isMobile]
+  });
   const showGroupDropdown = isMobile ? showGroupDropdownMobile : showGroupDropdownPc;
   const isGroupDropdownTabActive = currentTab === 'fav' || groups.some((g) => g.id === currentTab);
 
@@ -4670,21 +4681,6 @@ export default function HomePage() {
                 <>
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <button
-                        className="icon-button"
-                        type="button"
-                        aria-label="微信用户支持群"
-                        onClick={() => _ms({ weChatOpen: true })}
-                      >
-                        <MessageCircle size={18} />
-                      </button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>微信用户支持群</p>
-                    </TooltipContent>
-                  </Tooltip>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
                       <Link className="icon-button" href="/docs/cli" aria-label="命令行工具">
                         <Terminal size={18} />
                       </Link>
@@ -5413,23 +5409,6 @@ export default function HomePage() {
                       >
                         点此提交反馈
                       </button>
-                      ，或
-                      <button
-                        className="link-button"
-                        onClick={() => _ms({ weChatOpen: true })}
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          color: 'var(--primary)',
-                          cursor: 'pointer',
-                          padding: '0 4px',
-                          textDecoration: 'underline',
-                          fontSize: 'inherit',
-                          fontWeight: 600
-                        }}
-                      >
-                        加入微信用户支持群
-                      </button>
                     </p>
                   </div>
                 </>
@@ -5473,7 +5452,6 @@ export default function HomePage() {
           }}
           onUpdateLog={() => setUpdateLogOpen(true)}
           onFeedback={handleOpenFeedback}
-          onOpenWeChat={() => _ms({ weChatOpen: true })}
         />
       )}
       {/* 弹框渲染层 - 独立组件，订阅 useModalStore，不触发 page.jsx 重渲染 */}
