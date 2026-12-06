@@ -5078,9 +5078,30 @@ html::-webkit-scrollbar-thumb:active,
 }
 
 .market-section-title {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   color: var(--foreground);
+}
+
+/* 市场基金涨跌：整块一张白卡（基估宝 .market-section glass p-5 rounded-2xl） */
+.breadth-card {
+  gap: 10px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.06);
+}
+
+.breadth-card .market-section-header {
+  margin-left: 0;
+}
+
+.breadth-card .market-fund-distribution {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 .market-section-more {

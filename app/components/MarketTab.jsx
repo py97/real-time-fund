@@ -376,6 +376,9 @@ export default function MarketTab({ onAddFund, getFundCardProps, isActive }) {
   // 1:1 对齐 jigubao V3.5.4：原版行情页未登录也完整展示（情绪分布/热门板块/PRO 区块），
   // 因此这里不再用登录门禁拦截。保留门禁 UI 代码，置 false 即可恢复。
   const showLoginGate = false;
+  // 基估宝行情页只有「指数 / 市场基金涨跌 / 热门板块 / 板块资金流」四块，没有榜单表格，
+  // 这里默认隐藏，保留代码便于以后单独做「榜单」页面。
+  const showMarketRanking = false;
 
   return (
     <div className="market-tab-container flex flex-col min-h-[60vh]">
@@ -436,7 +439,7 @@ export default function MarketTab({ onAddFund, getFundCardProps, isActive }) {
       ) : (
         <>
           {/* 市场基金涨跌（对齐基估宝 .market-fund-distribution：数字贴柱顶，柱高∝数量） */}
-          <div className="market-section" style={{ marginBottom: 12 }}>
+          <div className="market-section breadth-card" style={{ marginBottom: 12 }}>
             <div className="market-section-header market-fund-distribution-header">
               <h2 className="market-section-title whitespace-nowrap flex-shrink-0">市场基金涨跌</h2>
               <span className="market-fund-distribution-emotion" data-tone={emotion.tone || undefined}>
@@ -683,81 +686,82 @@ export default function MarketTab({ onAddFund, getFundCardProps, isActive }) {
             />
           )}
 
-          {/* 榜单栏 */}
-          <div className="market-ranking-section glass" id="market-ranking-section">
-            <div className="market-ranking-tabs" style={{ padding: '8px 12px' }}>
-              <div className="tabs-container">
-                <div className="tabs-scroll-area">
-                  <div className="tabs">
-                    <AnimatePresence mode="popLayout">
-                      <motion.button
-                        layout
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.8 }}
-                        key="increase"
-                        className={cn('tab', activeTab === 'increase' && 'active')}
-                        onClick={() => {
-                          setActiveTab('increase');
-                          setPageIndex(1);
-                        }}
-                        transition={{ type: 'spring', stiffness: 500, damping: 30, mass: 1 }}
-                      >
-                        估值涨幅
-                      </motion.button>
-                      <motion.button
-                        layout
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.8 }}
-                        key="decrease"
-                        className={cn('tab', activeTab === 'decrease' && 'active')}
-                        onClick={() => {
-                          setActiveTab('decrease');
-                          setPageIndex(1);
-                        }}
-                        transition={{ type: 'spring', stiffness: 500, damping: 30, mass: 1 }}
-                      >
-                        估值跌幅
-                      </motion.button>
-                      <motion.button
-                        layout
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.8 }}
-                        key="hot"
-                        className={cn('tab', activeTab === 'hot' && 'active')}
-                        onClick={() => {
-                          setActiveTab('hot');
-                          setPageIndex(1);
-                        }}
-                        transition={{ type: 'spring', stiffness: 500, damping: 30, mass: 1 }}
-                      >
-                        成交热度
-                      </motion.button>
-                      <motion.button
-                        layout
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0, scale: 0.8 }}
-                        key="actual"
-                        className={cn('tab', activeTab === 'actual' && 'active')}
-                        onClick={() => {
-                          setActiveTab('actual');
-                          setPageIndex(1);
-                        }}
-                        transition={{ type: 'spring', stiffness: 500, damping: 30, mass: 1 }}
-                      >
-                        实际涨幅
-                      </motion.button>
-                    </AnimatePresence>
+          {/* 榜单栏（基估宝行情页无此模块，默认关闭） */}
+          {showMarketRanking && (
+            <div className="market-ranking-section glass" id="market-ranking-section">
+              <div className="market-ranking-tabs" style={{ padding: '8px 12px' }}>
+                <div className="tabs-container">
+                  <div className="tabs-scroll-area">
+                    <div className="tabs">
+                      <AnimatePresence mode="popLayout">
+                        <motion.button
+                          layout
+                          initial={{ opacity: 0, scale: 0.8 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.8 }}
+                          key="increase"
+                          className={cn('tab', activeTab === 'increase' && 'active')}
+                          onClick={() => {
+                            setActiveTab('increase');
+                            setPageIndex(1);
+                          }}
+                          transition={{ type: 'spring', stiffness: 500, damping: 30, mass: 1 }}
+                        >
+                          估值涨幅
+                        </motion.button>
+                        <motion.button
+                          layout
+                          initial={{ opacity: 0, scale: 0.8 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.8 }}
+                          key="decrease"
+                          className={cn('tab', activeTab === 'decrease' && 'active')}
+                          onClick={() => {
+                            setActiveTab('decrease');
+                            setPageIndex(1);
+                          }}
+                          transition={{ type: 'spring', stiffness: 500, damping: 30, mass: 1 }}
+                        >
+                          估值跌幅
+                        </motion.button>
+                        <motion.button
+                          layout
+                          initial={{ opacity: 0, scale: 0.8 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.8 }}
+                          key="hot"
+                          className={cn('tab', activeTab === 'hot' && 'active')}
+                          onClick={() => {
+                            setActiveTab('hot');
+                            setPageIndex(1);
+                          }}
+                          transition={{ type: 'spring', stiffness: 500, damping: 30, mass: 1 }}
+                        >
+                          成交热度
+                        </motion.button>
+                        <motion.button
+                          layout
+                          initial={{ opacity: 0, scale: 0.8 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.8 }}
+                          key="actual"
+                          className={cn('tab', activeTab === 'actual' && 'active')}
+                          onClick={() => {
+                            setActiveTab('actual');
+                            setPageIndex(1);
+                          }}
+                          transition={{ type: 'spring', stiffness: 500, damping: 30, mass: 1 }}
+                        >
+                          实际涨幅
+                        </motion.button>
+                      </AnimatePresence>
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <div className="pc-fund-table" style={{ width: '100%', overflow: 'hidden' }}>
-              <style>{`
+              <div className="pc-fund-table" style={{ width: '100%', overflow: 'hidden' }}>
+                <style>{`
                 .market-ranking-table-row {
                   display: flex !important;
                   width: 100%;
@@ -793,173 +797,174 @@ export default function MarketTab({ onAddFund, getFundCardProps, isActive }) {
                 }
               `}</style>
 
-              {rankingTable.getHeaderGroups().map((hg) => (
-                <div key={hg.id} className="table-header-row market-ranking-table-header">
-                  {hg.headers.map((header) => {
-                    const align = header.column.columnDef.meta?.align || 'text-center';
-                    const flex = header.column.columnDef.meta?.flex || 1;
-                    const isRight = align === 'text-right';
+                {rankingTable.getHeaderGroups().map((hg) => (
+                  <div key={hg.id} className="table-header-row market-ranking-table-header">
+                    {hg.headers.map((header) => {
+                      const align = header.column.columnDef.meta?.align || 'text-center';
+                      const flex = header.column.columnDef.meta?.flex || 1;
+                      const isRight = align === 'text-right';
 
-                    return (
-                      <div
-                        key={header.id}
-                        className={`table-header-cell ${align}`}
-                        style={{
-                          flex,
-                          padding: '0 8px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: isRight ? 'flex-end' : 'flex-start'
-                        }}
-                      >
+                      return (
                         <div
+                          key={header.id}
+                          className={`table-header-cell ${align}`}
                           style={{
-                            display: 'inline-flex',
+                            flex,
+                            padding: '0 8px',
+                            display: 'flex',
                             alignItems: 'center',
-                            gap: 4,
-                            fontSize: 13,
-                            fontWeight: 700,
-                            letterSpacing: '0.5px'
+                            justifyContent: isRight ? 'flex-end' : 'flex-start'
                           }}
                         >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              ))}
-
-              <div className="market-ranking-list">
-                {rankingLoading ? (
-                  Array.from({ length: 10 }).map((_, index) => (
-                    <div
-                      key={`skeleton-ranking-${index}`}
-                      className={`table-row market-ranking-table-row ${index % 2 === 1 ? 'row-even' : ''}`}
-                    >
-                      <div
-                        className="table-cell text-left"
-                        style={{ flex: 2, padding: '0 8px', display: 'flex', alignItems: 'center' }}
-                      >
-                        <div className="w-full">
-                          <div className="flex items-center gap-1.5 mb-1.5 mt-0.5">
-                            <Skeleton className="size-4 rounded-full flex-shrink-0" />
-                            <Skeleton className="h-[18px] w-28 sm:w-40" />
-                          </div>
-                          <div className="flex items-center gap-2 pl-5">
-                            <Skeleton className="h-3 w-12" />
-                            <Skeleton className="h-[14px] w-8" />
-                          </div>
-                        </div>
-                      </div>
-                      <div
-                        className="table-cell text-right"
-                        style={{
-                          flex: 1,
-                          padding: '0 8px',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          alignItems: 'flex-end',
-                          justifyContent: 'center',
-                          gap: '4px'
-                        }}
-                      >
-                        <Skeleton className="h-[18px] w-14 sm:w-16" />
-                        <Skeleton className="h-3 w-10 sm:w-12" />
-                      </div>
-                      <div
-                        className="table-cell text-right"
-                        style={{
-                          flex: 1,
-                          padding: '0 8px',
-                          display: 'flex',
-                          flexDirection: 'column',
-                          alignItems: 'flex-end',
-                          justifyContent: 'center'
-                        }}
-                      >
-                        <Skeleton className="h-[18px] w-14 sm:w-16" />
-                      </div>
-                    </div>
-                  ))
-                ) : rankingTable.getRowModel().rows.length > 0 ? (
-                  rankingTable.getRowModel().rows.map((row, index) => (
-                    <div
-                      key={row.id}
-                      className={`table-row market-ranking-table-row ${index % 2 === 1 ? 'row-even' : ''}`}
-                    >
-                      {row.getVisibleCells().map((cell) => {
-                        const align = cell.column.columnDef.meta?.align || 'text-center';
-                        const flex = cell.column.columnDef.meta?.flex || 1;
-                        const isRight = align === 'text-right';
-
-                        return (
                           <div
-                            key={cell.id}
-                            className={`table-cell ${align}`}
                             style={{
-                              flex,
-                              padding: '0 8px',
-                              display: 'flex',
+                              display: 'inline-flex',
                               alignItems: 'center',
-                              justifyContent: isRight ? 'flex-end' : 'flex-start'
+                              gap: 4,
+                              fontSize: 13,
+                              fontWeight: 700,
+                              letterSpacing: '0.5px'
                             }}
                           >
-                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                            {flexRender(header.column.columnDef.header, header.getContext())}
                           </div>
-                        );
-                      })}
-                    </div>
-                  ))
-                ) : (
-                  <div className="py-8 text-center text-sm opacity-50">暂无数据</div>
-                )}
-              </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ))}
 
-              <div className="py-5 flex justify-end border-t border-[var(--border)] pr-4">
-                <Pagination className="justify-end w-auto mx-0">
-                  <PaginationContent>
-                    {[1, 2, 3, 4, 5].map((p) => (
-                      <PaginationItem key={p}>
-                        <PaginationLink
-                          onClick={(e) => {
-                            e.preventDefault();
-                            if (pageIndex !== p) {
-                              setPageIndex(p);
-                              // 延迟一点等待数据请求开始，同时滚动到表头
-                              setTimeout(() => {
-                                const el = document.getElementById('market-ranking-section');
-                                if (el) {
-                                  // 动态获取固定导航栏的高度，如果找不到则降级使用默认值 68px
-                                  const navbar = document.querySelector('.navbar');
-                                  const navHeight = navbar ? navbar.getBoundingClientRect().height : 68;
-
-                                  // 动态获取大盘指数组件的高度
-                                  const indexAccordion = document.querySelector('.market-index-accordion-root');
-                                  const indexHeight = indexAccordion
-                                    ? indexAccordion.getBoundingClientRect().height
-                                    : 0;
-
-                                  // 精准偏移：导航栏高度 + 指数组件高度 + 16px 的视觉留白
-                                  const offset = navHeight + indexHeight + 16;
-
-                                  const y = el.getBoundingClientRect().top + window.scrollY - offset;
-                                  window.scrollTo({ top: y, behavior: 'smooth' });
-                                }
-                              }, 10);
-                            }
-                          }}
-                          isActive={pageIndex === p}
+                <div className="market-ranking-list">
+                  {rankingLoading ? (
+                    Array.from({ length: 10 }).map((_, index) => (
+                      <div
+                        key={`skeleton-ranking-${index}`}
+                        className={`table-row market-ranking-table-row ${index % 2 === 1 ? 'row-even' : ''}`}
+                      >
+                        <div
+                          className="table-cell text-left"
+                          style={{ flex: 2, padding: '0 8px', display: 'flex', alignItems: 'center' }}
                         >
-                          {p}
-                        </PaginationLink>
-                      </PaginationItem>
-                    ))}
-                  </PaginationContent>
-                </Pagination>
+                          <div className="w-full">
+                            <div className="flex items-center gap-1.5 mb-1.5 mt-0.5">
+                              <Skeleton className="size-4 rounded-full flex-shrink-0" />
+                              <Skeleton className="h-[18px] w-28 sm:w-40" />
+                            </div>
+                            <div className="flex items-center gap-2 pl-5">
+                              <Skeleton className="h-3 w-12" />
+                              <Skeleton className="h-[14px] w-8" />
+                            </div>
+                          </div>
+                        </div>
+                        <div
+                          className="table-cell text-right"
+                          style={{
+                            flex: 1,
+                            padding: '0 8px',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'flex-end',
+                            justifyContent: 'center',
+                            gap: '4px'
+                          }}
+                        >
+                          <Skeleton className="h-[18px] w-14 sm:w-16" />
+                          <Skeleton className="h-3 w-10 sm:w-12" />
+                        </div>
+                        <div
+                          className="table-cell text-right"
+                          style={{
+                            flex: 1,
+                            padding: '0 8px',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'flex-end',
+                            justifyContent: 'center'
+                          }}
+                        >
+                          <Skeleton className="h-[18px] w-14 sm:w-16" />
+                        </div>
+                      </div>
+                    ))
+                  ) : rankingTable.getRowModel().rows.length > 0 ? (
+                    rankingTable.getRowModel().rows.map((row, index) => (
+                      <div
+                        key={row.id}
+                        className={`table-row market-ranking-table-row ${index % 2 === 1 ? 'row-even' : ''}`}
+                      >
+                        {row.getVisibleCells().map((cell) => {
+                          const align = cell.column.columnDef.meta?.align || 'text-center';
+                          const flex = cell.column.columnDef.meta?.flex || 1;
+                          const isRight = align === 'text-right';
+
+                          return (
+                            <div
+                              key={cell.id}
+                              className={`table-cell ${align}`}
+                              style={{
+                                flex,
+                                padding: '0 8px',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: isRight ? 'flex-end' : 'flex-start'
+                              }}
+                            >
+                              {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ))
+                  ) : (
+                    <div className="py-8 text-center text-sm opacity-50">暂无数据</div>
+                  )}
+                </div>
+
+                <div className="py-5 flex justify-end border-t border-[var(--border)] pr-4">
+                  <Pagination className="justify-end w-auto mx-0">
+                    <PaginationContent>
+                      {[1, 2, 3, 4, 5].map((p) => (
+                        <PaginationItem key={p}>
+                          <PaginationLink
+                            onClick={(e) => {
+                              e.preventDefault();
+                              if (pageIndex !== p) {
+                                setPageIndex(p);
+                                // 延迟一点等待数据请求开始，同时滚动到表头
+                                setTimeout(() => {
+                                  const el = document.getElementById('market-ranking-section');
+                                  if (el) {
+                                    // 动态获取固定导航栏的高度，如果找不到则降级使用默认值 68px
+                                    const navbar = document.querySelector('.navbar');
+                                    const navHeight = navbar ? navbar.getBoundingClientRect().height : 68;
+
+                                    // 动态获取大盘指数组件的高度
+                                    const indexAccordion = document.querySelector('.market-index-accordion-root');
+                                    const indexHeight = indexAccordion
+                                      ? indexAccordion.getBoundingClientRect().height
+                                      : 0;
+
+                                    // 精准偏移：导航栏高度 + 指数组件高度 + 16px 的视觉留白
+                                    const offset = navHeight + indexHeight + 16;
+
+                                    const y = el.getBoundingClientRect().top + window.scrollY - offset;
+                                    window.scrollTo({ top: y, behavior: 'smooth' });
+                                  }
+                                }, 10);
+                              }
+                            }}
+                            isActive={pageIndex === p}
+                          >
+                            {p}
+                          </PaginationLink>
+                        </PaginationItem>
+                      ))}
+                    </PaginationContent>
+                  </Pagination>
+                </div>
               </div>
             </div>
-          </div>
+          )}
         </>
       )}
       {/* 基金详情弹框 */}
