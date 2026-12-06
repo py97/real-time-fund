@@ -394,53 +394,72 @@ export const fetchEastmoneyAllSectors = async () => {
   await Promise.all(
     groups.map(async ({ type, fs }) => {
       try {
-        const directUrl = `https://push2delay.eastmoney.com/api/qt/clist/get?pn=1&pz=500&po=1&np=1&fid=f3&fs=${encodeURIComponent(fs)}&fields=f12,f14,f3,f62`;
-        // 真实浏览器通常可直连东财（约 150ms）；个别网络会直接断开连接，此时再走同源代理（Vercel /api/sectors，约 2s）
-        let res = null;
-        try {
-          res = await fetch(directUrl, { signal: AbortSignal.timeout(1800) });
-        } catch {
-          res = null;
-        }
-        if (!res || !res.ok) {
-          res = null;
+        // 东财 clist 单页硬上限 100 条：pn=1&pz=500 也会被静默截断成 100。
+        // 只取首页等于只拿「按涨幅排序的前 100 名」，会造成三个真实问题：
+        //   1) 板块清单随盘中涨幅漂移，同一板块会突然出现/消失；
+        //   2) 「按资金流入」排序失真——资金流入大的板块可能不在涨幅前 100 内；
+        //   3) 资金流向默认对比的「倒数前 5」失去意义，拿不到真正跌幅最大的板块。
+        // 因此按 pz=100 翻页取全量（行业约 5 页、概念约 6 页）。
+        const PAGE_SIZE = 100;
+        const MAX_PAGES = 10;
+        let reachedEnd = false;
+
+        for (let pn = 1; pn <= MAX_PAGES && !reachedEnd; pn += 1) {
+          let list = [];
+          const directUrl = `https://push2delay.eastmoney.com/api/qt/clist/get?pn=${pn}&pz=${PAGE_SIZE}&po=1&np=1&fid=f3&fs=${encodeURIComponent(fs)}&fields=f12,f14,f3,f62`;
+          // 真实浏览器通常可直连东财（约 150ms）；个别网络会直接断开连接，此时再走同源代理（Vercel /api/sectors，约 2s）
           try {
-            res = await fetch(`/api/sectors?fs=${encodeURIComponent(fs)}`);
+            const res = await fetch(directUrl, { signal: AbortSignal.timeout(1800) });
+            if (res && res.ok) {
+              const json = await res.json();
+              const diff = json?.data?.diff;
+              list = isArray(diff) ? diff : isObject(diff) ? Object.values(diff) : [];
+            }
           } catch {
-            res = null;
+            list = [];
           }
-        }
-        if (!res || !res.ok) return;
+          if (!list.length) {
+            try {
+              const res = await fetch(`/api/sectors?fs=${encodeURIComponent(fs)}&pn=${pn}&pz=${PAGE_SIZE}`);
+              if (res && res.ok) {
+                const json = await res.json();
+                const diff = json?.data?.diff;
+                list = isArray(diff) ? diff : isObject(diff) ? Object.values(diff) : [];
+              }
+            } catch {
+              list = [];
+            }
+          }
+          if (!list.length) break;
 
-        const json = await res.json();
-        const diff = json?.data?.diff;
-        const list = isArray(diff) ? diff : isObject(diff) ? Object.values(diff) : [];
+          for (const item of list) {
+            const code = item?.f12 != null ? String(item.f12).trim() : '';
+            const rawName = item?.f14 != null ? String(item.f14).trim() : '';
+            // 东财行业板块含「白酒Ⅱ / 白酒Ⅲ」这类同名分级，去掉罗马数字后缀并按名称去重（对齐基估宝的干净列表）
+            const name = rawName.replace(/(Ⅰ|Ⅱ|Ⅲ|Ⅳ|Ⅴ)+$/u, '').trim();
+            if (!code || !name) continue;
+            const dedupeKey = `${type}:${name}`;
+            if (seenSectorNames.has(dedupeKey)) continue;
+            seenSectorNames.add(dedupeKey);
 
-        for (const item of list) {
-          const code = item?.f12 != null ? String(item.f12).trim() : '';
-          const rawName = item?.f14 != null ? String(item.f14).trim() : '';
-          // 东财行业板块含「白酒Ⅱ / 白酒Ⅲ」这类同名分级，去掉罗马数字后缀并按名称去重（对齐基估宝的干净列表）
-          const name = rawName.replace(/(Ⅰ|Ⅱ|Ⅲ|Ⅳ|Ⅴ)+$/u, '').trim();
-          if (!code || !name) continue;
-          const dedupeKey = `${type}:${name}`;
-          if (seenSectorNames.has(dedupeKey)) continue;
-          seenSectorNames.add(dedupeKey);
+            const pctRaw = item.f3;
+            const changePct = pctRaw != null && Number.isFinite(Number(pctRaw)) ? Number(pctRaw) / 100 : null;
 
-          const pctRaw = item.f3;
-          const changePct = pctRaw != null && Number.isFinite(Number(pctRaw)) ? Number(pctRaw) / 100 : null;
+            const flowRaw = item.f62;
+            const netInflow = flowRaw != null && Number.isFinite(Number(flowRaw)) ? Number(flowRaw) : null;
 
-          const flowRaw = item.f62;
-          const netInflow = flowRaw != null && Number.isFinite(Number(flowRaw)) ? Number(flowRaw) : null;
+            rows.push({
+              id: code,
+              sector_id: code,
+              sector_name: name,
+              sector_type: type,
+              change_pct: changePct,
+              net_inflow: netInflow,
+              update_frequency: 'realtime'
+            });
+          }
 
-          rows.push({
-            id: code,
-            sector_id: code,
-            sector_name: name,
-            sector_type: type,
-            change_pct: changePct,
-            net_inflow: netInflow,
-            update_frequency: 'realtime'
-          });
+          if (list.length < PAGE_SIZE) reachedEnd = true;
         }
       } catch (e) {
         console.error('Fetch all sectors error:', e);

@@ -1,11 +1,13 @@
 /* =====================================================================
  * AI 对话（持仓 AI 助手）
- * 默认使用使用者自己填的 OpenAI 兼容接口，界面为右侧停靠面板 / 手机全屏
+ * 结构对齐基估宝：头部（标题 + Beta + 模型徽标）→ 持仓分组 → 历史/新建 →
+ * 授权卡 / 会话 / 输入区；大模型配置独立成弹层。
  * ===================================================================== */
 .aichat-root {
   position: fixed;
   inset: 0;
-  z-index: 55;
+  /* 高于页面右下角第三方悬浮入口（问卷/反馈，z-index 100000），避免遮挡发送键 */
+  z-index: 100002;
 }
 
 .aichat-backdrop {
@@ -22,7 +24,7 @@
   display: flex;
   flex-direction: column;
   width: min(480px, 100vw);
-  padding: 14px 16px 16px;
+  padding: 0;
   background: var(--card);
   border-left: 1px solid var(--border);
   box-shadow: -12px 0 40px rgba(15, 23, 42, 0.12);
@@ -33,50 +35,91 @@
   .aichat-panel {
     width: 100vw;
     border-left: 0;
-    padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 }
 
+/* ---------- 头部 ---------- */
 .aichat-head {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  align-items: flex-start;
   gap: 12px;
   flex-shrink: 0;
+  padding: 18px 18px 10px;
 }
 
-.aichat-title {
-  display: flex;
+.aichat-mark {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.aichat-title svg {
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: linear-gradient(140deg, rgba(8, 145, 178, 0.16), rgba(8, 145, 178, 0.06));
   color: var(--primary);
 }
 
-.aichat-title strong {
+.aichat-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.aichat-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.aichat-title-row h2 {
+  margin: 0;
   font-size: 1rem;
   font-weight: 600;
+  line-height: 1.2;
 }
 
 .aichat-badge {
   height: 18px;
-  padding: 0 6px;
+  padding: 0 7px;
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
-  background: rgba(8, 145, 178, 0.12);
-  color: var(--primary);
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--muted-foreground);
   font-size: 0.625rem;
   font-weight: 600;
+  letter-spacing: 0.02em;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aichat-badge--model {
+  border-color: rgba(8, 145, 178, 0.35);
+  background: rgba(8, 145, 178, 0.1);
+  color: var(--primary);
+}
+
+.aichat-badge--model.is-empty {
+  border-color: var(--border);
+  background: transparent;
+  color: var(--muted-foreground);
+}
+
+.aichat-sub {
+  margin: 4px 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
 }
 
 .aichat-actions {
   display: flex;
   align-items: center;
   gap: 2px;
+  flex-shrink: 0;
 }
 
 .aichat-icon-btn {
@@ -98,62 +141,148 @@
   background: rgba(148, 163, 184, 0.14);
 }
 
-.aichat-sub {
-  margin: 4px 0 10px;
-  flex-shrink: 0;
+/* ---------- 持仓分组 ---------- */
+.aichat-scope {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 18px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--background);
   color: var(--muted-foreground);
   font-size: 0.75rem;
 }
 
+.aichat-scope svg {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.aichat-scope-label {
+  flex-shrink: 0;
+}
+
+.aichat-scope-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.8125rem;
+  outline: none;
+}
+
+.aichat-scope-select:focus {
+  border-color: var(--primary);
+}
+
+/* ---------- 历史 / 新建 ---------- */
+.aichat-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px 8px;
+  flex-shrink: 0;
+}
+
+.aichat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.aichat-pill:hover,
+.aichat-pill.is-active {
+  border-color: rgba(8, 145, 178, 0.45);
+  background: rgba(8, 145, 178, 0.08);
+  color: var(--primary);
+}
+
+.aichat-scope-hint {
+  margin-left: auto;
+  color: var(--muted-foreground);
+  font-size: 0.6875rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 未配置模型 ---------- */
+.aichat-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 18px 18px;
+  padding: 28px 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--background);
+  text-align: center;
+}
+
+.aichat-welcome .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: visible;
+}
+
+.aichat-welcome-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: rgba(8, 145, 178, 0.12);
+  color: var(--primary);
+}
+
+.aichat-welcome strong {
+  font-size: 0.9375rem;
+}
+
+.aichat-welcome-sub {
+  margin: 0;
+  max-width: 300px;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  line-height: 1.7;
+}
+
+/* ---------- 授权 ---------- */
 .aichat-settings,
 .aichat-consent {
   display: flex;
   flex-direction: column;
   gap: 12px;
   overflow-y: auto;
+  margin: 8px 18px 16px;
   padding: 16px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--background);
-}
-
-.aichat-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.aichat-field > span {
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-
-.aichat-field input {
-  height: 38px;
-  padding: 0 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--card);
-  color: var(--foreground);
-  outline: none;
-}
-
-.aichat-field input:focus {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.15);
-}
-
-.aichat-hint {
-  margin: 0;
-  color: var(--muted-foreground);
-  font-size: 0.6875rem;
-  line-height: 1.5;
-}
-
-.aichat-settings-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
 }
 
 .aichat-consent strong {
@@ -162,16 +291,75 @@
 
 .aichat-consent ul {
   margin: 0;
-  padding-left: 18px;
+  padding-left: 16px;
   color: var(--muted-foreground);
   font-size: 0.75rem;
-  line-height: 1.6;
+  line-height: 1.75;
 }
 
 .aichat-consent .button {
   align-self: flex-start;
 }
 
+/* ---------- 历史列表 ---------- */
+.aichat-history {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 18px 16px;
+}
+
+.aichat-history-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: auto;
+  padding: 28px 18px;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  text-align: center;
+  line-height: 1.7;
+}
+
+.aichat-history-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--background);
+}
+
+.aichat-history-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  text-align: left;
+  cursor: pointer;
+}
+
+.aichat-history-main strong {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 会话 ---------- */
 .aichat-log {
   flex: 1 1 auto;
   min-height: 0;
@@ -179,7 +367,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 4px 2px 8px;
+  padding: 4px 18px 8px;
   scrollbar-width: thin;
 }
 
@@ -247,8 +435,10 @@
   color: var(--muted-foreground);
 }
 
+/* ---------- 输入区 ---------- */
 .aichat-composer {
   flex-shrink: 0;
+  margin: 0 18px;
   padding-top: 8px;
   border-top: 1px solid var(--border);
 }
@@ -282,11 +472,111 @@
 }
 
 .aichat-foot {
-  margin: 6px 0 0;
+  margin: 8px 18px 12px;
   flex-shrink: 0;
   color: var(--muted-foreground);
   font-size: 0.6875rem;
   text-align: center;
+}
+
+/* ---------- 大模型配置弹层 ---------- */
+.aichat-cfg-mask {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.38);
+}
+
+.aichat-cfg-card {
+  width: min(420px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: 0 20px 60px rgba(15, 23, 42, 0.28);
+}
+
+.aichat-cfg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.aichat-cfg-head strong {
+  font-size: 0.9375rem;
+}
+
+.aichat-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.aichat-preset {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.aichat-preset:hover,
+.aichat-preset.is-active {
+  border-color: rgba(8, 145, 178, 0.45);
+  background: rgba(8, 145, 178, 0.08);
+  color: var(--primary);
+}
+
+.aichat-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.aichat-field > span {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.aichat-field input {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--foreground);
+  outline: none;
+}
+
+.aichat-field input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.15);
+}
+
+.aichat-hint {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+}
+
+.aichat-settings-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
 }
 
 .aichat-spin {
@@ -296,5 +586,283 @@
 @keyframes aichat-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+/* ── 图片上传 / 粘贴导入 ── */
+.aichat-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid rgba(15, 30, 60, 0.1);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--foreground, #17233d);
+  font-size: 0.75rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.aichat-tool-btn:hover {
+  background: rgba(8, 145, 178, 0.08);
+  border-color: rgba(8, 145, 178, 0.35);
+  color: var(--primary);
+}
+
+.aichat-shots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+
+.aichat-shot {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(15, 30, 60, 0.1);
+  background: #f4f6fb;
+}
+
+.aichat-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.aichat-shot-x {
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.62);
+  color: #fff;
+  cursor: pointer;
+}
+
+.aichat-import-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(8, 145, 178, 0.08);
+  border: 1px solid rgba(8, 145, 178, 0.22);
+  color: #0f3b47;
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.aichat-import-ops {
+  display: inline-flex;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.aichat-mini-btn {
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 30, 60, 0.12);
+  background: #fff;
+  font-size: 0.6875rem;
+  cursor: pointer;
+}
+
+.aichat-mini-btn.is-primary {
+  border-color: transparent;
+  background: var(--primary, #0891b2);
+  color: #fff;
+}
+
+.aichat-msg-shots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 6px;
+}
+
+.aichat-msg-shots img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid rgba(15, 30, 60, 0.1);
+}
+
+.aichat-composer-actions {
+  align-items: center;
+}
+
+/* 修正：缩略图铺满、禁用态按钮 */
+.aichat-shot {
+  position: relative;
+  width: 56px;
+  height: 56px;
+}
+
+.aichat-shot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.aichat-composer-actions .button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: saturate(0.55);
+}
+
+/* 移动端输入区收口：隐藏快捷键提示，避免发送键溢出 */
+@media (max-width: 640px) {
+  .aichat-log {
+    min-height: 0;
+  }
+
+  .aichat-composer-actions {
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .aichat-composer-actions .aichat-hint {
+    display: none;
+  }
+
+  .aichat-composer-actions .aichat-tool-btn {
+    flex: 0 0 auto;
+  }
+
+  .aichat-composer-actions .button {
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+
+  .aichat-import-bar {
+    font-size: 0.7188rem;
+  }
+}
+
+/* 移动端发送键：图标按钮 */
+@media (max-width: 640px) {
+  .aichat-composer-actions .button {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 14px;
+    justify-content: center;
+  }
+
+  .aichat-composer-actions .button .aichat-send-label {
+    display: none;
+  }
+}
+
+/* 缩略图容器必须是块级，否则 span 的宽高不生效 */
+.aichat-shot {
+  display: inline-block;
+}
+
+.aichat-msg-shots {
+  display: flex;
+}
+
+.aichat-composer-actions .button {
+  height: 36px;
+  padding: 0 14px;
+}
+
+.aichat-composer-actions .button {
+  min-width: 76px;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+@media (max-width: 640px) {
+  .aichat-composer-actions .button {
+    min-width: 44px;
+    width: 44px;
+  }
+}
+
+.aichat-composer-actions .button {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* ---------- 收起后的悬浮球 ---------- */
+.aichat-launcher {
+  position: fixed;
+  right: 24px;
+  bottom: 28px;
+  z-index: 100002;
+  width: 54px;
+  height: 54px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(140deg, #0891b2, #06b6d4);
+  color: #fff;
+  box-shadow: 0 12px 28px rgba(8, 145, 178, 0.38);
+  cursor: pointer;
+  transition:
+    transform 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.aichat-launcher:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 34px rgba(8, 145, 178, 0.45);
+}
+
+.aichat-launcher-dot {
+  position: absolute;
+  top: 11px;
+  right: 12px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fbbf24;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+}
+
+@media (max-width: 640px) {
+  .aichat-launcher {
+    right: 16px;
+    bottom: 84px;
+    width: 50px;
+    height: 50px;
+  }
+}
+
+/* 悬浮球避开右下角第三方反馈气泡 */
+.aichat-launcher {
+  bottom: 96px;
+}
+
+@media (max-width: 640px) {
+  .aichat-launcher {
+    bottom: 96px;
   }
 }

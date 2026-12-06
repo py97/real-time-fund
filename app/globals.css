@@ -4778,32 +4778,15 @@ html::-webkit-scrollbar-thumb:active,
 }
 
 /* PcSideNav */
-/* Pro 会员解锁通知（锁定态，与 jigubao.app 对齐） */
-.navbar .actions .icon-button.fund-alert-entry,
-[data-theme='light'] .navbar .actions .icon-button.fund-alert-entry {
-  width: 2.25rem;
-  min-width: 2.25rem;
-  height: 2.25rem;
-  min-height: 2.25rem;
-  flex-shrink: 0;
-  padding: 0;
-  background: transparent;
-  border: none;
-  box-shadow: none;
+/* 涨跌提醒铃铛：PC 端与相邻图标按钮一致（带边框方框），仅保留红点定位 */
+.navbar .actions .icon-button.fund-alert-entry {
   position: relative;
+  flex-shrink: 0;
+  background: #0b1220;
 }
 
-.navbar .actions .icon-button.fund-alert-entry:hover,
-.navbar .actions .icon-button.fund-alert-entry:active {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  transform: none;
-}
-
-.navbar .actions .icon-button.fund-alert-entry.is-locked {
-  opacity: 0.55;
-  cursor: default;
+[data-theme='light'] .navbar .actions .icon-button.fund-alert-entry {
+  background: #fff;
 }
 
 .pc-side-nav-container {
@@ -5877,7 +5860,9 @@ html::-webkit-scrollbar-thumb:active,
     padding: 12px 10px 14px;
   }
 
+  /* 基估宝手机端不在「市场基金涨跌」标题右侧显示情绪胶囊（宽度不够会压字），此处对齐 */
   .market-fund-distribution-emotion {
+    display: none;
     gap: 5px;
     min-height: 28px;
     padding: 4px 8px;

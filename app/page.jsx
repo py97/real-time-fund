@@ -4188,13 +4188,13 @@ export default function HomePage() {
   const containerClassName = [
     'container',
     isMobile && mainTab === 'mine' ? 'mine-mobile-root' : 'content',
-    isMobile && mainTab === 'home' ? 'content-with-mobile-tabbar' : ''
+    isMobile && (mainTab === 'home' || mainTab === 'market') ? 'content-with-mobile-tabbar' : ''
   ]
     .filter(Boolean)
     .join(' ');
 
-  /** 移动端底部 Tab 切换时保留首页 DOM，用显隐代替卸载 */
-  const mobileHomeTabVisible = mainTab === 'home' || mainTab === 'market';
+  /** 移动端底部 Tab 切换时保留首页 DOM，用显隐代替卸载；顶栏（导航/搜索/登录/提醒）在所有主 Tab 下都必须保留 */
+  const mobileHomeTabVisible = mainTab === 'home' || mainTab === 'market' || mainTab === 'us';
 
   /** PC / 移动端行、FundCard 共用：统一 name / fundName 后走单删逻辑 */
   const handleRemoveFundEntry = useCallback(
@@ -4726,8 +4726,8 @@ export default function HomePage() {
                   </TooltipContent>
                 </Tooltip>
               )}
-              {/* 涨跌提醒入口：PC 显示为普通图标按钮，手机端为透明图标（对齐基估宝手机端操作区） */}
-              <FundAlertBell />
+              {/* 涨跌提醒入口：基估宝手机端顶栏只有 搜索/AI/刷新/头像，故手机端不显示 */}
+              {!isMobile && <FundAlertBell />}
               <Tooltip>
                 <TooltipTrigger asChild>
                   <button
@@ -4750,7 +4750,7 @@ export default function HomePage() {
                 fundsLength={funds.length}
                 refreshCycleStartRef={refreshCycleStartRef}
               />
-              <ThemePicker theme={theme} onChange={setTheme} />
+              {!isMobile && <ThemePicker theme={theme} onChange={setTheme} />}
               <UserMenu
                 user={user}
                 userAvatar={userAvatar}

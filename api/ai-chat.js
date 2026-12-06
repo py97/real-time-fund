@@ -13,6 +13,29 @@ const UA =
 
 const isPrivateHost = (host) => /^(localhost|127\.|0\.0\.0\.0|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
 
+const MAX_TEXT = 12000;
+const MAX_IMAGE_CHARS = 8 * 1024 * 1024; // 单张 dataURL 上限约 6MB 原始图
+
+/** 文本或 OpenAI 多模态内容数组（text + image_url） */
+function normalizeContent(content) {
+  if (typeof content === 'string') return content.slice(0, MAX_TEXT);
+  if (!Array.isArray(content)) return '';
+  const parts = [];
+  for (const part of content) {
+    if (!part || typeof part !== 'object') continue;
+    if (part.type === 'text' && part.text) {
+      parts.push({ type: 'text', text: String(part.text).slice(0, MAX_TEXT) });
+    } else if (part.type === 'image_url' && part.image_url?.url) {
+      const url = String(part.image_url.url);
+      if (url.startsWith('data:image/') && url.length <= MAX_IMAGE_CHARS) {
+        parts.push({ type: 'image_url', image_url: { url } });
+      }
+    }
+    if (parts.length >= 6) break;
+  }
+  return parts.length ? parts : '';
+}
+
 /** 允许 https，以及本机/内网 http（自建 Ollama / LM Studio 等） */
 function normalizeBaseUrl(input) {
   let url;
@@ -48,9 +71,14 @@ export default async function handler(req, res) {
   const payload = {
     model: String(model).trim(),
     messages: messages
-      .filter((m) => m && ['system', 'user', 'assistant'].includes(m.role) && typeof m.content === 'string')
+      .filter(
+        (m) =>
+          m &&
+          ['system', 'user', 'assistant'].includes(m.role) &&
+          (typeof m.content === 'string' || Array.isArray(m.content))
+      )
       .slice(-40)
-      .map((m) => ({ role: m.role, content: m.content.slice(0, 12000) })),
+      .map((m) => ({ role: m.role, content: normalizeContent(m.content) })),
     temperature: Number.isFinite(Number(temperature)) ? Math.min(Math.max(Number(temperature), 0), 2) : 0.3,
     max_tokens: Number.isFinite(Number(maxTokens)) ? Math.min(Math.max(Number(maxTokens), 32), 8192) : 2048,
     stream: false

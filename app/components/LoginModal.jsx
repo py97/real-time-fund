@@ -2,7 +2,7 @@
 import { useIsMobile } from '@/app/hooks/useIsMobile';
 
 import Image from 'next/image';
-import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
 import { MailIcon } from './Icons';
 import githubImg from '../assets/github.svg';
@@ -18,6 +18,16 @@ export default function LoginModal({ onClose, showToast, isExplicitLoginRef, ini
   /** 登录方式：otp=邮箱验证码，password=邮箱密码 */
   const [loginMode, setLoginMode] = useState('otp');
   const [loginPassword, setLoginPassword] = useState('');
+  /** 密码明文显示开关（对齐基估宝「显示密码」） */
+  const [showPassword, setShowPassword] = useState(false);
+  /** 重发倒计时（秒），对齐基估宝「42s 后重发」 */
+  const [resendLeft, setResendLeft] = useState(0);
+
+  useEffect(() => {
+    if (resendLeft <= 0) return;
+    const timer = setInterval(() => setResendLeft((v) => (v <= 1 ? 0 : v - 1)), 1000);
+    return () => clearInterval(timer);
+  }, [resendLeft]);
 
   const switchLoginMode = (mode) => {
     if (mode === loginMode) return;
@@ -26,6 +36,8 @@ export default function LoginModal({ onClose, showToast, isExplicitLoginRef, ini
     setLoginSuccess('');
     setLoginOtp('');
     setLoginPassword('');
+    setShowPassword(false);
+    setResendLeft(0);
   };
 
   /** 邮箱 + 密码登录（Supabase signInWithPassword） */
@@ -110,6 +122,7 @@ export default function LoginModal({ onClose, showToast, isExplicitLoginRef, ini
       });
       if (error) throw error;
       setLoginSuccess('验证码已发送，请查收邮箱输入验证码完成注册/登录');
+      setResendLeft(60);
     } catch (err) {
       if (err.message?.includes('rate limit')) {
         setLoginError('请求过于频繁，请稍后再试');
@@ -127,10 +140,46 @@ export default function LoginModal({ onClose, showToast, isExplicitLoginRef, ini
     }
   };
 
+  /** 重发验证码：保留验证码输入框，仅重新发送并重置倒计时 */
+  const handleResendOtp = async () => {
+    if (resendLeft > 0 || loginLoading) return;
+    setLoginError('');
+    if (!isSupabaseConfigured) {
+      showToast('未配置 Supabase，无法登录', 'error');
+      return;
+    }
+    setLoginLoading(true);
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        email: loginEmail.trim(),
+        options: { shouldCreateUser: true }
+      });
+      if (error) throw error;
+      setLoginOtp('');
+      setResendLeft(60);
+    } catch (err) {
+      if (err.message?.includes('rate limit')) {
+        setLoginError('请求过于频繁，请稍后再试');
+      } else {
+        setLoginError(err.message || '发送验证码失败，请稍后再试');
+      }
+    } finally {
+      setLoginLoading(false);
+    }
+  };
+
+  /** 修改邮箱地址：回到邮箱输入态 */
+  const handleChangeEmail = () => {
+    setLoginSuccess('');
+    setLoginOtp('');
+    setLoginError('');
+    setResendLeft(0);
+  };
+
   const handleVerifyEmailOtp = async () => {
     setLoginError('');
-    if (!loginOtp || loginOtp.length < 4) {
-      setLoginError('请输入邮箱中的验证码');
+    if (!loginOtp || loginOtp.length < 6) {
+      setLoginError('请输入 6 位邮箱验证码');
       return;
     }
     if (!isSupabaseConfigured) {
@@ -234,9 +283,7 @@ export default function LoginModal({ onClose, showToast, isExplicitLoginRef, ini
           <div className="title" style={{ marginBottom: 16 }}>
             <MailIcon width="20" height="20" />
             <span>邮箱登录</span>
-            <span className="muted">
-              {loginMode === 'password' ? '使用邮箱与密码登录' : '使用邮箱验证码登录'}
-            </span>
+            <span className="muted">{loginMode === 'password' ? '使用邮箱与密码登录' : '使用邮箱验证码登录'}</span>
           </div>
 
           <div
@@ -282,8 +329,19 @@ export default function LoginModal({ onClose, showToast, isExplicitLoginRef, ini
           {loginMode === 'password' ? (
             <form onSubmit={handlePasswordLogin}>
               <div className="form-group" style={{ marginBottom: 16 }}>
-                <div className="muted" style={{ marginBottom: 8, fontSize: '0.8rem' }}>
-                  未注册的邮箱请改用「验证码登录」，首次登录会自动创建账号
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'baseline',
+                    gap: 8,
+                    marginBottom: 8,
+                    flexWrap: 'wrap'
+                  }}
+                >
+                  <span style={{ fontSize: '0.8rem', color: 'var(--text)', fontWeight: 600 }}>邮箱地址</span>
+                  <span className="muted" style={{ fontSize: '0.75rem' }}>
+                    未注册邮箱将自动创建
+                  </span>
                 </div>
                 <input
                   style={{ width: '100%' }}
@@ -293,18 +351,52 @@ export default function LoginModal({ onClose, showToast, isExplicitLoginRef, ini
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
                   disabled={loginLoading}
-                  autoComplete="email"
+                  autoComplete="username"
                 />
-                <input
-                  style={{ width: '100%', marginTop: 8 }}
-                  className="input"
-                  type="password"
-                  placeholder="密码"
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  disabled={loginLoading}
-                  autoComplete="current-password"
-                />
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'baseline',
+                    gap: 8,
+                    margin: '10px 0 8px',
+                    flexWrap: 'wrap'
+                  }}
+                >
+                  <span style={{ fontSize: '0.8rem', color: 'var(--text)', fontWeight: 600 }}>登录密码</span>
+                  <span className="muted" style={{ fontSize: '0.75rem' }}>
+                    需已验证码登录并设置过密码
+                  </span>
+                </div>
+                <div style={{ position: 'relative' }}>
+                  <input
+                    style={{ width: '100%' }}
+                    className="input"
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="请输入登录密码"
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    disabled={loginLoading}
+                    autoComplete="current-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    style={{
+                      position: 'absolute',
+                      right: 8,
+                      top: '50%',
+                      transform: 'translateY(-50%)',
+                      background: 'none',
+                      border: 'none',
+                      padding: '2px 6px',
+                      color: 'var(--muted)',
+                      fontSize: '0.75rem',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {showPassword ? '隐藏密码' : '显示密码'}
+                  </button>
+                </div>
               </div>
               {loginError && (
                 <div className="login-message error" style={{ marginBottom: 12 }}>
@@ -321,78 +413,140 @@ export default function LoginModal({ onClose, showToast, isExplicitLoginRef, ini
               </div>
             </form>
           ) : (
-          <form onSubmit={handleSendOtp}>
-            <div className="form-group" style={{ marginBottom: 16 }}>
-              <div className="muted" style={{ marginBottom: 8, fontSize: '0.8rem' }}>
-                请输入邮箱，我们将发送验证码到您的邮箱
-              </div>
-              <input
-                style={{ width: '100%' }}
-                className="input"
-                type="email"
-                placeholder="your@email.com"
-                value={loginEmail}
-                onChange={(e) => setLoginEmail(e.target.value)}
-                disabled={loginLoading || !!loginSuccess}
-              />
-            </div>
-
-            {loginSuccess && (
-              <div className="login-message success" style={{ marginBottom: 12 }}>
-                <span>{loginSuccess}</span>
-              </div>
-            )}
-
-            {loginSuccess && (
-              <div
-                ref={otpTouchWrapRef}
-                className="form-group"
-                style={{ marginBottom: 16, touchAction: 'manipulation' }}
-                onPointerDownCapture={isMobile ? () => focusOtpInput() : undefined}
-              >
-                <div className="muted" style={{ marginBottom: 8, fontSize: '0.8rem' }}>
-                  请输入邮箱验证码以完成注册/登录
-                </div>
-                <InputOTP
-                  maxLength={6}
-                  value={loginOtp}
-                  onChange={(value) => setLoginOtp(value)}
-                  disabled={loginLoading}
-                  autoFocus={!!isMobile}
-                  autoComplete="one-time-code"
-                  type={isMobile ? 'tel' : 'text'}
-                  enterKeyHint="done"
+            <form onSubmit={handleSendOtp}>
+              <div className="form-group" style={{ marginBottom: 16 }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'baseline',
+                    gap: 8,
+                    marginBottom: 8,
+                    flexWrap: 'wrap'
+                  }}
                 >
-                  <InputOTPGroup>
-                    <InputOTPSlot index={0} />
-                    <InputOTPSlot index={1} />
-                    <InputOTPSlot index={2} />
-                    <InputOTPSlot index={3} />
-                    <InputOTPSlot index={4} />
-                    <InputOTPSlot index={5} />
-                  </InputOTPGroup>
-                </InputOTP>
+                  <span style={{ fontSize: '0.8rem', color: 'var(--text)', fontWeight: 600 }}>邮箱地址</span>
+                  <span className="muted" style={{ fontSize: '0.75rem' }}>
+                    未注册邮箱将自动创建
+                  </span>
+                </div>
+                <input
+                  style={{ width: '100%' }}
+                  className="input"
+                  type="email"
+                  placeholder="your@email.com"
+                  autoComplete="username"
+                  value={loginEmail}
+                  onChange={(e) => setLoginEmail(e.target.value)}
+                  disabled={loginLoading || !!loginSuccess}
+                />
               </div>
-            )}
-            {loginError && (
-              <div className="login-message error" style={{ marginBottom: 12 }}>
-                <span>{loginError}</span>
+
+              {loginSuccess && (
+                <div
+                  ref={otpTouchWrapRef}
+                  className="form-group"
+                  style={{ marginBottom: 16, touchAction: 'manipulation' }}
+                  onPointerDownCapture={isMobile ? () => focusOtpInput() : undefined}
+                >
+                  <div
+                    className="muted login-otp-sent"
+                    style={{
+                      marginBottom: 8,
+                      fontSize: '0.8rem',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      flexWrap: 'wrap'
+                    }}
+                  >
+                    <span>验证码已发送至</span>
+                    <strong style={{ color: 'var(--text)' }}>{loginEmail.trim()}</strong>
+                    <button
+                      type="button"
+                      className="link-button"
+                      onClick={handleChangeEmail}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        padding: 0,
+                        color: 'var(--primary)',
+                        cursor: 'pointer',
+                        fontSize: 'inherit',
+                        textDecoration: 'underline'
+                      }}
+                    >
+                      修改
+                    </button>
+                  </div>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 8,
+                      marginBottom: 8
+                    }}
+                  >
+                    <span className="muted" style={{ fontSize: '0.8rem' }}>
+                      6 位邮箱验证码
+                    </span>
+                    <button
+                      type="button"
+                      className="link-button"
+                      onClick={handleResendOtp}
+                      disabled={resendLeft > 0 || loginLoading}
+                      style={{
+                        background: 'none',
+                        border: 'none',
+                        padding: 0,
+                        color: resendLeft > 0 ? 'var(--muted)' : 'var(--primary)',
+                        cursor: resendLeft > 0 ? 'not-allowed' : 'pointer',
+                        fontSize: '0.8rem'
+                      }}
+                    >
+                      {resendLeft > 0 ? `${resendLeft}s 后重发` : '重新发送'}
+                    </button>
+                  </div>
+                  <InputOTP
+                    maxLength={6}
+                    value={loginOtp}
+                    onChange={(value) => setLoginOtp(value)}
+                    disabled={loginLoading}
+                    autoFocus={!!isMobile}
+                    autoComplete="one-time-code"
+                    type={isMobile ? 'tel' : 'text'}
+                    enterKeyHint="done"
+                  >
+                    <InputOTPGroup>
+                      <InputOTPSlot index={0} />
+                      <InputOTPSlot index={1} />
+                      <InputOTPSlot index={2} />
+                      <InputOTPSlot index={3} />
+                      <InputOTPSlot index={4} />
+                      <InputOTPSlot index={5} />
+                    </InputOTPGroup>
+                  </InputOTP>
+                </div>
+              )}
+              {loginError && (
+                <div className="login-message error" style={{ marginBottom: 12 }}>
+                  <span>{loginError}</span>
+                </div>
+              )}
+              <div className="row" style={{ justifyContent: 'flex-end', gap: 12 }}>
+                <button type="button" className="button secondary" onClick={onClose}>
+                  取消
+                </button>
+                <button
+                  className="button"
+                  type={loginSuccess ? 'button' : 'submit'}
+                  onClick={loginSuccess ? handleVerifyEmailOtp : undefined}
+                  disabled={loginLoading || (loginSuccess && (!loginOtp || loginOtp.length < 6))}
+                >
+                  {loginLoading ? '处理中...' : loginSuccess ? '验证并登录' : '发送邮箱验证码'}
+                </button>
               </div>
-            )}
-            <div className="row" style={{ justifyContent: 'flex-end', gap: 12 }}>
-              <button type="button" className="button secondary" onClick={onClose}>
-                取消
-              </button>
-              <button
-                className="button"
-                type={loginSuccess ? 'button' : 'submit'}
-                onClick={loginSuccess ? handleVerifyEmailOtp : undefined}
-                disabled={loginLoading || (loginSuccess && !loginOtp)}
-              >
-                {loginLoading ? '处理中...' : loginSuccess ? '确认验证码' : '发送邮箱验证码'}
-              </button>
-            </div>
-          </form>
+            </form>
           )}
 
           {!loginSuccess && process.env.NEXT_PUBLIC_IS_GITHUB_LOGIN === 'true' && (

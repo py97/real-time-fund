@@ -15,14 +15,21 @@ export default async function handler(req, res) {
 
   // 注意：query 里的 "+" 会被解成空格，这里归一化后再校验
   const fs = String(req.query?.fs || 'm:90+t:2').replace(/ /g, '+');
-  const pz = String(req.query?.pz || '500');
+  // 东财 clist 单页硬上限 100 条，pz 传再大也会被截断；调用方按 pn 翻页取全量
+  const pz = String(req.query?.pz || '100');
+  const pn = String(req.query?.pn || '1');
   if (!/^m:90\+t:[23]$/.test(fs)) {
     return res.status(400).json({ error: 'invalid fs' });
+  }
+  if (!/^\d{1,3}$/.test(pn) || !/^\d{1,4}$/.test(pz)) {
+    return res.status(400).json({ error: 'invalid pn/pz' });
   }
 
   const url =
     HOST +
-    '?pn=1&pz=' +
+    '?pn=' +
+    encodeURIComponent(pn) +
+    '&pz=' +
     encodeURIComponent(pz) +
     '&po=1&np=1&fid=f3' +
     '&fs=' +

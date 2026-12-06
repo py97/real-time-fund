@@ -3,6 +3,7 @@ import { useState, useRef } from 'react';
 import { toast as sonnerToast } from 'sonner';
 import { parseFundTextWithLLM, fetchFundData, searchFunds, fetchFundsBestSources } from '../api/fund';
 import { recordValuation } from '../lib/valuationTimeseries';
+import { parseFundsFromOcrText } from '../lib/ocrFallback';
 import { useFundFuzzyMatcher } from './useFundFuzzyMatcher';
 import { useStorageStore, useUserStore, useModalStore } from '../stores';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
@@ -114,6 +115,30 @@ export function useScanImport({
 
     const allFundsData = [];
     const addedFundCodes = new Set();
+    let localFallbackUsed = false;
+
+    const pushFunds = (list) => {
+      list.forEach((fund) => {
+        const code = fund.fundCode || '';
+        const name = (fund.fundName || '').trim();
+        if (code && !addedFundCodes.has(code)) {
+          addedFundCodes.add(code);
+          allFundsData.push({
+            fundCode: code,
+            fundName: name,
+            holdAmounts: fund.holdAmounts || '',
+            holdGains: fund.holdGains || ''
+          });
+        } else if (!code && name) {
+          allFundsData.push({
+            fundCode: '',
+            fundName: name,
+            holdAmounts: fund.holdAmounts || '',
+            holdGains: fund.holdGains || ''
+          });
+        }
+      });
+    };
 
     for (let i = 0; i < texts.length; i++) {
       if (abortScanRef.current) break;
@@ -139,27 +164,19 @@ export function useScanImport({
       }
 
       if (isArray(fundsRes) && fundsRes.length > 0) {
-        fundsRes.forEach((fund) => {
-          const code = fund.fundCode || '';
-          const name = (fund.fundName || '').trim();
-          if (code && !addedFundCodes.has(code)) {
-            addedFundCodes.add(code);
-            allFundsData.push({
-              fundCode: code,
-              fundName: name,
-              holdAmounts: fund.holdAmounts || '',
-              holdGains: fund.holdGains || ''
-            });
-          } else if (!code && name) {
-            allFundsData.push({
-              fundCode: '',
-              fundName: name,
-              holdAmounts: fund.holdAmounts || '',
-              holdGains: fund.holdGains || ''
-            });
-          }
-        });
+        pushFunds(fundsRes);
+      } else {
+        // 云端解析不可用（如边缘函数 503）时的本地兜底，保证识别结果能用
+        const local = parseFundsFromOcrText(text);
+        if (local.length > 0) {
+          localFallbackUsed = true;
+          pushFunds(local);
+        }
       }
+    }
+
+    if (localFallbackUsed) {
+      showToast?.('云端解析暂不可用，已用本地规则识别，请在确认页核对名称与金额', 'info');
     }
 
     if (abortScanRef.current) return;

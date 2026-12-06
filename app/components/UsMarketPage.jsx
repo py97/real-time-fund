@@ -1,11 +1,14 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, ChevronUp, CirclePlus } from 'lucide-react';
+import { ChevronDown, ChevronUp, CirclePlus, Globe, Moon, Sun, Sunrise } from 'lucide-react';
 import { toast } from 'sonner';
 import { fetchFundDataFallback, fetchFundValuationBySource } from '../api/fund';
-import { useStorageStore } from '../stores';
+import { useModalStore, useStorageStore } from '../stores';
+import { isNil } from 'lodash';
 import { cn } from '@/lib/utils';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import FundCard from './FundCard';
 
 /**
  * 美股页（按 jigubao.app 实测结构 1:1 复刻）
@@ -19,10 +22,10 @@ import { cn } from '@/lib/utils';
  *                              涨幅为 80×34 圆角 6 的淡色徽标（15/700）
  */
 const US_SEGMENTS = [
-  { key: 'after', label: '美股盘后', start: 5 * 60 + 1, end: 9 * 60, range: '05:01–09:00' },
-  { key: 'asia', label: '亚太股市', start: 9 * 60, end: 17 * 60, range: '09:00–17:00' },
-  { key: 'pre', label: '美股盘前', start: 17 * 60, end: 22 * 60 + 30, range: '17:00–22:30' },
-  { key: 'open', label: '美股盘中', start: 22 * 60 + 30, end: 24 * 60, range: '22:30–05:00' }
+  { key: 'after', label: '美股盘后', start: 5 * 60 + 1, end: 9 * 60, range: '05:01–09:00', Icon: Moon },
+  { key: 'asia', label: '亚太股市', start: 9 * 60, end: 17 * 60, range: '09:00–17:00', Icon: Globe },
+  { key: 'pre', label: '美股盘前', start: 17 * 60, end: 22 * 60 + 30, range: '17:00–22:30', Icon: Sunrise },
+  { key: 'open', label: '美股盘中', start: 22 * 60 + 30, end: 24 * 60, range: '22:30–05:00', Icon: Sun }
 ];
 
 const SEGMENT_TIMES = ['05:01', '09:00', '17:00', '22:30', '05:00'];
@@ -152,6 +155,24 @@ export default function UsMarketPage() {
   const [futures, setFutures] = useState(null);
   const [quotas, setQuotas] = useState({});
   const [valuations, setValuations] = useState({});
+  const [valuationsAt, setValuationsAt] = useState(null);
+  // 行内「查看详情」打开的基金抽屉（对齐基估宝行内操作）
+  const [detailFund, setDetailFund] = useState(null);
+  // 抽屉内的 FundCard 可能再打开持仓/交易等子弹框，此时禁止点外层关闭（同 MarketTab 约定）
+  const isAnySubModalOpen = useModalStore(
+    (s) =>
+      s.dataSourceModal.open ||
+      s.tradeModal.open ||
+      s.holdingModal.open ||
+      s.dcaModal.open ||
+      s.dividendMethodModal.open ||
+      s.convertModal.open ||
+      s.fundTagsEdit.open ||
+      s.historyModal.open ||
+      s.actionModal.open ||
+      s.selectHoldingGroupModal.open ||
+      s.addHistoryModal.open
+  );
   const [loading, setLoading] = useState(true);
   const [sortKey, setSortKey] = useState('pct');
   const [sortAsc, setSortAsc] = useState(false);
@@ -210,6 +231,8 @@ export default function UsMarketPage() {
       );
       if (!alive) return;
       setValuations(Object.fromEntries(entries));
+      // 记录本轮估算完成时间：QDII 走持仓估算路径时无 gztime，用它给「更新于」兜底
+      setValuationsAt(new Date());
       setLoading(false);
     };
     load();
@@ -270,9 +293,12 @@ export default function UsMarketPage() {
       return {
         key: f.code,
         code: f.code,
-        name: v?.name || f.name,
+        // 展示名以本站 curated 简称为准：估值接口的 SHORTNAME 是全称（如「华宝海外新能源汽车股票发起式(QDII)C」），
+        // 会把简称盖掉，导致与基估宝的行内名称口径不一致
+        name: f.name || v?.name,
         pct: Number.isFinite(pct) ? pct : null,
-        quotaText: q?.text || '--',
+        // 与基估宝口径一致：暂停申购显示「暂停」
+        quotaText: q?.text === '暂停申购' ? '暂停' : q?.text || '--',
         quota: Number(q?.maxsg) > 0 && Number(q?.maxsg) < 1e9 ? Number(q.maxsg) : null
       };
     });
@@ -292,8 +318,10 @@ export default function UsMarketPage() {
       .map((v) => v?.gztime)
       .filter(Boolean)
       .sort();
-    return times.length ? times[times.length - 1] : null;
-  }, [valuations]);
+    if (times.length) return times[times.length - 1];
+    // QDII 无估值时间（天天基金 GSZZL/GZTIME 均空，走持仓估算兜底），用估算完成时间顶上
+    return valuationsAt;
+  }, [valuations, valuationsAt]);
 
   const industryView = useMemo(() => {
     const list = [...industryRows].sort((a, b) => {
@@ -314,6 +342,16 @@ export default function UsMarketPage() {
     else {
       setSortKey(key);
       setSortAsc(false);
+    }
+  };
+
+  const openFundDetail = async (code, name) => {
+    setDetailFund({ code, name });
+    try {
+      const data = await fetchFundDataFallback(code);
+      setDetailFund({ code, name, fallbackFund: { ...(data || {}), code, name: data?.name || name } });
+    } catch {
+      // 取数失败也保留抽屉，FundCard 内部会自行重试
     }
   };
 
@@ -414,8 +452,11 @@ export default function UsMarketPage() {
         .us-stock-overview-item {
           display: flex;
           flex-direction: column;
+          align-items: center;
+          justify-content: center;
           gap: 8px;
           padding: 18px 16px;
+          text-align: center;
         }
         .us-stock-overview-label {
           font-size: 15px;
@@ -473,12 +514,10 @@ export default function UsMarketPage() {
           color: var(--muted);
           white-space: nowrap;
         }
-        .us-stock-timeline-name i {
-          width: 6px;
-          height: 6px;
-          border-radius: 50%;
-          background: currentcolor;
-          opacity: 0.6;
+        .us-stock-timeline-name .us-stock-timeline-icon {
+          width: 16px;
+          height: 16px;
+          flex-shrink: 0;
         }
         .us-stock-timeline-name.is-active {
           color: var(--primary);
@@ -563,9 +602,7 @@ export default function UsMarketPage() {
           width: 20%;
         }
         .us-stock-table thead {
-          position: sticky;
-          top: 64px;
-          z-index: 2;
+          position: static;
         }
         .us-stock-table th {
           height: 40px;
@@ -593,8 +630,11 @@ export default function UsMarketPage() {
           cursor: pointer;
         }
         .us-stock-sort-arrows {
-          opacity: 0.35;
-          font-size: 9px;
+          display: inline-flex;
+          flex-direction: column;
+          line-height: 1;
+          font-size: 8px;
+          opacity: 0.3;
         }
         .us-stock-table tbody tr {
           height: 54.4px;
@@ -643,13 +683,24 @@ export default function UsMarketPage() {
           color: var(--primary);
         }
         .us-stock-fund-link {
+          display: inline-block;
+          max-width: 100%;
+          padding: 0;
+          border: 0;
+          background: transparent;
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
+          text-align: left;
+          font: inherit;
           font-size: 13px;
           font-weight: 500;
           color: var(--foreground);
           border-radius: 4px;
+          cursor: pointer;
+        }
+        .us-stock-fund-link:hover {
+          color: var(--primary);
         }
         .us-stock-fund-code {
           padding-left: 24px;
@@ -664,6 +715,25 @@ export default function UsMarketPage() {
         }
         .us-stock-table td.us-stock-change-cell {
           text-align: center;
+        }
+        .us-stock-table td.us-stock-action-cell {
+          text-align: center;
+        }
+        .us-stock-detail-button {
+          padding: 4px 10px;
+          border: 1px solid var(--border);
+          border-radius: 6px;
+          background: transparent;
+          color: var(--foreground);
+          font-size: 12px;
+          line-height: 1.5;
+          cursor: pointer;
+          transition:
+            background 0.2s ease,
+            color 0.2s ease;
+        }
+        .us-stock-detail-button:hover {
+          background: color-mix(in srgb, var(--foreground) 8%, transparent);
         }
         .us-stock-change {
           display: inline-flex;
@@ -833,8 +903,12 @@ export default function UsMarketPage() {
           .us-stock-timeline {
             padding: 6px 12px 4px;
           }
+          .us-stock-timeline-time {
+            font-size: 9px;
+          }
+          /* 手机端宽度不足以同时容纳时段名与刻度，隐藏时段名避免文字互相压字（PC 端保留） */
           .us-stock-timeline-name {
-            font-size: 11px;
+            display: none;
           }
           .us-stock-panel-meta {
             height: 20px;
@@ -869,6 +943,10 @@ export default function UsMarketPage() {
           }
           .us-stock-table td.us-stock-limit {
             font-size: 11px;
+          }
+          .us-stock-detail-button {
+            padding: 3px 8px;
+            font-size: 10px;
           }
           .us-stock-change {
             width: 64px;
@@ -941,7 +1019,8 @@ export default function UsMarketPage() {
               <section className="glass us-stock-overview" aria-label="美股市场概览">
                 {FUTURES_META.map((item) => {
                   const raw = futures?.[item.key];
-                  const pct = Number(raw?.changePercent ?? raw);
+                  // 缺数据（nil）必须落到 --，不能被 Number(null)=0 变成假 +0.00%
+                  const pct = isNil(raw) ? NaN : Number(raw?.pct ?? raw);
                   const tone = toneOf(pct);
                   return (
                     <div key={item.key} className="us-stock-overview-item">
@@ -979,7 +1058,7 @@ export default function UsMarketPage() {
                         className={cn('us-stock-timeline-name', segment === s.key && 'is-active')}
                         style={{ left: `${i * 25 + 12.5}%` }}
                       >
-                        <i aria-hidden="true" />
+                        <s.Icon size={24} className="us-stock-timeline-icon" aria-hidden="true" />
                         {s.label}
                       </span>
                     ))}
@@ -1027,7 +1106,10 @@ export default function UsMarketPage() {
                                 <ChevronDown size={12} aria-hidden="true" />
                               )
                             ) : (
-                              <span className="us-stock-sort-arrows">▲▼</span>
+                              <span className="us-stock-sort-arrows" aria-hidden="true">
+                                <span>▲</span>
+                                <span>▼</span>
+                              </span>
                             )}
                           </button>
                         </th>
@@ -1041,7 +1123,10 @@ export default function UsMarketPage() {
                                 <ChevronDown size={12} aria-hidden="true" />
                               )
                             ) : (
-                              <span className="us-stock-sort-arrows">▲▼</span>
+                              <span className="us-stock-sort-arrows" aria-hidden="true">
+                                <span>▲</span>
+                                <span>▼</span>
+                              </span>
                             )}
                           </button>
                         </th>
@@ -1064,9 +1149,15 @@ export default function UsMarketPage() {
                                   >
                                     <CirclePlus size={16} aria-hidden="true" />
                                   </button>
-                                  <span className="us-stock-fund-link" title={r.name}>
+                                  <button
+                                    type="button"
+                                    className="us-stock-fund-link"
+                                    aria-label={`查看${r.name}基金详情`}
+                                    title={`查看${r.name}基金详情`}
+                                    onClick={() => openFundDetail(r.code, r.name)}
+                                  >
                                     {r.name}
-                                  </span>
+                                  </button>
                                 </div>
                                 <span className="us-stock-fund-code">#{r.code}</span>
                               </div>
@@ -1152,6 +1243,33 @@ export default function UsMarketPage() {
           )}
         </div>
       </div>
+
+      {detailFund ? (
+        <Dialog
+          open
+          onOpenChange={(open) => {
+            if (!open) setDetailFund(null);
+          }}
+        >
+          <DialogContent
+            className="sm:max-w-2xl max-h-[88vh] flex flex-col p-0 overflow-hidden"
+            onPointerDownOutside={(e) => {
+              if (isAnySubModalOpen) e.preventDefault();
+            }}
+          >
+            <DialogHeader className="flex-shrink-0 flex flex-row items-center justify-between gap-2 space-0 px-6 pb-4 pt-6 text-left border-b border-[var(--border)]">
+              <DialogTitle className="text-base font-semibold text-[var(--text)]">基金详情</DialogTitle>
+            </DialogHeader>
+            <div className="flex-1 min-h-0 overflow-y-auto px-6 py-4 scrollbar-y-styled">
+              <FundCard
+                fundCode={detailFund.code}
+                fallbackFund={detailFund.fallbackFund || { code: detailFund.code, name: detailFund.name }}
+                layoutMode="drawer"
+              />
+            </div>
+          </DialogContent>
+        </Dialog>
+      ) : null}
     </div>
   );
 }
