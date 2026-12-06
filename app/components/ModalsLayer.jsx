@@ -946,6 +946,7 @@ function ModalsLayerContent({ callbacksRef }) {
             dynamicStyleMobile={cb.current.dynamicStyleMobile}
             showGroupDropdownPc={cb.current.showGroupDropdownPc}
             showGroupDropdownMobile={cb.current.showGroupDropdownMobile}
+            user={cb.current.user}
           />
         )}
       </AnimatePresence>

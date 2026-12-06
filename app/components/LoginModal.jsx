@@ -448,34 +448,16 @@ export default function LoginModal({ onClose, showToast, isExplicitLoginRef, ini
                   style={{ marginBottom: 16, touchAction: 'manipulation' }}
                   onPointerDownCapture={isMobile ? () => focusOtpInput() : undefined}
                 >
-                  <div
-                    className="muted login-otp-sent"
-                    style={{
-                      marginBottom: 8,
-                      fontSize: '0.8rem',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      flexWrap: 'wrap'
-                    }}
-                  >
-                    <span>验证码已发送至</span>
-                    <strong style={{ color: 'var(--text)' }}>{loginEmail.trim()}</strong>
-                    <button
-                      type="button"
-                      className="link-button"
-                      onClick={handleChangeEmail}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        padding: 0,
-                        color: 'var(--primary)',
-                        cursor: 'pointer',
-                        fontSize: 'inherit',
-                        textDecoration: 'underline'
-                      }}
-                    >
-                      修改
+                  <div className="login-otp-sent-card">
+                    <span className="login-otp-check" aria-hidden="true">
+                      ✓
+                    </span>
+                    <div className="login-otp-sent-main">
+                      <span>验证码已发送至</span>
+                      <strong>{loginEmail.trim()}</strong>
+                    </div>
+                    <button type="button" className="login-otp-change" onClick={handleChangeEmail}>
+                      ✎ 修改
                     </button>
                   </div>
                   <div
@@ -487,9 +469,7 @@ export default function LoginModal({ onClose, showToast, isExplicitLoginRef, ini
                       marginBottom: 8
                     }}
                   >
-                    <span className="muted" style={{ fontSize: '0.8rem' }}>
-                      6 位邮箱验证码
-                    </span>
+                    <span style={{ fontSize: '0.8125rem', fontWeight: 600, color: 'var(--text)' }}>6 位邮箱验证码</span>
                     <button
                       type="button"
                       className="link-button"
@@ -501,13 +481,14 @@ export default function LoginModal({ onClose, showToast, isExplicitLoginRef, ini
                         padding: 0,
                         color: resendLeft > 0 ? 'var(--muted)' : 'var(--primary)',
                         cursor: resendLeft > 0 ? 'not-allowed' : 'pointer',
-                        fontSize: '0.8rem'
+                        fontSize: '0.75rem'
                       }}
                     >
                       {resendLeft > 0 ? `${resendLeft}s 后重发` : '重新发送'}
                     </button>
                   </div>
                   <InputOTP
+                    className="login-otp"
                     maxLength={6}
                     value={loginOtp}
                     onChange={(value) => setLoginOtp(value)}
@@ -517,13 +498,14 @@ export default function LoginModal({ onClose, showToast, isExplicitLoginRef, ini
                     type={isMobile ? 'tel' : 'text'}
                     enterKeyHint="done"
                   >
-                    <InputOTPGroup>
-                      <InputOTPSlot index={0} />
-                      <InputOTPSlot index={1} />
-                      <InputOTPSlot index={2} />
-                      <InputOTPSlot index={3} />
-                      <InputOTPSlot index={4} />
-                      <InputOTPSlot index={5} />
+                    <InputOTPGroup className="login-otp-group w-full justify-between gap-2">
+                      {[0, 1, 2, 3, 4, 5].map((index) => (
+                        <InputOTPSlot
+                          key={index}
+                          index={index}
+                          className="login-otp-slot shrink-0 h-12 w-12 sm:!h-14 sm:!w-14 !rounded-xl !border !border-slate-200 !bg-white !shadow-none text-xl"
+                        />
+                      ))}
                     </InputOTPGroup>
                   </InputOTP>
                 </div>

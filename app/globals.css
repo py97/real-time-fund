@@ -7608,3 +7608,379 @@ html::-webkit-scrollbar-thumb:active,
     translate: 0 0 !important;
   }
 }
+
+/* ---------- 登录验证码：对齐基估宝（已发送状态卡 + 大号分格） ---------- */
+.login-modal {
+  max-width: 420px !important;
+}
+
+.login-otp-sent-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  border: 1px solid #ccfbf1;
+  border-radius: 12px;
+  background: #f0fdfa;
+}
+
+.login-otp-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #ccfbf1;
+  color: #0f766e;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.login-otp-sent-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+  color: #64748b;
+  font-size: 0.6875rem;
+  line-height: 1.35;
+}
+
+.login-otp-sent-main strong {
+  overflow: hidden;
+  color: #0f172a;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.login-otp-change {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border: 1px solid #5eead4;
+  border-radius: 999px;
+  background: #fff;
+  color: #0f766e;
+  font-size: 0.6875rem;
+  cursor: pointer;
+}
+
+.login-otp-change:hover {
+  background: #ecfdf5;
+}
+
+.login-otp [data-slot='input-otp-group'] {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.login-otp [data-slot='input-otp-slot'] {
+  width: 56px !important;
+  max-width: 56px !important;
+  height: 56px !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  color: var(--text);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.login-otp [data-slot='input-otp-slot'][data-active='true'] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+@media (max-width: 640px) {
+  .login-modal {
+    max-width: calc(100vw - 24px) !important;
+  }
+
+  .login-otp [data-slot='input-otp-slot'] {
+    width: 100% !important;
+    max-width: 52px !important;
+    height: 52px !important;
+  }
+}
+
+/* ---------- 账号安全 / 设置登录密码 ---------- */
+.acct-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10020;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(15, 23, 42, 0.32);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.acct-overlay--top {
+  z-index: 10030;
+}
+
+.acct-sheet {
+  width: 420px;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgba(15, 23, 42, 0.22);
+}
+
+.acct-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.acct-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #0f172a;
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.acct-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #334155;
+  cursor: pointer;
+}
+
+.acct-close:hover {
+  background: #f1f5f9;
+}
+
+.acct-body {
+  padding: 20px;
+}
+
+.acct-group {
+  overflow: hidden;
+  border-radius: 14px;
+  background: #f1f5f9;
+}
+
+.acct-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 0;
+  background: transparent;
+  color: #0f172a;
+  font-size: 0.9375rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.acct-row + .acct-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.9);
+}
+
+.acct-row:hover {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.acct-row--static {
+  cursor: default;
+}
+
+.acct-chevron {
+  color: #94a3b8;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.acct-value {
+  overflow: hidden;
+  color: #64748b;
+  font-size: 0.8125rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acct-hint {
+  margin: 0 0 14px;
+  color: #64748b;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.acct-input-wrap {
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.acct-input {
+  width: 100%;
+  height: 48px;
+  padding: 0 44px 0 14px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+  color: #0f172a;
+  font-size: 0.9375rem;
+  outline: none;
+}
+
+.acct-input::placeholder {
+  color: #94a3b8;
+}
+
+.acct-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 16%, transparent);
+}
+
+.acct-eye {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+}
+
+.acct-eye:hover {
+  background: #f8fafc;
+}
+
+.acct-msg {
+  margin-top: 6px;
+  color: #64748b;
+  font-size: 0.75rem;
+}
+
+.acct-foot {
+  display: flex;
+  gap: 12px;
+  padding: 14px 20px 20px;
+}
+
+.acct-btn {
+  flex: 1;
+  height: 46px;
+  border-radius: 12px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.acct-btn--ghost {
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #0f172a;
+}
+
+.acct-btn--primary {
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #fff;
+}
+
+.acct-btn--primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.acct-grabber {
+  display: block;
+  width: 36px;
+  height: 4px;
+  margin: 8px auto 0;
+  border-radius: 999px;
+  background: #dbe2ea;
+}
+
+@media (max-width: 640px) {
+  .acct-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .acct-sheet.is-mobile {
+    width: 100%;
+    max-width: none;
+    border-radius: 20px 20px 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+
+  .acct-sheet.is-mobile .acct-head {
+    padding-top: 12px;
+  }
+}
+
+@media (max-width: 640px) {
+  .login-modal .login-otp-slot {
+    width: 48px !important;
+    height: 48px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .acct-sheet.is-mobile {
+    max-height: 100dvh;
+    overflow-y: auto;
+  }
+
+  .acct-sheet.is-mobile .acct-body {
+    padding: 16px;
+  }
+
+  .acct-sheet.is-mobile .acct-foot {
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 640px) {
+  .acct-sheet.is-mobile .acct-foot {
+    padding-bottom: 24px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .acct-sheet.is-mobile .acct-foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    background: #fff;
+  }
+
+  .acct-sheet.is-mobile .acct-btn {
+    margin-bottom: 4px;
+  }
+}
