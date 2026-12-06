@@ -7,19 +7,34 @@ import { THEMES } from '../lib/themes';
 
 function PaletteIcon(props) {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
-      <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
-      <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
-      <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
-      <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
-      <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.555C21.965 6.012 17.461 2 12 2z" />
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
     </svg>
   );
 }
 
 function CheckIcon() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       <polyline points="20 6 9 17 4 12" />
     </svg>
   );
@@ -51,7 +66,7 @@ function ThemePicker({ theme, onChange }) {
             fontWeight: 600,
             color: 'var(--muted)',
             padding: '4px 8px 8px',
-            letterSpacing: '.02em',
+            letterSpacing: '.02em'
           }}
         >
           选择主题
@@ -79,7 +94,7 @@ function ThemePicker({ theme, onChange }) {
                   borderRadius: 8,
                   cursor: 'pointer',
                   color: active ? 'var(--text)' : 'var(--muted)',
-                  font: 'inherit',
+                  font: 'inherit'
                 }}
               >
                 {/* 双色块预览 */}
@@ -91,14 +106,21 @@ function ThemePicker({ theme, onChange }) {
                       height: 20,
                       borderRadius: 3,
                       background: t.swatch[0],
-                      border: '1px solid var(--border)',
+                      border: '1px solid var(--border)'
                     }}
                   />
                   <span style={{ display: 'block', width: 12, height: 20, borderRadius: 3, background: t.swatch[1] }} />
                 </span>
 
                 <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0, flex: 1 }}>
-                  <span style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.3, color: active ? 'var(--text)' : 'inherit' }}>
+                  <span
+                    style={{
+                      fontSize: 13,
+                      fontWeight: 600,
+                      lineHeight: 1.3,
+                      color: active ? 'var(--text)' : 'inherit'
+                    }}
+                  >
                     {t.label}
                   </span>
                   <span style={{ fontSize: 11, lineHeight: 1.35, opacity: 0.72 }}>{t.desc}</span>

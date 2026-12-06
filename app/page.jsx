@@ -8,7 +8,7 @@ import FundListView from './components/FundListView';
 import NavLayout from './components/NavLayout';
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, Terminal, Smartphone, Sparkles } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Terminal, Smartphone, Sparkles, MessageCircle, Clock } from 'lucide-react';
 
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
@@ -4676,7 +4676,34 @@ export default function HomePage() {
             </div>
             <div className={`actions ${isSearchFocused || selectedFunds.length > 0 ? 'search-focused-sibling' : ''}`}>
               <UpdateChecker onModalOpenChange={setIsUpdateModalOpen} />
-              {/* AI 图片导入已并入搜索框内的相机按钮；「访问官网」由左侧 LOGO 承担 */}
+              {/* 顶栏顺序对齐基估宝：AI / 反馈 / 命令行 / 移动端 / 提醒 / 刷新 / 更新日志 / 主题 / 头像 */}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    className="icon-button ai-entry"
+                    aria-label="持仓 AI 助手 (Beta)"
+                    onClick={() => _ms({ aiChatOpen: true })}
+                  >
+                    <Sparkles size={18} />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  <p>持仓 AI 助手 (Beta)</p>
+                </TooltipContent>
+              </Tooltip>
+              {!isMobile && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button type="button" className="icon-button" aria-label="反馈与建议" onClick={handleOpenFeedback}>
+                      <MessageCircle size={18} />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>反馈与建议</p>
+                  </TooltipContent>
+                </Tooltip>
+              )}
               {!isMobile && (
                 <>
                   <Tooltip>
@@ -4728,21 +4755,6 @@ export default function HomePage() {
               )}
               {/* 涨跌提醒入口：基估宝手机端顶栏只有 搜索/AI/刷新/头像，故手机端不显示 */}
               {!isMobile && <FundAlertBell />}
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    className="icon-button"
-                    aria-label="持仓 AI 助手 (Beta)"
-                    onClick={() => _ms({ aiChatOpen: true })}
-                  >
-                    <Sparkles size={18} />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>
-                  <p>持仓 AI 助手 (Beta)</p>
-                </TooltipContent>
-              </Tooltip>
               <RefreshButton
                 refreshMs={refreshMs}
                 manualRefresh={manualRefresh}
@@ -4750,6 +4762,23 @@ export default function HomePage() {
                 fundsLength={funds.length}
                 refreshCycleStartRef={refreshCycleStartRef}
               />
+              {!isMobile && (
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <button
+                      type="button"
+                      className="icon-button"
+                      aria-label="更新日志"
+                      onClick={() => setUpdateLogOpen(true)}
+                    >
+                      <Clock size={18} />
+                    </button>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>更新日志</p>
+                  </TooltipContent>
+                </Tooltip>
+              )}
               {!isMobile && <ThemePicker theme={theme} onChange={setTheme} />}
               <UserMenu
                 user={user}

@@ -722,6 +722,26 @@ body::before {
   box-sizing: border-box;
 }
 
+/* PC 顶栏细节对齐基估宝：搜索胶囊 320，AI 入口紫色渐变描边 */
+@media (min-width: 641px) {
+  .navbar .actions .icon-button.ai-entry {
+    border: 1px solid transparent;
+    background:
+      linear-gradient(#fff, #fff) padding-box,
+      linear-gradient(135deg, #c084fc 0%, #818cf8 45%, #f472b6 100%) border-box;
+    color: #8b5cf6;
+    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.07);
+  }
+
+  .navbar .actions .icon-button.ai-entry:hover {
+    color: #7c3aed;
+    background:
+      linear-gradient(#faf5ff, #faf5ff) padding-box,
+      linear-gradient(135deg, #a855f7 0%, #6366f1 45%, #ec4899 100%) border-box;
+    border-color: transparent;
+  }
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -740,7 +760,7 @@ body::before {
   flex: 0 1 auto;
   width: 100%;
   min-width: 260px;
-  max-width: 280px;
+  max-width: 320px;
   padding: 0;
   background: transparent;
   border: none;
