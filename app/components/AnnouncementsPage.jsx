@@ -27,7 +27,7 @@ export default function AnnouncementsPage({ isActive = false }) {
   }, []);
 
   return (
-    <div style={{ maxWidth: 860, margin: '0 auto', padding: '16px 12px 80px' }}>
+    <div style={{ maxWidth: 860, margin: '0 auto', padding: '84px 12px 80px' }}>
       <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 12px' }}>公告</h2>
 
       <div
@@ -81,8 +81,8 @@ export default function AnnouncementsPage({ isActive = false }) {
       </div>
 
       <div style={{ marginTop: 12, fontSize: 11, color: 'var(--muted)', lineHeight: 1.8 }}>
-        数据源：实时估值与重仓直连东方财富，仅供个人学习及参考使用。
-        估算数据与真实结算数据会有 1% 左右误差，非股票型基金误差较大。
+        数据源：实时估值与重仓直连东方财富，仅供个人学习及参考使用。 估算数据与真实结算数据会有 1%
+        左右误差，非股票型基金误差较大。
       </div>
     </div>
   );
