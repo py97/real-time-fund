@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Bot,
   Check,
@@ -27,8 +28,7 @@ import '../ai-chat.css';
 const CONSENT_TEXT = [
   '提问时会把你所选分组（全部分组或某个分组）的持仓摘要——基金名称、代码、估值、份额与市值——随问题一起发给你自己配置的模型接口。',
   'AI 给出的交易、定投建议仅供参考，需要你逐笔核对后再操作，本工具不会自动下单。',
-  '对话内容与历史会话只保存在本机浏览器，可在「历史会话」里随时删除，不会上传到养鸡宝的服务器。',
-  '接口地址、API Key 和模型名称只保存在你自己的账号配置里，不会随对话发往其他服务。'
+  '对话、上传的图片与历史会话只保存在本机浏览器，可随时删除；接口地址、API Key 和模型名称也只保存在本机，不会上传到养鸡宝服务器。'
 ];
 
 const MODEL_PRESETS = [
@@ -426,7 +426,9 @@ export default function AiChatDrawer() {
 
   const modelLabel = configured ? config.model : '未配置模型';
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <div className={cn('aichat-root', isMobile && 'aichat-root--mobile')}>
       <div className="aichat-backdrop" onClick={close} aria-hidden="true" />
       <aside className="aichat-panel" role="dialog" aria-label="AI 对话">
@@ -445,7 +447,7 @@ export default function AiChatDrawer() {
           <div className="aichat-actions">
             <button
               type="button"
-              className="aichat-icon-btn"
+              className="aichat-icon-btn aichat-settings-entry"
               aria-label="大模型配置"
               title="大模型配置"
               onClick={() => {
@@ -708,25 +710,28 @@ export default function AiChatDrawer() {
         )}
 
         {(!configured || !consented) && !historyOpen && (
-          <div className="aichat-composer aichat-composer--disabled">
-            <textarea
-              disabled
-              rows={2}
-              className="text-[16PX]"
-              aria-label="输入问题（需先配置大模型）"
-              placeholder={!configured ? '配置大模型后即可对话…' : '授权后即可对话…'}
-            />
-            <div className="aichat-composer-actions">
-              <button type="button" className="aichat-tool-btn" disabled aria-label="上传图片">
-                <ImagePlus size={15} aria-hidden="true" /> 图片
-              </button>
-              <span className="aichat-hint">Enter 发送 · Shift+Enter 换行</span>
-              <button type="button" className="button" aria-label="发送" disabled>
-                <Send size={14} aria-hidden="true" />
-                <span className="aichat-send-label">发送</span>
-              </button>
+          <>
+            <div className="aichat-composer aichat-composer--disabled">
+              <textarea
+                disabled
+                rows={2}
+                className="text-[16PX]"
+                aria-label="输入问题（需先配置大模型）"
+                placeholder={!configured ? '配置大模型后即可对话…' : '授权后即可对话…'}
+              />
+              <div className="aichat-composer-actions">
+                <button type="button" className="aichat-tool-btn" disabled aria-label="上传图片">
+                  <ImagePlus size={15} aria-hidden="true" /> 图片
+                </button>
+                <span className="aichat-hint">Enter 发送 · Shift+Enter 换行</span>
+                <button type="button" className="button" aria-label="发送" disabled>
+                  <Send size={14} aria-hidden="true" />
+                  <span className="aichat-send-label">发送</span>
+                </button>
+              </div>
             </div>
-          </div>
+            <p className="aichat-foot">AI 分析仅供参考，不构成投资建议 · 历史会话可在「历史会话」中删除</p>
+          </>
         )}
 
         {showSettings && (
@@ -801,6 +806,7 @@ export default function AiChatDrawer() {
           </div>
         )}
       </aside>
-    </div>
+    </div>,
+    document.body
   );
 }

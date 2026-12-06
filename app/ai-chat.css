@@ -41,7 +41,53 @@
     width: 100vw;
     border-left: 0;
     border-radius: 0;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fbfd 100%);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .aichat-head {
+    align-items: center;
+    padding: 12px 14px 8px;
+  }
+
+  .aichat-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+  }
+
+  .aichat-title-row h2 {
+    font-size: 1.0625rem;
+  }
+
+  .aichat-sub {
+    display: none;
+  }
+
+  .aichat-settings-entry {
+    display: none;
+  }
+
+  .aichat-consent {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 8px 14px 14px;
+    padding: 22px 16px 18px;
+  }
+
+  .aichat-consent strong {
+    font-size: 1.125rem;
+  }
+
+  .aichat-consent ul {
+    font-size: 0.8125rem;
+    gap: 10px;
+  }
+
+  .aichat-composer {
+    margin: 0 14px;
   }
 }
 
@@ -526,7 +572,7 @@
 /* 未配置/未授权时也显示输入区（对齐基估宝常驻 composer），整体禁用 */
 .aichat-composer--disabled {
   margin-top: auto;
-  padding-bottom: 14px;
+  padding-bottom: 0;
 }
 
 .aichat-composer--disabled textarea {
@@ -965,5 +1011,16 @@
     bottom: 96px;
   }
 }
+
+
+
+@media (max-width: 640px) {
+  .aichat-actions .aichat-settings-entry { display: none; }
+}
+
+@media (max-width: 640px) { .aichat-panel { background: #fff; } }
+
+/* 抽屉打开时隐藏移动端底栏，避免玻璃层透出 */
+body:has(.aichat-root) .mobile-bottom-nav-shell { display: none; }
 
 
