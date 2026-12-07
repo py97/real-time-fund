@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import { Gift, History } from 'lucide-react';
 import { CloseIcon } from './Icons';
 import { useUserStore } from '../stores';
 
@@ -43,6 +44,67 @@ export default function MembershipModal({ onClose, initialTab = 'status', showTo
     }
   };
 
+  // 订阅记录独立弹窗：不再套「会员中心」和三个 Tab，和基估宝入口一致
+  if (tab === 'records') {
+    return (
+      <div className="modal-overlay" role="dialog" aria-modal="true" aria-label="订阅记录" onClick={onClose}>
+        <div
+          className="glass card modal"
+          onClick={(e) => e.stopPropagation()}
+          style={{ maxWidth: 480, width: '100%', padding: 0, overflow: 'hidden' }}
+        >
+          <div className="title" style={{ padding: '20px 20px 16px', marginBottom: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <History width={18} height={18} strokeWidth={1.8} />
+              <span>订阅记录</span>
+            </div>
+            <button
+              type="button"
+              className="icon-button"
+              onClick={onClose}
+              aria-label="关闭"
+              style={{ marginLeft: 'auto' }}
+            >
+              <CloseIcon width="18" height="18" />
+            </button>
+          </div>
+          <div style={{ padding: '0 20px 24px' }}>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 8,
+                padding: '28px 18px',
+                border: '1px dashed var(--border)',
+                borderRadius: 12,
+                background: 'var(--bg)',
+                textAlign: 'center'
+              }}
+            >
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: 38,
+                  height: 38,
+                  borderRadius: 12,
+                  background: 'color-mix(in srgb, var(--primary) 9%, transparent)',
+                  color: 'var(--primary)'
+                }}
+              >
+                <Gift width={20} height={20} strokeWidth={1.7} />
+              </span>
+              <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text)' }}>暂无订阅记录</div>
+              <div style={{ fontSize: 12, color: 'var(--muted)', lineHeight: 1.6 }}>当前没有可展示的订阅或赠送记录</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="modal-overlay" role="dialog" aria-modal="true" aria-label="会员中心" onClick={onClose}>
       <div className="glass card modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 480, width: '100%' }}>
@@ -59,7 +121,17 @@ export default function MembershipModal({ onClose, initialTab = 'status', showTo
           </button>
         </div>
 
-        <div style={{ display: 'flex', gap: 6, marginBottom: 16, padding: 4, background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: 8 }}>
+        <div
+          style={{
+            display: 'flex',
+            gap: 6,
+            marginBottom: 16,
+            padding: 4,
+            background: 'var(--bg)',
+            border: '1px solid var(--border)',
+            borderRadius: 8
+          }}
+        >
           {TABS.map((t) => {
             const active = tab === t.key;
             return (

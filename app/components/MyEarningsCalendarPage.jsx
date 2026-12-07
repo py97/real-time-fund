@@ -6,7 +6,7 @@ import { motion, useReducedMotion, AnimatePresence } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import dayjs from 'dayjs';
 import 'dayjs/locale/zh-cn';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Share2 } from 'lucide-react';
 import { zhCN } from 'date-fns/locale/zh-CN';
 import { Calendar, CalendarDayButton } from '@/components/ui/calendar';
 import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -14,7 +14,7 @@ import { Drawer, DrawerClose, DrawerContent, DrawerHeader, DrawerTitle } from '@
 import { cn, formatMoney } from '@/lib/utils';
 import { supabase, isSupabaseConfigured } from '@/app/lib/supabase';
 import { calculateYtdReturnRate, mergeAllScopedDailyEarnings, mergeAllHoldings } from '@/app/lib/dailyEarnings';
-import { storageStore, useUserStore, useStorageStore } from '@/app/stores';
+import { storageStore, useUserStore, useStorageStore, useModalStore } from '@/app/stores';
 import { searchFunds } from '@/app/api/fund';
 import { CloseIcon } from './Icons';
 import FitText from './FitText';
@@ -182,6 +182,21 @@ export default function MyEarningsCalendarPage({ open, onOpenChange, series = []
   const funds = useStorageStore((state) => state.funds);
 
   const hasData = isArray(series) && series.length > 0;
+
+  const handleShare = useCallback(async () => {
+    if (!hasData) return;
+    const text = `我的收益 · 基估宝 ${window.location.href}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: '我的收益', text, url: window.location.href });
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      useModalStore.setState({ successModal: { open: true, message: '收益链接已复制' } });
+    } catch {
+      // 用户取消系统分享时不提示
+    }
+  }, [hasData]);
 
   const [selectedDate, setSelectedDate] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -1116,12 +1131,25 @@ export default function MyEarningsCalendarPage({ open, onOpenChange, series = []
           >
             <DrawerHeader className="flex-shrink-0 flex flex-row items-center justify-between gap-2 space-y-0 px-5 pb-3 pt-2 text-left">
               <DrawerTitle className="text-base font-semibold text-[var(--text)]">我的收益</DrawerTitle>
-              <DrawerClose
-                className="icon-button border-none bg-transparent p-1"
-                style={{ borderColor: 'transparent', backgroundColor: 'transparent' }}
-              >
-                <CloseIcon width="20" height="20" />
-              </DrawerClose>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  className="icon-button border-none bg-transparent p-1 disabled:cursor-not-allowed disabled:opacity-40"
+                  style={{ borderColor: 'transparent', backgroundColor: 'transparent' }}
+                  aria-label="分享"
+                  title="分享"
+                  disabled={!hasData}
+                  onClick={handleShare}
+                >
+                  <Share2 size={20} strokeWidth={1.8} />
+                </button>
+                <DrawerClose
+                  className="icon-button border-none bg-transparent p-1"
+                  style={{ borderColor: 'transparent', backgroundColor: 'transparent' }}
+                >
+                  <CloseIcon width="20" height="20" />
+                </DrawerClose>
+              </div>
             </DrawerHeader>
             {content}
           </DrawerContent>
@@ -1147,12 +1175,25 @@ export default function MyEarningsCalendarPage({ open, onOpenChange, series = []
         >
           <DialogHeader className="flex-shrink-0 flex flex-row items-center justify-between gap-2 space-y-0 px-5 pb-3 pt-4 text-left">
             <DialogTitle className="text-base font-semibold text-[var(--text)]">我的收益</DialogTitle>
-            <DialogClose
-              className="icon-button border-none bg-transparent p-1"
-              style={{ borderColor: 'transparent', backgroundColor: 'transparent' }}
-            >
-              <CloseIcon width="20" height="20" />
-            </DialogClose>
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                className="icon-button border-none bg-transparent p-1 disabled:cursor-not-allowed disabled:opacity-40"
+                style={{ borderColor: 'transparent', backgroundColor: 'transparent' }}
+                aria-label="分享"
+                title="分享"
+                disabled={!hasData}
+                onClick={handleShare}
+              >
+                <Share2 size={20} strokeWidth={1.8} />
+              </button>
+              <DialogClose
+                className="icon-button border-none bg-transparent p-1"
+                style={{ borderColor: 'transparent', backgroundColor: 'transparent' }}
+              >
+                <CloseIcon width="20" height="20" />
+              </DialogClose>
+            </div>
           </DialogHeader>
           {content}
         </DialogContent>
