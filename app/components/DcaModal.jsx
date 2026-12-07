@@ -437,11 +437,14 @@ export default function DcaModal({ fund, plan, onClose, onConfirm, onReset }) {
                   onChange={setEffectiveDate}
                   minDate={nowInTz().format('YYYY-MM-DD')}
                 />
-                <label className="muted" style={{ display: 'block', marginTop: 12, marginBottom: 8, fontSize: '14px' }}>
+                <label
+                  className="muted"
+                  style={{ display: 'block', marginTop: 12, marginBottom: 4, fontSize: '14px', lineHeight: 1.2 }}
+                >
                   首次扣款日期
                 </label>
                 <div className="dca-first-date-display">{firstDate}</div>
-                <div className="muted" style={{ marginTop: 6, fontSize: 12, lineHeight: 1.6 }}>
+                <div className="muted" style={{ marginTop: 6, fontSize: 11.5, lineHeight: 1.6 }}>
                   *
                   基于生效日期和所选周期/扣款日计算首次扣款日；编辑时保留原周期锚点。生效前及暂停期间不补扣，已有待处理交易保留。
                 </div>
