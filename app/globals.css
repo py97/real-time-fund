@@ -2756,6 +2756,195 @@ html::-webkit-scrollbar-thumb:active,
   padding: 16px;
 }
 
+/* 账户类独立弹窗：邀请好友 / 订阅记录，不再使用会员中心 Tab 外壳 */
+.account-modal {
+  padding: 0;
+  max-height: min(86vh, 760px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.account-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 14px;
+  flex-shrink: 0;
+}
+
+.account-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.account-modal-title svg {
+  color: var(--primary);
+}
+
+.account-modal-body {
+  padding: 0 20px 22px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.account-empty-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 30px 18px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  text-align: center;
+}
+
+.account-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--primary) 9%, transparent);
+  color: var(--primary);
+}
+
+.account-empty-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.account-empty-desc {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.account-invite-hero {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, #f59e0b 28%, var(--border));
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, #fbbf24 18%, transparent), transparent 62%),
+    color-mix(in srgb, #f59e0b 7%, var(--card));
+}
+
+.account-invite-hero-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  color: #d97706;
+  background: color-mix(in srgb, #f59e0b 14%, var(--card));
+  border: 1px solid color-mix(in srgb, #f59e0b 30%, transparent);
+}
+
+.account-invite-eyebrow {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.account-invite-title {
+  margin-top: 2px;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  color: var(--text);
+}
+
+.account-invite-desc {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.account-invite-label {
+  margin: 18px 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.account-invite-linkrow {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.account-invite-link {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-invite-copy {
+  flex-shrink: 0;
+  width: 112px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.account-invite-rules {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 60%, var(--card));
+}
+
+.account-invite-rules-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.account-invite-rules ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.account-invite-rules li + li {
+  margin-top: 6px;
+}
+
+[data-theme='dark'] .account-invite-hero {
+  border-color: color-mix(in srgb, #f59e0b 34%, var(--border));
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, #fbbf24 14%, transparent), transparent 62%),
+    color-mix(in srgb, #f59e0b 9%, var(--card));
+}
+
+
 .portfolio-earnings-modal {
   width: min(560px, 94vw);
   max-height: min(88vh, 720px);
