@@ -2,12 +2,31 @@
 
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
+import { ChevronDown, ChevronUp, Plus, ReceiptText, Trash2 } from 'lucide-react';
 import { CloseIcon } from './Icons';
 import ConfirmModal from './ConfirmModal';
-import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 import { formatMoney } from '@/lib/utils';
+
+const FILTERS = [
+  { key: 'all', label: '全部' },
+  { key: 'buy', label: '加仓' },
+  { key: 'sell', label: '减仓' },
+  { key: 'dca', label: '定投' },
+  { key: 'done', label: '已成交' },
+  { key: 'pending', label: '待处理' }
+];
+
+const TYPE_LABEL = { buy: '加仓', sell: '减仓' };
+
+function sortValue(item, key, currentNav) {
+  if (key === 'amount') return Number(item.amount) || 0;
+  if (key === 'change') {
+    const price = Number(item.price);
+    return price > 0 && currentNav > 0 ? (currentNav - price) / price : null;
+  }
+  return item.timestamp || (item.date ? new Date(item.date).getTime() : 0);
+}
 
 export default function TransactionHistoryModal({
   fund,
@@ -23,10 +42,13 @@ export default function TransactionHistoryModal({
 }) {
   const [deleteConfirm, setDeleteConfirm] = useState(null); // { type: 'pending' | 'history', item }
   const [mergeConfirmOpen, setMergeConfirmOpen] = useState(false);
+  const [filter, setFilter] = useState('all');
+  const [sort, setSort] = useState({ key: 'date', dir: 'desc' });
   const ignoreDialogCloseUntilRef = useRef(0);
   const prevNestedModalOpenRef = useRef(false);
 
   const effectiveNestedModalOpen = nestedModalOpen || !!deleteConfirm || mergeConfirmOpen;
+  const currentNav = Number(fund?.gsz) || Number(fund?.dwjz) || 0;
 
   useEffect(() => {
     if (effectiveNestedModalOpen) {
@@ -37,13 +59,48 @@ export default function TransactionHistoryModal({
     prevNestedModalOpenRef.current = effectiveNestedModalOpen;
   }, [effectiveNestedModalOpen]);
 
-  // Combine and sort logic if needed, but requirements say "sorted by transaction time".
-  // Pending transactions are usually "future" or "processing", so they go on top.
-  // Completed transactions are sorted by date desc.
+  const allItems = useMemo(
+    () => [
+      ...pendingTransactions.map((item) => ({ ...item, status: 'pending' })),
+      ...transactions.map((item) => ({ ...item, status: 'done' }))
+    ],
+    [transactions, pendingTransactions]
+  );
 
-  const sortedTransactions = useMemo(() => {
-    return [...transactions].sort((a, b) => b.timestamp - a.timestamp);
-  }, [transactions]);
+  const filteredItems = useMemo(() => {
+    return allItems.filter((item) => {
+      if (filter === 'done' || filter === 'pending') return item.status === filter;
+      if (filter === 'dca') return item.isDca;
+      if (filter === 'buy' || filter === 'sell') return item.type === filter;
+      return true;
+    });
+  }, [allItems, filter]);
+
+  const sortedItems = useMemo(() => {
+    const list = [...filteredItems];
+    list.sort((a, b) => {
+      const av = sortValue(a, sort.key, currentNav);
+      const bv = sortValue(b, sort.key, currentNav);
+      if (av == null && bv == null) return 0;
+      if (av == null) return 1;
+      if (bv == null) return -1;
+      return sort.dir === 'asc' ? av - bv : bv - av;
+    });
+    return list;
+  }, [filteredItems, sort, currentNav]);
+
+  const toggleSort = (key) => {
+    setSort((prev) => (prev.key === key ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: 'desc' }));
+  };
+
+  const renderSortIcon = (key) => {
+    if (sort.key !== key) return <span className="tx2-sort-idle">↕</span>;
+    return sort.dir === 'asc' ? (
+      <ChevronUp width={12} height={12} strokeWidth={2.2} />
+    ) : (
+      <ChevronDown width={12} height={12} strokeWidth={2.2} />
+    );
+  };
 
   const handleDeleteClick = (item, type) => {
     setDeleteConfirm({ type, item });
@@ -61,7 +118,6 @@ export default function TransactionHistoryModal({
   };
 
   const handleCloseClick = (event) => {
-    // 只关闭交易记录弹框，避免事件冒泡影响到其他弹框（例如 HoldingActionModal）
     event.stopPropagation();
     onClose?.();
   };
@@ -73,11 +129,13 @@ export default function TransactionHistoryModal({
     }
   };
 
+  const emptyText = filter === 'pending' ? '暂无待处理交易' : '暂无交易记录';
+
   return (
     <Dialog open onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="glass card modal tx-history-modal"
+        className="glass card modal tx2-modal"
         overlayClassName="modal-overlay"
         overlayStyle={{ zIndex: 998 }}
         onPointerDownOutside={(event) => {
@@ -87,181 +145,158 @@ export default function TransactionHistoryModal({
           if (effectiveNestedModalOpen || Date.now() < ignoreDialogCloseUntilRef.current) event.preventDefault();
         }}
         style={{
-          maxWidth: '480px',
-          width: '90vw',
-          maxHeight: '80vh',
+          maxWidth: '800px',
+          width: '92vw',
+          maxHeight: '82vh',
           display: 'flex',
           flexDirection: 'column',
-          zIndex: 999 // 保持原有层级，确保在其他弹框之上
+          zIndex: 999,
+          padding: 0,
+          overflow: 'hidden'
         }}
       >
         <DialogTitle className="sr-only">交易记录</DialogTitle>
 
-        <div className="title" style={{ marginBottom: 20, justifyContent: 'space-between', flexShrink: 0 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span style={{ fontSize: '20px' }}>📜</span>
-            <span>交易记录</span>
+        <div className="tx2-head">
+          <div className="tx2-head-left">
+            <span className="tx2-head-icon">
+              <ReceiptText width={20} height={20} strokeWidth={1.8} />
+            </span>
+            <div style={{ minWidth: 0 }}>
+              <div className="tx2-title">交易记录</div>
+              <div className="tx2-sub">
+                {fund?.name}
+                {fund?.code ? ` · ${fund.code}` : ''}
+              </div>
+            </div>
+          </div>
+          <div className="tx2-head-actions">
             {canMergeAllGroups && (
-              <button
-                type="button"
-                onClick={() => setMergeConfirmOpen(true)}
-                className="button secondary"
-                style={{
-                  height: 28,
-                  padding: '0 10px',
-                  borderRadius: 999,
-                  fontSize: 12,
-                  background: 'rgba(255,255,255,0.06)',
-                  color: 'var(--primary)'
-                }}
-              >
+              <button type="button" className="button secondary tx2-merge" onClick={() => setMergeConfirmOpen(true)}>
                 从全部分组合并
               </button>
             )}
+            <button type="button" className="button tx2-add" onClick={onAddHistory}>
+              <Plus width={15} height={15} strokeWidth={2.4} />
+              <span>添加记录</span>
+            </button>
+            <button type="button" className="icon-button tx2-close" onClick={handleCloseClick} aria-label="关闭">
+              <CloseIcon width="20" height="20" />
+            </button>
           </div>
-          <button
-            className="icon-button"
-            onClick={handleCloseClick}
-            style={{ border: 'none', background: 'transparent' }}
-          >
-            <CloseIcon width="20" height="20" />
-          </button>
         </div>
 
-        <div
-          style={{
-            marginBottom: 16,
-            flexShrink: 0,
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center'
-          }}
-        >
-          <div>
-            <div className="fund-name" style={{ fontWeight: 600, fontSize: '16px', marginBottom: 4 }}>
-              {fund?.name}
-            </div>
-            <div className="muted" style={{ fontSize: '12px' }}>
-              #{fund?.code}
-            </div>
+        <div className="tx2-filters scrollbar-none">
+          <div className="tx2-filter-group">
+            {FILTERS.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                className={`tx2-filter ${filter === item.key ? 'active' : ''}`}
+                onClick={() => setFilter(item.key)}
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
-          <button
-            className="button primary"
-            onClick={onAddHistory}
-            style={{ fontSize: '12px', padding: '4px 12px', height: 'auto', width: '80px' }}
-          >
-            添加记录
-          </button>
         </div>
 
-        <div className="scrollbar-y-styled" style={{ overflowY: 'auto', flex: 1, paddingRight: 4 }}>
-          {/* Pending Transactions */}
-          {pendingTransactions.length > 0 && (
-            <div style={{ marginBottom: 20 }}>
-              <div className="muted" style={{ fontSize: '12px', marginBottom: 8, paddingLeft: 4 }}>
-                待处理队列
-              </div>
-              {pendingTransactions.map((item) => (
-                <div key={item.id} className="tx-history-pending-item">
-                  <div className="row" style={{ justifyContent: 'space-between', marginBottom: 4 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <span
-                        style={{
-                          fontWeight: 600,
-                          fontSize: '14px',
-                          color: item.type === 'buy' ? 'var(--primary)' : 'var(--danger)'
-                        }}
-                      >
-                        {item.type === 'buy' ? '买入' : '卖出'}
-                      </span>
-                      {item.type === 'buy' && item.isDca && <span className="tx-history-dca-badge">定投</span>}
+        <div className="tx2-table-scroll">
+          <table className="tx2-table">
+            <colgroup>
+              <col style={{ width: '21%' }} />
+              <col style={{ width: '14%' }} />
+              <col style={{ width: '21%' }} />
+              <col style={{ width: '14%' }} />
+              <col style={{ width: '17%' }} />
+              <col style={{ width: '13%' }} />
+            </colgroup>
+            <thead>
+              <tr>
+                <th>
+                  <button type="button" className="tx2-th-btn" onClick={() => toggleSort('date')}>
+                    交易日期 {renderSortIcon('date')}
+                  </button>
+                </th>
+                <th>类型</th>
+                <th>
+                  <button type="button" className="tx2-th-btn" onClick={() => toggleSort('amount')}>
+                    金额 / 份额 {renderSortIcon('amount')}
+                  </button>
+                </th>
+                <th>成交净值</th>
+                <th>
+                  <button type="button" className="tx2-th-btn" onClick={() => toggleSort('change')}>
+                    交易后净值涨跌 {renderSortIcon('change')}
+                  </button>
+                </th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sortedItems.length === 0 ? (
+                <tr>
+                  <td colSpan={6}>
+                    <div className="tx2-empty">
+                      <div className="tx2-empty-title">{emptyText}</div>
+                      <div className="tx2-empty-desc">记录会在这里按交易日期排列</div>
                     </div>
-                    <span className="muted" style={{ fontSize: '12px' }}>
-                      {item.date} {item.isAfter3pm ? '(15:00后)' : ''}
-                    </span>
-                  </div>
-                  <div className="row" style={{ justifyContent: 'space-between', fontSize: '12px' }}>
-                    <span className="muted">份额/金额</span>
-                    <span>{item.share ? `${Number(item.share).toFixed(2)} 份` : `${formatMoney(item.amount)}`}</span>
-                  </div>
-                  <div className="row" style={{ justifyContent: 'space-between', fontSize: '12px', marginTop: 8 }}>
-                    <span className="tx-history-pending-status">等待净值更新...</span>
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant="destructive"
-                      className="bg-destructive text-white hover:bg-destructive/90"
-                      onClick={() => handleDeleteClick(item, 'pending')}
-                      style={{ paddingInline: 10 }}
-                    >
-                      撤销
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
+                  </td>
+                </tr>
+              ) : (
+                sortedItems.map((item) => {
+                  const isDca = item.isDca;
+                  const type = isDca ? 'dca' : item.type;
+                  const typeLabel = isDca ? '定投' : TYPE_LABEL[item.type] || item.type;
+                  const price = Number(item.price);
+                  const change = price > 0 && currentNav > 0 ? ((currentNav - price) / price) * 100 : null;
+                  return (
+                    <tr key={item.id} className={item.status === 'pending' ? 'tx2-row-pending' : undefined}>
+                      <td className="tx2-date">{item.date}</td>
+                      <td>
+                        <div className="tx2-type-wrap">
+                          <span className={`tx2-type tx2-type-${type}`}>{typeLabel}</span>
+                          {item.status === 'pending' && <span className="tx2-status-pending">待处理</span>}
+                        </div>
+                      </td>
+                      <td>
+                        <div className="tx2-money">{formatMoney(item.amount)}</div>
+                        {item.share ? <div className="tx2-share">{Number(item.share).toFixed(2)} 份</div> : null}
+                      </td>
+                      <td className="tx2-nav">{price > 0 ? price.toFixed(4) : '—'}</td>
+                      <td>
+                        {change == null ? (
+                          <span className="tx2-change-empty">—</span>
+                        ) : (
+                          <span className={`tx2-change ${change >= 0 ? 'up' : 'down'}`}>
+                            {change >= 0 ? '+' : ''}
+                            {change.toFixed(2)}%
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <button
+                          type="button"
+                          className="tx2-delete"
+                          aria-label={item.status === 'pending' ? '撤销交易' : '删除记录'}
+                          onClick={() => handleDeleteClick(item, item.status === 'pending' ? 'pending' : 'history')}
+                        >
+                          <Trash2 width={15} height={15} strokeWidth={1.8} />
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
 
-          {/* History Transactions */}
-          <div>
-            <div className="muted" style={{ fontSize: '12px', marginBottom: 8, paddingLeft: 4 }}>
-              历史记录
-            </div>
-            {sortedTransactions.length === 0 ? (
-              <div className="muted" style={{ textAlign: 'center', padding: '20px 0', fontSize: '12px' }}>
-                暂无历史交易记录
-              </div>
-            ) : (
-              sortedTransactions.map((item) => (
-                <div key={item.id} className="tx-history-record-item">
-                  <div className="row" style={{ justifyContent: 'space-between', marginBottom: 4 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <span
-                        style={{
-                          fontWeight: 600,
-                          fontSize: '14px',
-                          color: item.type === 'buy' ? 'var(--primary)' : 'var(--danger)'
-                        }}
-                      >
-                        {item.type === 'buy' ? '买入' : '卖出'}
-                      </span>
-                      {item.type === 'buy' && item.isDca && <span className="tx-history-dca-badge">定投</span>}
-                    </div>
-                    <span className="muted" style={{ fontSize: '12px' }}>
-                      {item.date}
-                    </span>
-                  </div>
-                  <div className="row" style={{ justifyContent: 'space-between', fontSize: '12px', marginBottom: 2 }}>
-                    <span className="muted">成交份额</span>
-                    <span>{Number(item.share).toFixed(2)} 份</span>
-                  </div>
-                  <div className="row" style={{ justifyContent: 'space-between', fontSize: '12px', marginBottom: 2 }}>
-                    <span className="muted">成交金额</span>
-                    <span>{formatMoney(item.amount)}</span>
-                  </div>
-                  {item.price && (
-                    <div className="row" style={{ justifyContent: 'space-between', fontSize: '12px', marginBottom: 2 }}>
-                      <span className="muted">成交净值</span>
-                      <span>{Number(item.price).toFixed(4)}</span>
-                    </div>
-                  )}
-                  <div className="row" style={{ justifyContent: 'space-between', fontSize: '12px', marginTop: 8 }}>
-                    <span className="muted"></span>
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant="destructive"
-                      className="bg-destructive text-white hover:bg-destructive/90"
-                      onClick={() => handleDeleteClick(item, 'history')}
-                      style={{ paddingInline: 10 }}
-                    >
-                      删除记录
-                    </Button>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
+        <div className="tx2-foot">
+          <span>
+            显示 {sortedItems.length} / {allItems.length} 条记录
+          </span>
+          <span>净值变化未计分红和手续费</span>
         </div>
 
         <AnimatePresence>
