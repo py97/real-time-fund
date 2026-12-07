@@ -102,7 +102,7 @@ export default function AddHistoryModal({ fund, onClose, onConfirm }) {
       >
         <DialogTitle className="sr-only">添加历史记录</DialogTitle>
 
-        <div className="title" style={{ marginBottom: 24, justifyContent: 'space-between' }}>
+        <div className="title" style={{ marginBottom: 16, justifyContent: 'space-between' }}>
           <span>添加历史记录</span>
           <button
             className="icon-button"
@@ -113,7 +113,7 @@ export default function AddHistoryModal({ fund, onClose, onConfirm }) {
           </button>
         </div>
 
-        <div style={{ marginBottom: 24 }}>
+        <div style={{ marginBottom: 14 }}>
           <div style={{ fontSize: '14px', fontWeight: 600 }}>{fund?.name}</div>
           <div className="muted" style={{ fontSize: '12px' }}>
             {fund?.code}
@@ -217,7 +217,7 @@ export default function AddHistoryModal({ fund, onClose, onConfirm }) {
           </button>
         </div>
 
-        <div className="form-group" style={{ marginBottom: 20 }}>
+        <div className="form-group" style={{ marginBottom: 16 }}>
           <label className="label">
             交易日期 <span style={{ color: 'var(--danger)' }}>*</span>
           </label>
@@ -240,7 +240,7 @@ export default function AddHistoryModal({ fund, onClose, onConfirm }) {
             display: 'flex',
             alignItems: 'center',
             gap: 12,
-            marginBottom: 28
+            marginBottom: 24
           }}
         >
           <label className="label" style={{ margin: 0, flexShrink: 0 }}>
@@ -255,7 +255,7 @@ export default function AddHistoryModal({ fund, onClose, onConfirm }) {
             placeholder="0.00"
             step="0.01"
             disabled={!netValue}
-            style={{ width: 176, maxWidth: '100%' }}
+            style={{ width: 176, flex: '0 0 176px', maxWidth: '100%' }}
           />
         </div>
 
@@ -264,7 +264,7 @@ export default function AddHistoryModal({ fund, onClose, onConfirm }) {
           style={{
             fontSize: '11px',
             lineHeight: 1.5,
-            marginBottom: 20,
+            marginBottom: 9,
             paddingTop: 12,
             borderTop: '1px solid rgba(255,255,255,0.08)'
           }}
