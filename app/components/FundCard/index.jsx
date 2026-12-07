@@ -981,6 +981,7 @@ export default function Index({
             <FundTrendChart
               key={`${f.code}-${theme}`}
               code={f.code}
+              estimate={f.gsz}
               isExpanded
               onToggleExpand={() => onToggleTrendCollapse?.(f.code)}
               // 未设置持仓金额时，不展示买入/卖出标记与标签

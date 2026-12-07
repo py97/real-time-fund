@@ -21,6 +21,7 @@ import {
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
 import FundHistoryNetValue from './FundHistoryNetValue';
+import FundBandSignal from './FundBandSignal';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, Filler);
 
@@ -61,6 +62,7 @@ function getChartThemeColors(theme) {
 
 export default function FundTrendChart({
   code,
+  estimate = null,
   isExpanded,
   onToggleExpand,
   transactions = [],
@@ -886,6 +888,8 @@ export default function FundTrendChart({
           </button>
         ))}
       </div>
+
+      {hideHeader && <FundBandSignal code={code} estimate={estimate} theme={theme} />}
 
       <FundHistoryNetValue code={code} range={range} theme={theme} />
     </div>
