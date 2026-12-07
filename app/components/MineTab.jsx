@@ -5,7 +5,6 @@ import {
   BookOpen,
   CalendarCheck,
   ChevronRight,
-  Download,
   FileText,
   History,
   Info,
@@ -28,8 +27,7 @@ const GROUPS = [
       { key: 'earnings', label: '我的收益', Icon: CalendarCheck },
       { key: 'invite', label: '邀请好友', Icon: UserPlus },
       { key: 'records', label: '订阅记录', Icon: History },
-      { key: 'settings', label: '设置', Icon: Settings },
-      { key: 'download', label: '下载 iOS 客户端', Icon: Download }
+      { key: 'settings', label: '设置', Icon: Settings }
     ]
   },
   {
@@ -42,8 +40,6 @@ const GROUPS = [
     ]
   }
 ];
-
-const IOS_DOWNLOAD_URL = 'https://github.com/py97/real-time-fund/releases';
 
 export default function MineTab({
   visible = true,
@@ -63,7 +59,6 @@ export default function MineTab({
     invite: () => onOpenMembership?.('invite'),
     records: () => onOpenMembership?.('records'),
     settings: () => onOpenSettings?.(),
-    download: () => window.open(IOS_DOWNLOAD_URL, '_blank', 'noopener'),
     tutorial: () => onTutorial?.(),
     updateLog: () => onUpdateLog?.(),
     feedback: () => onFeedback?.(),
