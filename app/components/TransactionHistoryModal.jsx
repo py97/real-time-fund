@@ -2,9 +2,10 @@
 
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { ChevronDown, ChevronUp, Plus, ReceiptText, Trash2 } from 'lucide-react';
+import { Camera, ChevronDown, ChevronUp, Pencil, Plus, ReceiptText, Trash2 } from 'lucide-react';
 import { CloseIcon } from './Icons';
 import ConfirmModal from './ConfirmModal';
+import TxImageImportModal from './TxImageImportModal';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { formatMoney } from '@/lib/utils';
 
@@ -37,17 +38,20 @@ export default function TransactionHistoryModal({
   onDeleteTransaction,
   onDeletePending,
   onAddHistory,
+  onEditHistory,
   onMergeAllGroups,
   canMergeAllGroups = false
 }) {
   const [deleteConfirm, setDeleteConfirm] = useState(null); // { type: 'pending' | 'history', item }
   const [mergeConfirmOpen, setMergeConfirmOpen] = useState(false);
+  const [imageModalOpen, setImageModalOpen] = useState(false);
+  const [viewMode, setViewMode] = useState('normal');
   const [filter, setFilter] = useState('all');
   const [sort, setSort] = useState({ key: 'date', dir: 'desc' });
   const ignoreDialogCloseUntilRef = useRef(0);
   const prevNestedModalOpenRef = useRef(false);
 
-  const effectiveNestedModalOpen = nestedModalOpen || !!deleteConfirm || mergeConfirmOpen;
+  const effectiveNestedModalOpen = nestedModalOpen || !!deleteConfirm || mergeConfirmOpen || imageModalOpen;
   const currentNav = Number(fund?.gsz) || Number(fund?.dwjz) || 0;
 
   useEffect(() => {
@@ -106,6 +110,11 @@ export default function TransactionHistoryModal({
     setDeleteConfirm({ type, item });
   };
 
+  const handleEditClick = (item) => {
+    if (!onEditHistory) return;
+    onEditHistory(item);
+  };
+
   const handleConfirmDelete = () => {
     if (!deleteConfirm) return;
     const { type, item } = deleteConfirm;
@@ -156,6 +165,7 @@ export default function TransactionHistoryModal({
         }}
       >
         <DialogTitle className="sr-only">交易记录</DialogTitle>
+        <div className="tx2-sheet-handle" aria-hidden="true" />
 
         <div className="tx2-head">
           <div className="tx2-head-left">
@@ -176,12 +186,47 @@ export default function TransactionHistoryModal({
                 从全部分组合并
               </button>
             )}
-            <button type="button" className="button tx2-add" onClick={onAddHistory}>
+            <button type="button" className="button tx2-add" onClick={() => onAddHistory?.()}>
               <Plus width={15} height={15} strokeWidth={2.4} />
               <span>添加记录</span>
             </button>
-            <button type="button" className="icon-button tx2-close" onClick={handleCloseClick} aria-label="关闭">
+            <button type="button" className="tx2-cam" onClick={() => setImageModalOpen(true)} aria-label="图片识别">
+              <Camera width={18} height={18} strokeWidth={1.8} />
+            </button>
+            <button type="button" className="tx2-close" onClick={handleCloseClick} aria-label="关闭交易记录">
               <CloseIcon width="20" height="20" />
+            </button>
+          </div>
+        </div>
+
+        <div className="tx2-m-toolbar">
+          <div className="tx2-view-toggle" role="tablist" aria-label="记录展示方式">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'normal'}
+              className={viewMode === 'normal' ? 'active' : ''}
+              onClick={() => setViewMode('normal')}
+            >
+              普通
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={viewMode === 'compact'}
+              className={viewMode === 'compact' ? 'active' : ''}
+              onClick={() => setViewMode('compact')}
+            >
+              精简
+            </button>
+          </div>
+          <div className="tx2-m-actions">
+            <button type="button" className="button tx2-add" onClick={() => onAddHistory?.()}>
+              <Plus width={15} height={15} strokeWidth={2.4} />
+              <span>添加记录</span>
+            </button>
+            <button type="button" className="tx2-cam" onClick={() => setImageModalOpen(true)} aria-label="图片识别">
+              <Camera width={18} height={18} strokeWidth={1.8} />
             </button>
           </div>
         </div>
@@ -257,10 +302,11 @@ export default function TransactionHistoryModal({
                         <div className="tx2-type-wrap">
                           <span className={`tx2-type tx2-type-${type}`}>{typeLabel}</span>
                           {item.status === 'pending' && <span className="tx2-status-pending">待处理</span>}
+                          {item.isHistoryOnly && <span className="tx2-note">补录</span>}
                         </div>
                       </td>
                       <td>
-                        <div className="tx2-money">{formatMoney(item.amount)}</div>
+                        <div className="tx2-money">¥{formatMoney(item.amount)}</div>
                         {item.share ? <div className="tx2-share">{Number(item.share).toFixed(2)} 份</div> : null}
                       </td>
                       <td className="tx2-nav">{price > 0 ? price.toFixed(4) : '—'}</td>
@@ -273,8 +319,80 @@ export default function TransactionHistoryModal({
                             {change.toFixed(2)}%
                           </span>
                         )}
+                        {item.date ? <div className="tx2-nav-date">净值 {item.date}</div> : null}
                       </td>
                       <td>
+                        <div className="tx2-row-ops">
+                          {item.isHistoryOnly && (
+                            <button
+                              type="button"
+                              className="tx2-edit"
+                              aria-label="编辑记录"
+                              onClick={() => handleEditClick(item)}
+                            >
+                              <Pencil width={15} height={15} strokeWidth={1.8} />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="tx2-delete"
+                            aria-label={item.status === 'pending' ? '撤销交易' : '删除记录'}
+                            onClick={() => handleDeleteClick(item, item.status === 'pending' ? 'pending' : 'history')}
+                          >
+                            <Trash2 width={15} height={15} strokeWidth={1.8} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="tx2-card-scroll">
+          {sortedItems.length === 0 ? (
+            <div className="tx2-empty tx2-empty-mobile">
+              <div className="tx2-empty-title">{emptyText}</div>
+              <div className="tx2-empty-desc">记录会在这里按交易日期排列</div>
+            </div>
+          ) : viewMode === 'compact' ? (
+            <div className="tx2-card-list">
+              {sortedItems.map((item) => {
+                const type = item.isDca ? 'dca' : item.type;
+                const typeLabel = item.isDca ? '定投' : TYPE_LABEL[item.type] || item.type;
+                const price = Number(item.price);
+                const change = price > 0 && currentNav > 0 ? ((currentNav - price) / price) * 100 : null;
+                return (
+                  <article key={item.id} className={`tx2-compact-card ${item.status === 'pending' ? 'pending' : ''}`}>
+                    <div className="tx2-compact-left">
+                      <span className={`tx2-compact-type tx2-type-${type}`}>{typeLabel}</span>
+                      <span className="tx2-compact-pill">
+                        {change == null ? '—' : `${change >= 0 ? '+' : ''}${change.toFixed(2)}%`}
+                      </span>
+                    </div>
+                    <div className="tx2-compact-mid">
+                      <div className="tx2-compact-fund">
+                        {fund?.name}
+                        {fund?.code ? `(${fund.code})` : ''}
+                      </div>
+                      <div className="tx2-compact-date">
+                        {item.date} {item.isAfter3pm ? '下午3点后' : '下午3点前'}
+                      </div>
+                      {(item.isHistoryOnly || item.status === 'pending') && (
+                        <div className="tx2-compact-note">{item.status === 'pending' ? '待处理' : '补录'}</div>
+                      )}
+                    </div>
+                    <div className="tx2-compact-right">
+                      <div className="tx2-compact-money">{formatMoney(item.amount)}元</div>
+                      <div className="tx2-compact-status">{item.status === 'pending' ? '待处理' : '已完成'}</div>
+                      <div className="tx2-compact-ops">
+                        {item.isHistoryOnly && (
+                          <button type="button" className="tx2-edit" aria-label="编辑记录" onClick={() => handleEditClick(item)}>
+                            <Pencil width={15} height={15} strokeWidth={1.8} />
+                          </button>
+                        )}
                         <button
                           type="button"
                           className="tx2-delete"
@@ -283,13 +401,68 @@ export default function TransactionHistoryModal({
                         >
                           <Trash2 width={15} height={15} strokeWidth={1.8} />
                         </button>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="tx2-card-list">
+              {sortedItems.map((item) => {
+                const type = item.isDca ? 'dca' : item.type;
+                const typeLabel = item.isDca ? '定投' : TYPE_LABEL[item.type] || item.type;
+                const price = Number(item.price);
+                const change = price > 0 && currentNav > 0 ? ((currentNav - price) / price) * 100 : null;
+                return (
+                  <article key={item.id} className={`tx2-record-card ${item.status === 'pending' ? 'pending' : ''}`}>
+                    <div className="tx2-record-top">
+                      <span className="tx2-record-date">{item.date}</span>
+                      <div className="tx2-record-badges">
+                        <span className={`tx2-type tx2-type-${type}`}>{typeLabel}</span>
+                        {item.isHistoryOnly && <span className="tx2-note">补录</span>}
+                        {item.status === 'pending' && <span className="tx2-status-pending">待处理</span>}
+                      </div>
+                    </div>
+                    <div className="tx2-record-main">
+                      <div>
+                        <div className="tx2-record-money">¥{formatMoney(item.amount)}</div>
+                        {item.share ? <div className="tx2-record-share">{Number(item.share).toFixed(2)} 份</div> : null}
+                      </div>
+                      <div className="tx2-record-ops">
+                        {item.isHistoryOnly && (
+                          <button type="button" className="tx2-edit" aria-label="编辑记录" onClick={() => handleEditClick(item)}>
+                            <Pencil width={15} height={15} strokeWidth={1.8} />
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          className="tx2-delete"
+                          aria-label={item.status === 'pending' ? '撤销交易' : '删除记录'}
+                          onClick={() => handleDeleteClick(item, item.status === 'pending' ? 'pending' : 'history')}
+                        >
+                          <Trash2 width={15} height={15} strokeWidth={1.8} />
+                        </button>
+                      </div>
+                    </div>
+                    <div className="tx2-record-detail">
+                      <div className="tx2-record-detail-item">
+                        <span className="tx2-record-label">成交净值</span>
+                        <span className="tx2-record-value">{price > 0 ? price.toFixed(4) : '—'}</span>
+                      </div>
+                      <div className="tx2-record-detail-item">
+                        <span className="tx2-record-label">交易后净值涨跌</span>
+                        <span className={`tx2-record-value ${change == null ? '' : change >= 0 ? 'up' : 'down'}`}>
+                          {change == null ? '—' : `${change >= 0 ? '+' : ''}${change.toFixed(2)}%`}
+                        </span>
+                        <span className="tx2-record-sub">净值 {item.date}</span>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         <div className="tx2-foot">
@@ -330,6 +503,19 @@ export default function TransactionHistoryModal({
               }}
               onCancel={() => setMergeConfirmOpen(false)}
               confirmText="确定"
+            />
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>
+          {imageModalOpen && (
+            <TxImageImportModal
+              fund={fund}
+              onClose={() => setImageModalOpen(false)}
+              onRecognized={(initialValues) => {
+                setImageModalOpen(false);
+                onAddHistory?.(initialValues);
+              }}
             />
           )}
         </AnimatePresence>

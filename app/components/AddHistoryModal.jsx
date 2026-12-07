@@ -7,11 +7,15 @@ import { DatePicker } from './Common';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
-export default function AddHistoryModal({ fund, onClose, onConfirm }) {
-  const [type, setType] = useState('');
-  const [isDca, setIsDca] = useState(false);
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
-  const [amount, setAmount] = useState('');
+export default function AddHistoryModal({ fund, onClose, onConfirm, initialValues = null, editItem = null }) {
+  const [type, setType] = useState(initialValues?.type || editItem?.type || '');
+  const [isDca, setIsDca] = useState(!!(initialValues?.isDca ?? editItem?.isDca));
+  const [date, setDate] = useState(
+    initialValues?.date || editItem?.date || new Date().toISOString().split('T')[0]
+  );
+  const [amount, setAmount] = useState(
+    initialValues?.amount ? String(initialValues.amount) : editItem?.amount ? String(editItem.amount) : ''
+  );
   const [share, setShare] = useState('');
   const [netValue, setNetValue] = useState(null);
   const [netValueDate, setNetValueDate] = useState(null);
@@ -68,6 +72,7 @@ export default function AddHistoryModal({ fund, onClose, onConfirm }) {
     if (!type || !date || !netValue || !amount || !share) return;
 
     onConfirm({
+      ...(editItem?.id ? { id: editItem.id } : {}),
       fundCode: fund.code,
       type,
       isDca: isDca && type === 'buy',
@@ -100,10 +105,10 @@ export default function AddHistoryModal({ fund, onClose, onConfirm }) {
         overlayStyle={{ zIndex: 9998 }}
         style={{ maxWidth: '420px', zIndex: 9999, width: '90vw', padding: 20 }}
       >
-        <DialogTitle className="sr-only">添加历史记录</DialogTitle>
+        <DialogTitle className="sr-only">{editItem ? '编辑历史记录' : '添加历史记录'}</DialogTitle>
 
         <div className="title" style={{ marginBottom: 16, justifyContent: 'space-between' }}>
-          <span>添加历史记录</span>
+          <span>{editItem ? '编辑历史记录' : '添加历史记录'}</span>
           <button
             className="icon-button"
             onClick={handleCloseClick}

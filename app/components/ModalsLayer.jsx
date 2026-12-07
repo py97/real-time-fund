@@ -643,6 +643,8 @@ function ModalsLayerContent({ callbacksRef }) {
         {addHistoryModal.open && (
           <AddHistoryModal
             fund={addHistoryModal.fund}
+            initialValues={addHistoryModal.initialValues || null}
+            editItem={addHistoryModal.editItem || null}
             onClose={() => setAddHistoryModal({ open: false, fund: null })}
             onConfirm={cb.current.handleAddHistory}
           />
@@ -671,11 +673,22 @@ function ModalsLayerContent({ callbacksRef }) {
             onDeleteTransaction={(id) =>
               cb.current.handleDeleteTransaction?.(historyModal.fund?.code, id, historyModal.groupId)
             }
-            onAddHistory={() =>
+            onAddHistory={(initialValues) =>
               setAddHistoryModal({
                 open: true,
                 fund: historyModal.fund,
-                groupId: cb.current.getScopedGroupId?.(historyModal.groupId)
+                groupId: cb.current.getScopedGroupId?.(historyModal.groupId),
+                initialValues: initialValues || null,
+                editItem: null
+              })
+            }
+            onEditHistory={(item) =>
+              setAddHistoryModal({
+                open: true,
+                fund: historyModal.fund,
+                groupId: cb.current.getScopedGroupId?.(historyModal.groupId),
+                initialValues: null,
+                editItem: item
               })
             }
             canMergeAllGroups={!!cb.current.getScopedGroupId?.(historyModal.groupId)}

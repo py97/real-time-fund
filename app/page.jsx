@@ -1891,11 +1891,28 @@ export default function HomePage() {
         ...(historyGid ? { groupId: historyGid } : {})
       };
       // 按时间倒序排列
-      const next = [record, ...current].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      const next = data.id
+        ? current
+            .map((t) =>
+              t.id === data.id
+                ? {
+                    ...t,
+                    type: data.type,
+                    share: data.share,
+                    amount: data.amount,
+                    price: data.price,
+                    date: data.date,
+                    isDca: !!data.isDca,
+                    timestamp: data.timestamp || Date.now()
+                  }
+                : t
+            )
+            .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
+        : [record, ...current].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
       const nextState = { ...prev, [fundCode]: next };
       return nextState;
     });
-    showToast('历史记录已添加', 'success');
+    showToast(data.id ? '历史记录已更新' : '历史记录已添加', 'success');
     setAddHistoryModal({ open: false, fund: null });
   };
 
