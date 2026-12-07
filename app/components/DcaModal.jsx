@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from 'react';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, Repeat } from 'lucide-react';
 import { DatePicker, NumericInput } from './Common';
 import { isBoolean, isNumber } from 'lodash';
 import { CloseIcon } from './Icons';
@@ -43,19 +43,22 @@ const WEEKDAY_OPTIONS = [
   { value: 5, label: '周五' }
 ];
 
-const computeFirstDate = (cycle, weeklyDay, monthlyDay) => {
+const computeFirstDate = (cycle, weeklyDay, monthlyDay, baseDate) => {
   const today = nowInTz().startOf('day');
+  const picked = baseDate ? dayjs.tz(baseDate, TZ).startOf('day') : today;
+  // 生效日期允许选未来；若编辑旧计划时生效日期已过，改周期后从今天重新计算
+  const anchor = picked.isBefore(today) ? today : picked;
 
   if (cycle === 'weekly' || cycle === 'biweekly') {
-    const todayDay = today.day(); // 0-6, 1=周一
+    const todayDay = anchor.day(); // 0-6, 1=周一
     let target = isNumber(weeklyDay) ? weeklyDay : todayDay;
     if (target < 1 || target > 5) {
       // 如果当前是周末且未设定，默认周一
       target = 1;
     }
-    let candidate = today;
+    let candidate = anchor;
     for (let i = 0; i < 14; i += 1) {
-      if (candidate.day() === target && !candidate.isBefore(today)) {
+      if (candidate.day() === target && !candidate.isBefore(anchor)) {
         break;
       }
       candidate = candidate.add(1, 'day');
@@ -64,24 +67,17 @@ const computeFirstDate = (cycle, weeklyDay, monthlyDay) => {
   }
 
   if (cycle === 'monthly') {
-    const baseDay = today.date();
+    const baseDay = anchor.date();
     const day = isNumber(monthlyDay) && monthlyDay >= 1 && monthlyDay <= 28 ? monthlyDay : Math.min(28, baseDay);
 
-    let candidate = today.date(day);
-    if (candidate.isBefore(today)) {
-      candidate = today.add(1, 'month').date(day);
+    let candidate = anchor.date(day);
+    if (candidate.isBefore(anchor)) {
+      candidate = anchor.add(1, 'month').date(day);
     }
     return candidate.format('YYYY-MM-DD');
   }
 
-  return formatDate(today);
-};
-
-const resolveDailyFirstDate = (savedFirstDate) => {
-  const autoFirstDate = computeFirstDate('daily');
-  if (!savedFirstDate) return autoFirstDate;
-
-  return dayjs.tz(savedFirstDate, TZ).isAfter(dayjs.tz(autoFirstDate, TZ)) ? savedFirstDate : autoFirstDate;
+  return anchor.format('YYYY-MM-DD');
 };
 
 export default function DcaModal({ fund, plan, onClose, onConfirm, onReset }) {
@@ -98,6 +94,7 @@ export default function DcaModal({ fund, plan, onClose, onConfirm, onReset }) {
     const d = nowInTz().date();
     return d >= 1 && d <= 28 ? d : 1;
   });
+  const [effectiveDate, setEffectiveDate] = useState(() => formatDate(nowInTz()));
   const [firstDate, setFirstDate] = useState(() => computeFirstDate('monthly', null, null));
   const ignoreDialogCloseUntilRef = useRef(0);
   const prevResetConfirmOpenRef = useRef(false);
@@ -107,10 +104,14 @@ export default function DcaModal({ fund, plan, onClose, onConfirm, onReset }) {
   useEffect(() => {
     skipNextAutoComputeRef.current = true;
     if (!plan) {
-      // 新建定投时，以当前默认 weeklyDay/monthlyDay 计算一次首扣日期
-      setFirstDate(computeFirstDate('monthly', weeklyDay, monthlyDay));
+      // 新建定投：生效日期默认今天，首次扣款日按当前周期从生效日期推算
+      const today = formatDate(nowInTz());
+      setEffectiveDate(today);
+      setFirstDate(computeFirstDate('monthly', weeklyDay, monthlyDay, today));
       return;
     }
+    const eff = plan.effectiveDate || plan.firstDate || formatDate(nowInTz());
+    setEffectiveDate(eff);
     if (plan.amount != null) {
       setAmount(String(plan.amount));
     }
@@ -128,13 +129,9 @@ export default function DcaModal({ fund, plan, onClose, onConfirm, onReset }) {
     }
     if (plan.cycle && CYCLES.some((c) => c.value === plan.cycle)) {
       setCycle(plan.cycle);
-      setFirstDate(
-        plan.cycle === 'daily'
-          ? resolveDailyFirstDate(plan.firstDate)
-          : plan.firstDate || computeFirstDate(plan.cycle, plan.weeklyDay, plan.monthlyDay)
-      );
+      setFirstDate(plan.firstDate || computeFirstDate(plan.cycle, plan.weeklyDay, plan.monthlyDay, eff));
     } else {
-      setFirstDate(plan.firstDate || computeFirstDate('monthly', null, null));
+      setFirstDate(plan.firstDate || computeFirstDate('monthly', null, null, eff));
     }
   }, [plan]);
 
@@ -143,9 +140,8 @@ export default function DcaModal({ fund, plan, onClose, onConfirm, onReset }) {
       skipNextAutoComputeRef.current = false;
       return;
     }
-    if (cycle === 'daily') return;
-    setFirstDate(computeFirstDate(cycle, weeklyDay, monthlyDay));
-  }, [cycle, weeklyDay, monthlyDay]);
+    setFirstDate(computeFirstDate(cycle, weeklyDay, monthlyDay, effectiveDate));
+  }, [cycle, weeklyDay, monthlyDay, effectiveDate]);
 
   useEffect(() => {
     if (cycle !== 'monthly') return;
@@ -184,6 +180,7 @@ export default function DcaModal({ fund, plan, onClose, onConfirm, onReset }) {
       feeRate: rate,
       cycle,
       firstDate,
+      effectiveDate,
       weeklyDay: cycle === 'weekly' || cycle === 'biweekly' ? weeklyDay : null,
       monthlyDay: cycle === 'monthly' ? monthlyDay : null,
       enabled
@@ -255,7 +252,7 @@ export default function DcaModal({ fund, plan, onClose, onConfirm, onReset }) {
           >
             <div className="title" style={{ marginBottom: 20, justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <span style={{ fontSize: '20px' }}>🔁</span>
+                <Repeat width="20" height="20" strokeWidth={1.8} style={{ color: 'var(--primary)' }} />
                 <span>定投</span>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -341,6 +338,7 @@ export default function DcaModal({ fund, plan, onClose, onConfirm, onReset }) {
                     step={100}
                     min={0}
                     placeholder="请输入每次定投金额"
+                    stepper="horizontal"
                   />
                 </div>
               </div>
@@ -356,7 +354,14 @@ export default function DcaModal({ fund, plan, onClose, onConfirm, onReset }) {
                       borderRadius: 12
                     }}
                   >
-                    <NumericInput value={feeRate} onChange={setFeeRate} step={0.1} min={0} placeholder="0.12" />
+                    <NumericInput
+                      value={feeRate}
+                      onChange={setFeeRate}
+                      step={0.1}
+                      min={0}
+                      placeholder="0.12"
+                      stepper="horizontal"
+                    />
                   </div>
                 </div>
                 <div className="form-group" style={{ flex: 1 }}>
@@ -424,18 +429,21 @@ export default function DcaModal({ fund, plan, onClose, onConfirm, onReset }) {
               )}
 
               <div className="form-group" style={{ marginBottom: 16 }}>
-                <label className="muted" style={{ display: 'block', marginBottom: 4, fontSize: '14px' }}>
+                <label className="muted" style={{ display: 'block', marginBottom: 8, fontSize: '14px' }}>
+                  生效日期
+                </label>
+                <DatePicker
+                  value={effectiveDate}
+                  onChange={setEffectiveDate}
+                  minDate={nowInTz().format('YYYY-MM-DD')}
+                />
+                <label className="muted" style={{ display: 'block', marginTop: 12, marginBottom: 8, fontSize: '14px' }}>
                   首次扣款日期
                 </label>
-                {cycle === 'daily' ? (
-                  <DatePicker value={firstDate} onChange={setFirstDate} minDate={nowInTz().format('YYYY-MM-DD')} />
-                ) : (
-                  <div className="dca-first-date-display">{firstDate}</div>
-                )}
-                <div className="muted" style={{ marginTop: 4, fontSize: 12 }}>
-                  {cycle === 'daily'
-                    ? '* 选择首次扣款日期（不能晚于今天）'
-                    : '* 基于当前日期和所选周期/扣款日自动计算：每日=当天；每周/每两周=从今天起最近的所选工作日；每月=从今天起最近的所选日期（1-28日）。'}
+                <div className="dca-first-date-display">{firstDate}</div>
+                <div className="muted" style={{ marginTop: 6, fontSize: 12, lineHeight: 1.6 }}>
+                  *
+                  基于生效日期和所选周期/扣款日计算首次扣款日；编辑时保留原周期锚点。生效前及暂停期间不补扣，已有待处理交易保留。
                 </div>
               </div>
             </form>

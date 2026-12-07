@@ -466,6 +466,7 @@ function ModalsLayerContent({ callbacksRef }) {
                   feeRate: config.feeRate,
                   cycle: config.cycle,
                   firstDate: config.firstDate,
+                  effectiveDate: config.effectiveDate || config.firstDate,
                   weeklyDay: config.weeklyDay ?? null,
                   monthlyDay: config.monthlyDay ?? null,
                   enabled: config.enabled !== false,

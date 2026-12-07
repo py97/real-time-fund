@@ -183,7 +183,7 @@ export function DonateTabs() {
   );
 }
 
-export function NumericInput({ value, onChange, step = 1, min = 0, placeholder }) {
+export function NumericInput({ value, onChange, step = 1, min = 0, placeholder, stepper = 'stacked' }) {
   const decimals = String(step).includes('.') ? String(step).split('.')[1].length : 0;
   const fmt = (n) => Number(n).toFixed(decimals);
   const inc = () => {
@@ -198,6 +198,50 @@ export function NumericInput({ value, onChange, step = 1, min = 0, placeholder }
     const next = Math.max(min, base - step);
     onChange(fmt(next));
   };
+  if (stepper === 'horizontal') {
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', height: 44 }}>
+        <button
+          className="icon-button numeric-stepper-btn"
+          type="button"
+          onClick={dec}
+          disabled={parseFloat(value) <= min}
+          style={{ width: 44, height: 42, padding: 0, border: 'none', background: 'transparent' }}
+          aria-label="减少"
+        >
+          <MinusIcon width="14" height="14" />
+        </button>
+        <input
+          type="number"
+          inputMode="decimal"
+          step="any"
+          className="input no-zoom numeric-input-flat"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          style={{
+            flex: 1,
+            minWidth: 0,
+            width: '100%',
+            border: 'none',
+            background: 'transparent',
+            boxShadow: 'none',
+            textAlign: 'center',
+            padding: 0
+          }}
+        />
+        <button
+          className="icon-button numeric-stepper-btn"
+          type="button"
+          onClick={inc}
+          style={{ width: 44, height: 42, padding: 0, border: 'none', background: 'transparent' }}
+          aria-label="增加"
+        >
+          <PlusIcon width="14" height="14" />
+        </button>
+      </div>
+    );
+  }
   return (
     <div style={{ position: 'relative' }}>
       <input
@@ -237,9 +281,7 @@ export function Stat({ label, value, delta, labelExtra }) {
         }}
       >
         {label}
-        {labelExtra ? (
-          <span style={{ opacity: 0.65, fontWeight: 400 }}>（{labelExtra}）</span>
-        ) : null}
+        {labelExtra ? <span style={{ opacity: 0.65, fontWeight: 400 }}>（{labelExtra}）</span> : null}
       </span>
       <span className={`value ${dir}`} style={{ fontSize: '15px', lineHeight: 1.2, whiteSpace: 'nowrap' }}>
         {value}
