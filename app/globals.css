@@ -4582,12 +4582,10 @@ html::-webkit-scrollbar-thumb:active,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
+  width: 24px;
   height: 30px;
-  border-radius: 8px;
   flex-shrink: 0;
   color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
 .tx2-title {
@@ -4707,7 +4705,7 @@ html::-webkit-scrollbar-thumb:active,
 }
 
 .tx2-table th {
-  padding: 9px 14px;
+  padding: 9px 20px;
   text-align: left;
   font-size: 12px;
   font-weight: 500;
@@ -4739,7 +4737,7 @@ html::-webkit-scrollbar-thumb:active,
 }
 
 .tx2-table td {
-  padding: 12px 14px;
+  padding: 12px 20px;
   border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
   font-size: 12px;
   color: var(--text);

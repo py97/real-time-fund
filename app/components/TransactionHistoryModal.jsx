@@ -204,10 +204,10 @@ export default function TransactionHistoryModal({
         <div className="tx2-table-scroll">
           <table className="tx2-table">
             <colgroup>
-              <col style={{ width: '21%' }} />
-              <col style={{ width: '14%' }} />
-              <col style={{ width: '21%' }} />
-              <col style={{ width: '14%' }} />
+              <col style={{ width: '15%' }} />
+              <col style={{ width: '11%' }} />
+              <col style={{ width: '29%' }} />
+              <col style={{ width: '15%' }} />
               <col style={{ width: '17%' }} />
               <col style={{ width: '13%' }} />
             </colgroup>
