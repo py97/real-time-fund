@@ -386,8 +386,8 @@ export default function TransactionHistoryModal({
                     </div>
                     <div className="tx2-compact-mid">
                       <div className="tx2-compact-fund">
-                        {fund?.name}
-                        {fund?.code ? `(${fund.code})` : ''}
+                        <span className="tx2-compact-name">{fund?.name}</span>
+                        <span className="tx2-compact-code">{fund?.code ? `(${fund.code})` : ''}</span>
                       </div>
                       <div className="tx2-compact-date">
                         {item.date} {item.isAfter3pm ? '下午3点后' : '下午3点前'}
