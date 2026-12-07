@@ -4678,6 +4678,7 @@ html::-webkit-scrollbar-thumb:active,
 }
 
 .tx2-m-toolbar,
+.tx2-m-sort,
 .tx2-card-scroll {
   display: none;
 }
@@ -5259,6 +5260,38 @@ html::-webkit-scrollbar-thumb:active,
     border-radius: 8px;
   }
 
+  .tx2-m-sort {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.4fr;
+    align-items: center;
+    height: 38px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg) 62%, var(--card));
+    flex-shrink: 0;
+  }
+
+  .tx2-m-sort-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    height: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .tx2-sort-pair {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1;
+    letter-spacing: -2px;
+  }
+
   .tx2-table-scroll {
     display: none;
   }
@@ -5516,10 +5549,13 @@ html::-webkit-scrollbar-thumb:active,
     width: 100% !important;
     max-width: 100% !important;
     max-height: 90dvh;
+    min-height: min(554px, 90dvh);
     transform: none !important;
     translate: none !important;
     border-radius: 20px 20px 0 0;
     border-bottom: none;
+    background: var(--card) !important;
+    backdrop-filter: none !important;
     padding: 20px 16px calc(16px + env(safe-area-inset-bottom)) !important;
     overflow-y: auto;
   }

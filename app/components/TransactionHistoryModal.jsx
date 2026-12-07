@@ -246,6 +246,18 @@ export default function TransactionHistoryModal({
           </div>
         </div>
 
+        <div className="tx2-m-sort">
+          <button type="button" className="tx2-m-sort-btn" onClick={() => toggleSort('date')}>
+            日期 <span className="tx2-sort-pair">↕</span>
+          </button>
+          <button type="button" className="tx2-m-sort-btn" onClick={() => toggleSort('amount')}>
+            金额 <span className="tx2-sort-pair">↕</span>
+          </button>
+          <button type="button" className="tx2-m-sort-btn" onClick={() => toggleSort('change')}>
+            交易后净值涨跌 <span className="tx2-sort-pair">↕</span>
+          </button>
+        </div>
+
         <div className="tx2-table-scroll">
           <table className="tx2-table">
             <colgroup>
