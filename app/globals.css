@@ -5122,6 +5122,8 @@ html::-webkit-scrollbar-thumb:active,
 
 @media (max-width: 720px) {
   .tx2-modal {
+    --tw-translate-x: 0% !important;
+    --tw-translate-y: 0% !important;
     top: 12dvh !important;
     left: 0 !important;
     right: 0;
@@ -5505,6 +5507,8 @@ html::-webkit-scrollbar-thumb:active,
   }
 
   .add-history-modal {
+    --tw-translate-x: 0% !important;
+    --tw-translate-y: 0% !important;
     top: auto !important;
     left: 0 !important;
     right: 0;
@@ -5535,6 +5539,8 @@ html::-webkit-scrollbar-thumb:active,
   }
 
   .tx-img-modal {
+    --tw-translate-x: 0% !important;
+    --tw-translate-y: 0% !important;
     top: auto !important;
     left: 0 !important;
     right: 0;
