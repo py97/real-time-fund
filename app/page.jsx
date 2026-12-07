@@ -1885,7 +1885,7 @@ export default function HomePage() {
         price: data.price,
         date: data.date,
         isAfter3pm: false, // 历史记录通常不需要此标记，或者默认为 false
-        isDca: false,
+        isDca: !!data.isDca,
         isHistoryOnly: true, // 仅记录，不参与持仓计算
         timestamp: data.timestamp || Date.now(),
         ...(historyGid ? { groupId: historyGid } : {})
