@@ -138,9 +138,9 @@ export default function HoldingActionModal({
             className="button col-6"
             onClick={() => onAction('buy')}
             style={{
-              background: 'rgba(34, 211, 238, 0.1)',
-              border: '1px solid var(--primary)',
-              color: 'var(--primary)',
+              background: 'rgba(239, 68, 68, 0.08)',
+              border: '1px solid #f87171',
+              color: '#ef4444',
               fontSize: 14
             }}
           >
@@ -150,15 +150,24 @@ export default function HoldingActionModal({
             className="button col-6"
             onClick={() => onAction('sell')}
             style={{
-              background: 'rgba(248, 113, 113, 0.1)',
-              border: '1px solid var(--danger)',
-              color: 'var(--danger)',
+              background: 'rgba(16, 185, 129, 0.09)',
+              border: '1px solid #34d399',
+              color: '#10b981',
               fontSize: 14
             }}
           >
             减仓
           </button>
-          <button className="button col-6 dca-btn" onClick={() => onAction('dca')} style={{ fontSize: 14 }}>
+          <button
+            className="button col-6 dca-btn"
+            onClick={() => onAction('dca')}
+            style={{
+              background: 'rgba(59, 130, 246, 0.08)',
+              border: '1px solid #60a5fa',
+              color: '#3b82f6',
+              fontSize: 14
+            }}
+          >
             定投
           </button>
           <button
@@ -188,7 +197,7 @@ export default function HoldingActionModal({
           <button
             className="button col-12"
             onClick={() => onAction('edit')}
-            style={{ background: 'rgba(255,255,255,0.05)', color: 'var(--text)' }}
+            style={{ background: 'var(--card)', border: '1px solid #bae6fd', color: 'var(--text)' }}
           >
             编辑持仓
           </button>
