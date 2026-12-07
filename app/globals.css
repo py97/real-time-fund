@@ -7992,3 +7992,9 @@ html::-webkit-scrollbar-thumb:active,
   cursor: not-allowed;
   opacity: 1;
 }
+
+/* 基估宝分组卡片内不使用行分隔线 */
+.settings-row + .settings-row,
+.acct-row + .acct-row {
+  border-top: 0;
+}
