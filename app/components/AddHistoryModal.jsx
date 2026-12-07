@@ -100,7 +100,7 @@ export default function AddHistoryModal({ fund, onClose, onConfirm, initialValue
     <Dialog open onOpenChange={handleOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="glass card modal"
+        className="glass card modal add-history-modal"
         overlayClassName="modal-overlay"
         overlayStyle={{ zIndex: 9998 }}
         style={{ maxWidth: '420px', zIndex: 9999, width: '90vw', padding: 20 }}
@@ -112,6 +112,7 @@ export default function AddHistoryModal({ fund, onClose, onConfirm, initialValue
           <button
             className="icon-button"
             onClick={handleCloseClick}
+            aria-label="关闭添加历史记录"
             style={{ border: 'none', background: 'transparent' }}
           >
             <CloseIcon width="20" height="20" />

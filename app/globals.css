@@ -4710,7 +4710,7 @@ html::-webkit-scrollbar-thumb:active,
 
 .tx2-filter {
   height: 28px;
-  padding: 0 14px;
+  padding: 0 11px;
   border: none;
   border-radius: 6px;
   background: transparent;
@@ -4944,13 +4944,13 @@ html::-webkit-scrollbar-thumb:active,
 }
 
 .tx2-empty-title {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   color: var(--text);
 }
 
 .tx2-empty-desc {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 
@@ -5131,6 +5131,7 @@ html::-webkit-scrollbar-thumb:active,
     height: auto;
     max-height: none !important;
     transform: none !important;
+    translate: none !important;
     border-radius: 20px 20px 0 0;
     border-bottom: none;
     background: var(--card);
@@ -5503,6 +5504,36 @@ html::-webkit-scrollbar-thumb:active,
     background: var(--card);
   }
 
+  .add-history-modal {
+    top: auto !important;
+    left: 0 !important;
+    right: 0;
+    bottom: 0;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 90dvh;
+    transform: none !important;
+    translate: none !important;
+    border-radius: 20px 20px 0 0;
+    border-bottom: none;
+    padding: 20px 16px calc(16px + env(safe-area-inset-bottom)) !important;
+    overflow-y: auto;
+  }
+
+  .add-history-modal .title {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .add-history-modal input[type='number'] {
+    width: 206px !important;
+    flex: 0 0 206px !important;
+  }
+
+  .add-history-modal > div:last-child {
+    padding-bottom: 2px;
+  }
+
   .tx-img-modal {
     top: auto !important;
     left: 0 !important;
@@ -5512,6 +5543,7 @@ html::-webkit-scrollbar-thumb:active,
     max-width: 100% !important;
     max-height: 90dvh;
     transform: none !important;
+    translate: none !important;
     border-radius: 20px 20px 0 0;
     border-bottom: none;
     display: flex;
