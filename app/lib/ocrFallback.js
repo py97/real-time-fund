@@ -15,6 +15,7 @@ export function normalizeOcrText(raw) {
     .replace(/(?<=[\u4e00-\u9fa5])\s+(?=[（(])/g, '')
     .replace(/(?<=[)）])\s+(?=[\u4e00-\u9fa5])/g, '')
     .replace(/\s*\n\s*/g, '\n')
+    .replace(/(?<=\d)[\s\u00a0]+(?=\d)/g, '')
     .trim();
 }
 
