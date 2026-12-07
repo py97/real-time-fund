@@ -7984,3 +7984,11 @@ html::-webkit-scrollbar-thumb:active,
     margin-bottom: 4px;
   }
 }
+
+.login-modal button.button:disabled {
+  border-color: #bfe3f7 !important;
+  background: #bfe3f7 !important;
+  color: #fff !important;
+  cursor: not-allowed;
+  opacity: 1;
+}
