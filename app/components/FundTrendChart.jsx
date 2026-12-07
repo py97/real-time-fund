@@ -68,6 +68,7 @@ export default function FundTrendChart({
   hideHeader = false
 }) {
   const [range, setRange] = useState('3m');
+  const [netValueType, setNetValueType] = useState('accumulated');
   const chartRef = useRef(null);
   const hoverTimeoutRef = useRef(null);
   const clearActiveIndexRef = useRef(null);
@@ -89,8 +90,8 @@ export default function FundTrendChart({
     isPending: loading,
     isError
   } = useQuery({
-    queryKey: qk.fundHistory(code, range, 'accumulated'),
-    queryFn: () => fetchFundHistory(code, range, { netValueType: 'accumulated' }),
+    queryKey: qk.fundHistory(code, range, netValueType),
+    queryFn: () => fetchFundHistory(code, range, { netValueType }),
     enabled: Boolean(code) && isExpanded,
     staleTime: 10 * 60 * 1000
   });
@@ -925,7 +926,31 @@ export default function FundTrendChart({
       )}
 
       {hideHeader && data.length > 0 && (
-        <div className="row" style={{ marginBottom: 8, justifyContent: 'flex-end' }}>
+        <div className="row" style={{ marginBottom: 8, justifyContent: 'space-between', alignItems: 'center' }}>
+          <div className="trend-nav-toggle" role="group" aria-label="净值口径">
+            <button
+              type="button"
+              className={netValueType === 'accumulated' ? 'active' : ''}
+              aria-pressed={netValueType === 'accumulated'}
+              onClick={(e) => {
+                e.stopPropagation();
+                setNetValueType('accumulated');
+              }}
+            >
+              累计净值
+            </button>
+            <button
+              type="button"
+              className={netValueType === 'unit' ? 'active' : ''}
+              aria-pressed={netValueType === 'unit'}
+              onClick={(e) => {
+                e.stopPropagation();
+                setNetValueType('unit');
+              }}
+            >
+              单位净值
+            </button>
+          </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span className="muted">{ranges.find((r) => r.value === range)?.label}涨跌幅</span>
             <span style={{ color: lineColor, fontWeight: 600 }}>

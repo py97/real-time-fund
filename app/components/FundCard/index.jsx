@@ -397,6 +397,8 @@ export default function Index({
   const isValuationTrendExpanded = !collapsedValuationTrends?.has(fundCode);
   const isEarningsExpanded = !collapsedEarnings?.has(fundCode);
   const showValuationTrend = Boolean(userId);
+  // 详情弹窗与基估宝一致：日期只在“估值时间”徽标中展示，净值指标后不再重复
+  const showStatDate = layoutMode !== 'drawer';
 
   return (
     <motion.div
@@ -606,13 +608,13 @@ export default function Index({
       <div className="row" style={{ marginBottom: 12 }}>
         <Stat
           label="最新净值"
-          labelExtra={fmtDateLabel(f.jzrq)}
+          labelExtra={showStatDate ? fmtDateLabel(f.jzrq) : undefined}
           value={f.dwjz != null && !isNaN(Number(f.dwjz)) ? Number(f.dwjz).toFixed(4) : (f.dwjz ?? '—')}
         />
         {f.noValuation ? (
           <Stat
             label="涨跌幅"
-            labelExtra={fmtDateLabel(f.jzrq)}
+            labelExtra={showStatDate ? fmtDateLabel(f.jzrq) : undefined}
             value={f.zzl !== undefined && f.zzl !== null ? `${f.zzl > 0 ? '+' : ''}${Number(f.zzl).toFixed(2)}%` : '—'}
             delta={f.zzl}
           />
@@ -640,7 +642,7 @@ export default function Index({
               return (
                 <Stat
                   label={changeLabel}
-                  labelExtra={fmtDateLabel(f.jzrq)}
+                  labelExtra={showStatDate ? fmtDateLabel(f.jzrq) : undefined}
                   value={f.zzl !== undefined ? `${f.zzl > 0 ? '+' : ''}${Number(f.zzl).toFixed(2)}%` : ''}
                   delta={f.zzl}
                 />
@@ -649,18 +651,22 @@ export default function Index({
             <Stat
               label="估算净值"
               labelExtra={
-                f.gsz != null || isNumber(f.gszzl)
-                  ? fmtDateLabel(isString(f.gztime) ? f.gztime : todayStr)
-                  : ''
+                showStatDate
+                  ? f.gsz != null || isNumber(f.gszzl)
+                    ? fmtDateLabel(isString(f.gztime) ? f.gztime : todayStr)
+                    : ''
+                  : undefined
               }
               value={f.gsz != null && !isNaN(Number(f.gsz)) ? Number(f.gsz).toFixed(4) : (f.gsz ?? '—')}
             />
             <Stat
               label="估算涨幅"
               labelExtra={
-                f.gsz != null || isNumber(f.gszzl)
-                  ? fmtDateLabel(isString(f.gztime) ? f.gztime : todayStr)
-                  : ''
+                showStatDate
+                  ? f.gsz != null || isNumber(f.gszzl)
+                    ? fmtDateLabel(isString(f.gztime) ? f.gztime : todayStr)
+                    : ''
+                  : undefined
               }
               value={isNumber(f.gszzl) ? `${f.gszzl > 0 ? '+' : ''}${f.gszzl.toFixed(2)}%` : (f.gszzl ?? '—')}
               delta={Number(f.gszzl) || 0}
