@@ -10,7 +10,7 @@ const pad2 = (v) => String(v).padStart(2, '0');
 function parseOcrText(text) {
   const raw = String(text || '').replace(/[，]/g, ',');
   let date = null;
-  const dateMatch = raw.match(/(20\d{2})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})/);
+  const dateMatch = raw.match(/(20\d{2})\s*[-–—/.年]\s*(\d{1,2})\s*[-–—/.月]\s*(\d{1,2})/);
   if (dateMatch) {
     const y = Number(dateMatch[1]);
     const m = Number(dateMatch[2]);
@@ -40,22 +40,26 @@ function parseOcrText(text) {
   return { date, amount, type, isDca };
 }
 
-async function prepareImage(file, maxWidth = 1400) {
+async function prepareImage(file, targetWidth = 1400) {
   try {
     if (typeof createImageBitmap !== 'function') return file;
     const bitmap = await createImageBitmap(file);
-    if (bitmap.width <= maxWidth) {
+    if (bitmap.width === targetWidth) {
       bitmap.close?.();
       return file;
     }
-    const scale = maxWidth / bitmap.width;
+    const scale = targetWidth / bitmap.width;
     const canvas = document.createElement('canvas');
-    canvas.width = maxWidth;
-    canvas.height = Math.round(bitmap.height * scale);
+    canvas.width = targetWidth;
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
     const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     bitmap.close?.();
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
     return blob || file;
   } catch {
     return file;

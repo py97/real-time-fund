@@ -286,7 +286,7 @@ export default function AddHistoryModal({ fund, onClose, onConfirm, initialValue
             disabled={!type || !date || !netValue || !amount || !share || loading}
             style={{ width: 108, height: 38, opacity: !type || !date || !netValue || !amount || !share ? 0.55 : 1 }}
           >
-            确认添加
+            {editItem ? '保存修改' : '确认添加'}
           </Button>
         </div>
       </DialogContent>
