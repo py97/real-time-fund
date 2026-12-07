@@ -1279,13 +1279,19 @@ input[type='number'] {
 /* 基金详情：波段信号 */
 .band-signal {
   margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
 }
 
 .band-signal-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
+  padding: 7px 10px;
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 8px;
+  background: #fff;
 }
 
 .band-signal-title {
@@ -1409,6 +1415,11 @@ input[type='number'] {
   font-size: 11px;
   padding: 0 10px;
   cursor: pointer;
+}
+
+.band-selection-pill {
+  border-color: transparent;
+  background: rgba(100, 116, 139, 0.08);
 }
 
 .band-selection-pill span {
@@ -1656,6 +1667,7 @@ input[type='number'] {
 }
 
 [data-theme='dark'] .band-panel,
+[data-theme='dark'] .band-signal-head,
 [data-theme='dark'] .band-metrics > div,
 [data-theme='dark'] .band-selection-pill,
 [data-theme='dark'] .band-custom-btn {

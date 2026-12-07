@@ -425,6 +425,19 @@ export default function FundBandSignal({ code, estimate = null, theme = 'light' 
             fill="rgba(59,130,246,0.18)"
             stroke="rgba(37,99,235,0.25)"
           />
+          {miniSelection.w > 14 && (
+            <>
+              <rect x={miniSelection.x + 1} y="3" width="3" height={MINI_H - 6} rx="1.5" fill="#2563eb" />
+              <rect
+                x={miniSelection.x + miniSelection.w - 4}
+                y="3"
+                width="3"
+                height={MINI_H - 6}
+                rx="1.5"
+                fill="#2563eb"
+              />
+            </>
+          )}
         </svg>
       </div>
 
