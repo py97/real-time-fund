@@ -293,6 +293,28 @@ export function useScanImport({
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
+  const prepareImage = async (file, maxWidth = 1400) => {
+    try {
+      if (typeof createImageBitmap !== 'function') return file;
+      const bitmap = await createImageBitmap(file);
+      if (bitmap.width <= maxWidth) {
+        bitmap.close?.();
+        return file;
+      }
+      const scale = maxWidth / bitmap.width;
+      const canvas = document.createElement('canvas');
+      canvas.width = maxWidth;
+      canvas.height = Math.round(bitmap.height * scale);
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      bitmap.close?.();
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.9));
+      return blob || file;
+    } catch {
+      return file;
+    }
+  };
+
   const processFiles = async (files) => {
     if (!files?.length) return;
 
@@ -305,7 +327,7 @@ export function useScanImport({
       let worker = ocrWorkerRef.current;
       if (!worker) {
         const { getOcrWorker } = await import('../lib/ocr');
-        worker = await getOcrWorker('chi_sim+eng');
+        worker = await getOcrWorker('eng');
         ocrWorkerRef.current = worker;
       }
 
@@ -330,7 +352,8 @@ export function useScanImport({
 
         let text = '';
         try {
-          const res = await recognizeWithTimeout(f, 30000);
+          const prepared = await prepareImage(f);
+          const res = await recognizeWithTimeout(prepared, 45000);
           text = res?.data?.text || '';
         } catch (e) {
           if (String(e?.message || '').includes('OCR_TIMEOUT')) {
