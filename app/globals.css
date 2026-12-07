@@ -8185,19 +8185,6 @@ html::-webkit-scrollbar-thumb:active,
   .sff-panel {
     padding: 20px;
   }
-
-  .sff-header {
-    padding-bottom: 0;
-  }
-
-  .sff-tabs {
-    margin-bottom: -4px;
-  }
-
-  .sff-body {
-    min-height: 541px;
-    padding-top: 12px;
-  }
 }
 
 .sff-header {
@@ -8284,9 +8271,19 @@ html::-webkit-scrollbar-thumb:active,
 }
 
 @media (min-width: 641px) {
+  .sff-header {
+    padding-bottom: 0;
+  }
+
+  .sff-tabs {
+    margin-bottom: -4px;
+  }
+
   .sff-body {
     grid-template-columns: minmax(0, 1fr) 286px;
     gap: 24px;
+    min-height: 541px;
+    padding-top: 12px;
   }
 
   /* 基估宝：图表在左、对比板块选择区在右；grid 自动排布按 order 走，不能用 DOM 顺序 */
