@@ -95,7 +95,7 @@ export default function MembershipModal({ onClose, initialTab = 'invite', showTo
           <div className="account-invite-eyebrow">分享养鸡宝，让好友一起管理基金</div>
           <div className="account-invite-title">邀请好友一起使用</div>
           <div className="account-invite-desc">
-            好友打开专属链接即可直接使用全部功能。本站不设会员体系，也没有邀请奖励。
+            好友打开专属链接即可直接使用全部功能，无需填写邀请码。
           </div>
         </div>
       </div>
@@ -111,9 +111,10 @@ export default function MembershipModal({ onClose, initialTab = 'invite', showTo
       <div className="account-invite-rules">
         <div className="account-invite-rules-title">邀请说明</div>
         <ul>
-          <li>好友通过专属链接打开养鸡宝即可开始使用，无需填写邀请码。</li>
           <li>邀请链接长期有效，可以分享给多位好友。</li>
-          <li>本站不设会员体系和邀请奖励，邀请仅用于分享，不产生付费权益。</li>
+          <li>链接仅包含分享码，不会暴露账号邮箱、持仓或交易数据。</li>
+          <li>好友打开链接后直接进入自己的账号，不会覆盖原有本地数据。</li>
+          <li>本站不设会员体系，邀请仅用于分享，不产生付费权益。</li>
         </ul>
       </div>
     </AccountShell>

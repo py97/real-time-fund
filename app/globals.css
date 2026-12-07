@@ -8185,6 +8185,19 @@ html::-webkit-scrollbar-thumb:active,
   .sff-panel {
     padding: 20px;
   }
+
+  .sff-header {
+    padding-bottom: 0;
+  }
+
+  .sff-tabs {
+    margin-bottom: -4px;
+  }
+
+  .sff-body {
+    min-height: 541px;
+    padding-top: 12px;
+  }
 }
 
 .sff-header {
